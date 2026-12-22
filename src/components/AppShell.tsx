@@ -1,5 +1,16 @@
 import { Link } from "@tanstack/react-router";
-import { BarChart3, Compass, Disc3, Heart, Headphones, House, ListMusic, MicVocal, Search, Settings, WifiOff } from "lucide-react";
+import {
+  BarChart3,
+  Compass,
+  Disc3,
+  Heart,
+  Headphones,
+  House,
+  ListMusic,
+  MicVocal,
+  Settings,
+  WifiOff,
+} from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { FolderSync } from "@/components/FolderSync";
@@ -13,7 +24,6 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { to: "/", label: "Home", icon: House, exact: true },
-  { to: "/search", label: "Cerca", icon: Search, exact: false },
   { to: "/albums", label: "Scaffale", icon: Disc3, exact: false },
   { to: "/discover", label: "Scopri", icon: Compass, exact: false },
   { to: "/playlists", label: "Playlist", icon: ListMusic, exact: false },
@@ -70,9 +80,27 @@ function Sidebar() {
         >
           <Heart className="size-5" /> Preferiti
         </Link>
-        <Link to="/artists" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-muted-foreground hover:bg-sidebar-accent" activeProps={{ className: "bg-sidebar-accent text-foreground!" }}><MicVocal className="size-5" /> Artisti</Link>
-        <Link to="/stats" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-muted-foreground hover:bg-sidebar-accent" activeProps={{ className: "bg-sidebar-accent text-foreground!" }}><BarChart3 className="size-5" /> Statistiche</Link>
-        <Link to="/settings" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-muted-foreground hover:bg-sidebar-accent" activeProps={{ className: "bg-sidebar-accent text-foreground!" }}><Settings className="size-5" /> Impostazioni</Link>
+        <Link
+          to="/artists"
+          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-muted-foreground hover:bg-sidebar-accent"
+          activeProps={{ className: "bg-sidebar-accent text-foreground!" }}
+        >
+          <MicVocal className="size-5" /> Artisti
+        </Link>
+        <Link
+          to="/stats"
+          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-muted-foreground hover:bg-sidebar-accent"
+          activeProps={{ className: "bg-sidebar-accent text-foreground!" }}
+        >
+          <BarChart3 className="size-5" /> Statistiche
+        </Link>
+        <Link
+          to="/settings"
+          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-muted-foreground hover:bg-sidebar-accent"
+          activeProps={{ className: "bg-sidebar-accent text-foreground!" }}
+        >
+          <Settings className="size-5" /> Impostazioni
+        </Link>
       </nav>
       <div className="mt-auto grid gap-1 text-xs text-muted-foreground">
         {!online && (
@@ -94,7 +122,7 @@ function BottomNav() {
       aria-label="Sezioni"
       className="pb-safe library-nav fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur-xl md:hidden"
     >
-      <ul className="grid h-(--nav-h) grid-cols-5">
+      <ul className="grid h-(--nav-h) grid-cols-4">
         {NAV.map(({ to, label, icon: Icon, exact }) => (
           <li key={to}>
             <Link
@@ -134,11 +162,25 @@ function Frame({ children }: { children: ReactNode }) {
         )}
       >
         <header className="mobile-library-header flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
-          <Link to="/" aria-label="Onda, vai alla home" className="rounded-lg"><Logo /></Link>
+          <Link to="/" aria-label="Onda, vai alla home" className="rounded-lg">
+            <Logo />
+          </Link>
           <div className="flex items-center gap-1">
-          <ImportButton size="sm" className="rounded-full" label="Aggiungi" />
-          <Link to="/favorites" aria-label="Apri i preferiti" className="flex size-11 items-center justify-center rounded-full text-primary hover:bg-accent"><Heart className="size-5" /></Link>
-          <Link to="/settings" aria-label="Apri le impostazioni" className="flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-accent"><Settings className="size-5" /></Link>
+            <ImportButton size="sm" className="rounded-full" label="Aggiungi" />
+            <Link
+              to="/favorites"
+              aria-label="Apri i preferiti"
+              className="flex size-11 items-center justify-center rounded-full text-primary hover:bg-accent"
+            >
+              <Heart className="size-5" />
+            </Link>
+            <Link
+              to="/settings"
+              aria-label="Apri le impostazioni"
+              className="flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-accent"
+            >
+              <Settings className="size-5" />
+            </Link>
           </div>
         </header>
         <FolderSync />

@@ -127,14 +127,10 @@
   --sleeve-5: oklch(0.84 0.055 235);
   --home-wash: oklch(0.89 0.08 65);
   --genre-ink: oklch(0.99 0.005 85);
-  --search-field: oklch(0.99 0.003 85);
-  --search-ink: oklch(0.36 0.015 260);
   --genre-1: oklch(0.42 0.105 155);
   --genre-2: oklch(0.48 0.16 40);
   --genre-3: oklch(0.42 0.13 285);
   --genre-4: oklch(0.46 0.11 225);
-  --genre-5: oklch(0.44 0.15 355);
-  --genre-6: oklch(0.46 0.1 75);
   --vinyl: oklch(0.2 0.008 260);
   --vinyl-groove: oklch(0.33 0.008 260);
   --vinyl-shine: oklch(0.85 0 0 / 18%);
@@ -263,9 +259,11 @@
 
 /* One light shelf for each letter: records seen edge-on, standing on a thin line of wood.
    A tapped sleeve turns like a box to show its cover. */
-.letter-shelf { --disc: 124px; --spine-w: 15px; min-height: 184px; padding-bottom: 14px; scroll-margin-top: 12px; }
+.letter-shelf { --disc: 124px; --spine-w: 15px; min-height: 184px; padding-bottom: 14px; scroll-margin-top: 72px; }
 .letter-shelf-name { display: flex; align-items: baseline; gap: 8px; height: 24px; font-size: 15px; font-weight: 700; color: var(--primary); }
 .letter-shelf-name small { font-size: 11px; font-weight: 500; color: var(--muted-foreground); }
+.letter-shelf-all { margin-left: auto; padding: 4px 2px; font-size: 13px; font-weight: 500; }
+.letter-shelf-all:focus-visible { outline: 2px solid var(--ring); border-radius: 6px; }
 .shelf-row {
   position: relative; display: flex; align-items: flex-end; gap: 2px; height: calc(var(--disc) + 22px); padding: 22px 4px 0;
   overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: none;
@@ -311,6 +309,8 @@
 }
 .shelf-cover:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 .shelf-cover-art { position: relative; display: block; border-radius: 6px; overflow: hidden; box-shadow: 0 6px 16px -8px color-mix(in oklab, var(--vinyl) 70%, transparent); }
+.shelf-play { position: absolute; inset: 0; display: grid; place-items: center; }
+.shelf-play svg { width: 44px; height: 44px; padding: 12px; border-radius: 50%; fill: currentColor; color: var(--primary-foreground); background: var(--primary); }
 .shelf-vinyl { position: absolute; inset: 5%; transition: transform 360ms ease-out; }
 .shelf-slot[data-open="true"] .shelf-vinyl { transform: translateY(-20%); transition-delay: 260ms; }
 .shelf-vinyl .vinyl-record { width: 100%; }
@@ -318,6 +318,20 @@
   .letter-shelf { --disc: 156px; --spine-w: 18px; min-height: 216px; }
   .spine-title { font-size: 10.5px; }
 }
+/* Everything of a genre: one folder a shelf, with a few of its sleeves sticking out. */
+.folder-row { display: flex; align-items: flex-end; height: 138px; padding-left: 6px; }
+.shelf-folder { position: relative; display: block; width: 190px; height: 122px; text-align: left; }
+.shelf-folder:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: 6px; }
+.shelf-folder .folder-sleeve { position: absolute; bottom: 8px; left: calc(8px + var(--n) * 27px); width: 92px; height: 92px; border-radius: 5px; box-shadow: 0 2px 8px color-mix(in oklab, var(--vinyl) 60%, transparent); transform-origin: bottom center; }
+.folder-sleeve:nth-child(1) { --n: 0; transform: rotate(-5deg) translateY(-14px); }
+.folder-sleeve:nth-child(2) { --n: 1; transform: rotate(-1deg) translateY(-20px); }
+.folder-sleeve:nth-child(3) { --n: 2; transform: rotate(3deg) translateY(-18px); }
+.folder-sleeve:nth-child(4) { --n: 3; transform: rotate(6deg) translateY(-12px); }
+.folder-front { position: absolute; inset: auto 0 0 0; height: 68px; padding: 13px 14px; border-radius: 6px 12px 4px 4px; color: var(--primary-foreground); background: linear-gradient(135deg, var(--primary), var(--primary-glow)); box-shadow: 0 -3px 10px color-mix(in oklab, var(--vinyl) 45%, transparent); }
+/* The search bar stays at hand: it leaves while going down and comes back going up. */
+.shelf-search { position: sticky; top: 0; z-index: 15; margin: 0 -16px 10px; padding: calc(env(safe-area-inset-top) + 6px) 16px 6px; background: var(--background); transition: transform 200ms ease; }
+.shelf-search[data-away="true"] { transform: translateY(-110%); }
+.shelf-search[data-rail="true"] { padding-right: 32px; }
 /* Narrow column of letters at the edge of the screen: touch or drag to jump. */
 .letter-rail {
   position: fixed; z-index: 20; right: 0; top: calc(env(safe-area-inset-top) + 76px);
@@ -423,11 +437,9 @@
 .home-media-row { display: grid; grid-auto-flow: column; grid-auto-columns: 150px; justify-content: start; gap: 16px; overflow-x: auto; overscroll-behavior-inline: contain; padding: 3px 3px 12px; scroll-snap-type: x proximity; }
 .home-media-row > li { min-width: 0; scroll-snap-align: start; }
 .media-card { display: block; border-radius: 8px; }
-.media-card:focus-visible, .home-quick-card:focus-visible, .genre-tile:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.favorite-art, .new-playlist-art { aspect-ratio: 1; width: 100%; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: linear-gradient(135deg, var(--primary), var(--primary-glow)); color: var(--primary-foreground); }
+.media-card:focus-visible, .home-quick-card:focus-visible, .favorite-art, .new-playlist-art { aspect-ratio: 1; width: 100%; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: linear-gradient(135deg, var(--primary), var(--primary-glow)); color: var(--primary-foreground); }
 .new-playlist-art { background: var(--secondary); color: var(--muted-foreground); }
 .home-welcome { margin-top: 36px; padding: 28px; border-radius: 20px; background: var(--card); border: 1px solid var(--border); }
-.search-panel { padding: 16px; margin-inline: -16px; background: linear-gradient(var(--surface), var(--background)); border-radius: 16px; }
 .search-chip { display: inline-flex; align-items: center; min-height: 34px; padding: 5px 12px; border: 1px solid var(--input); border-radius: 999px; color: var(--muted-foreground); font-size: 13px; }
 .search-chip[data-selected="true"] { color: var(--primary); border-color: var(--primary); background: var(--accent); }
 .filter-menu { display: grid; gap: 2px; margin-top: 10px; }
@@ -439,31 +451,13 @@
 .filter-menu li:nth-child(2) .filter-row-icon { background: var(--genre-2); }
 .filter-menu li:nth-child(3) .filter-row-icon { background: var(--genre-3); }
 .filter-menu li:nth-child(4) .filter-row-icon { background: var(--genre-4); }
-.genre-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.genre-tile { position: relative; display: block; height: 132px; min-width: 0; overflow: hidden; border-radius: 16px; padding: 14px; background: var(--genre-1); color: var(--genre-ink); }
-.genre-grid li:nth-child(6n+2) .genre-tile { background: var(--genre-2); }
-.genre-grid li:nth-child(6n+3) .genre-tile { background: var(--genre-3); }
-.genre-grid li:nth-child(6n+4) .genre-tile { background: var(--genre-4); }
-.genre-grid li:nth-child(6n+5) .genre-tile { background: var(--genre-5); }
-.genre-grid li:nth-child(6n+6) .genre-tile { background: var(--genre-6); }
-.genre-name { position: relative; z-index: 1; display: block; font-size: 22px; font-weight: 800; line-height: 1.12; overflow-wrap: anywhere; text-shadow: 0 1px 4px color-mix(in oklab, var(--vinyl) 40%, transparent); }
-.genre-count { position: relative; z-index: 1; display: block; margin-top: 6px; font-size: 12px; }
-.genre-art { position: absolute; right: -10px; bottom: -24px; width: 90px; transform: rotate(17deg); box-shadow: 0 4px 16px var(--vinyl-shine); }
-.genre-symbol { position: absolute; right: -12px; bottom: -28px; width: 112px; height: 112px; opacity: 0.32; transform: rotate(-20deg); }
 .library-nav a[data-status="active"] svg { fill: color-mix(in oklab, var(--primary) 15%, transparent); stroke-width: 2.6; }
 @media (min-width: 640px) {
   .home-quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .home-quick-card { font-size: 15px; }
   .home-media-row { grid-auto-columns: 180px; gap: 22px; }
-  .genre-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-  .genre-tile { height: 176px; }
-  .genre-name { font-size: 28px; }
-  .genre-art { width: 120px; }
-}
+        }
 
-.search-panel input { background: var(--search-field); color: var(--search-ink); }
-.search-panel input::placeholder { color: var(--search-ink); opacity: 0.85; }
-.search-panel .relative > svg { color: var(--search-ink); }
 
 /* Artist and album pages: wide picture on top, tracks as cards (Fildo references). */
 .collection-hero { margin-bottom: 20px; }
