@@ -10,7 +10,11 @@ import { useCoverUrl } from "@/hooks/use-library";
 import { countLabel, totalDurationLabel, type Track } from "@/lib/music";
 
 export function Page({ children }: { children: ReactNode }) {
-  return <div className="library-page mx-auto w-full max-w-5xl px-4 pt-5 sm:px-8 sm:pt-8">{children}</div>;
+  return (
+    <div className="library-page mx-auto w-full max-w-5xl px-4 pt-5 sm:px-8 sm:pt-8">
+      {children}
+    </div>
+  );
 }
 
 export function PageTitle({
@@ -33,7 +37,7 @@ export function PageTitle({
   );
 }
 
-export function PlayButtons({ tracks }: { tracks: Track[] }) {
+export function PlayButtons({ tracks, label = "Riproduci" }: { tracks: Track[]; label?: string }) {
   const player = usePlayer();
   return (
     <div className="flex flex-wrap gap-2">
@@ -44,7 +48,7 @@ export function PlayButtons({ tracks }: { tracks: Track[] }) {
         onClick={() => player.playTracks(tracks, 0, { shuffle: false })}
         className="rounded-full bg-brand px-6 font-semibold text-primary-foreground shadow-glow hover:opacity-90"
       >
-        <Play className="fill-current" /> Riproduci
+        <Play className="fill-current" /> {label}
       </Button>
       <Button
         type="button"
@@ -62,7 +66,13 @@ export function PlayButtons({ tracks }: { tracks: Track[] }) {
   );
 }
 
-export function BackLink({ to, label }: { to: "/albums" | "/artists" | "/playlists"; label: string }) {
+export function BackLink({
+  to,
+  label,
+}: {
+  to: "/albums" | "/artists" | "/playlists";
+  label: string;
+}) {
   return (
     <Link
       to={to}
@@ -118,6 +128,7 @@ export function CollectionHero({
   title,
   subtitle,
   tracks,
+  playLabel,
   badge,
   children,
 }: {
@@ -130,6 +141,7 @@ export function CollectionHero({
   title: string;
   subtitle?: string;
   tracks: Track[];
+  playLabel?: string;
   /** Something shown over the corner of the picture, such as the spinning record. */
   badge?: ReactNode;
   children?: ReactNode;
@@ -183,7 +195,7 @@ export function CollectionHero({
         {tracks.length > 0 ? ` · ${totalDurationLabel(tracks)}` : ""}
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <PlayButtons tracks={tracks} />
+        <PlayButtons tracks={tracks} {...(playLabel ? { label: playLabel } : {})} />
         {children}
       </div>
     </header>

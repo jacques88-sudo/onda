@@ -510,6 +510,9 @@
 .album-tiles > li { min-width: 0; scroll-snap-align: start; }
 .album-tile { position: relative; display: block; overflow: hidden; border-radius: 18px; border: 1px solid var(--border); }
 .album-tile:focus-visible, .artist-tile:focus-visible, .radio-card:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+button.album-tile { width: 100%; text-align: start; transition: opacity 0.2s; }
+.album-tile[aria-pressed="true"] { outline: 3px solid var(--primary); outline-offset: -3px; }
+.album-tiles:has([aria-pressed="true"]) .album-tile[aria-pressed="false"] { opacity: 0.6; }
 .album-tile-name { position: absolute; inset: auto 0 0 0; padding: 28px 10px 9px; color: var(--genre-ink); font-size: 13px; font-weight: 600; line-height: 1.2; max-height: calc(37px + 2.4em); overflow: hidden; background: linear-gradient(transparent, color-mix(in oklab, var(--vinyl) 82%, transparent)); }
 .radio-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; padding: 12px 20px 12px 14px; margin-bottom: 22px; border: 1px solid var(--border); border-radius: 24px; background: var(--card); }
 .radio-card-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, var(--primary), var(--primary-glow)); color: var(--primary-foreground); }
