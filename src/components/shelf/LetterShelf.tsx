@@ -51,12 +51,12 @@ function Sleeve({
   disc,
   open,
   playing,
-  onPlay,
+  onPick,
 }: {
   disc: Disc;
   open: boolean;
   playing: boolean;
-  onPlay: ((id: string) => void) | undefined;
+  onPick: ((id: string) => void) | undefined;
 }) {
   const art = (
     <>
@@ -68,19 +68,22 @@ function Sleeve({
       </span>
     </>
   );
-  if (disc.kind === "track") {
+  if (disc.kind === "track" || disc.kind === "filter") {
+    const isTrack = disc.kind === "track";
     return (
       <button
         type="button"
-        aria-label={`Ascolta ${disc.name}`}
+        aria-label={`${isTrack ? "Ascolta" : "Scegli"} ${disc.name}`}
         tabIndex={open ? 0 : -1}
         className="shelf-cover"
-        onClick={() => onPlay?.(disc.id)}
+        onClick={() => onPick?.(disc.id)}
       >
         {art}
-        <span className="shelf-play">
-          <Play aria-hidden />
-        </span>
+        {isTrack && (
+          <span className="shelf-play">
+            <Play aria-hidden />
+          </span>
+        )}
       </button>
     );
   }
@@ -108,8 +111,9 @@ export const LetterShelf = memo(function LetterShelf({
   playingDisc,
   playing,
   onTurn,
-  onPlay,
+  onPick,
   onAll,
+  wide = false,
 }: {
   letter: string;
   /** Written on the shelf instead of its letter. */
@@ -120,10 +124,12 @@ export const LetterShelf = memo(function LetterShelf({
   playingDisc: string | null;
   playing: boolean;
   onTurn: (id: string | null) => void;
-  /** Songs have no page of their own: their sleeve plays them. */
-  onPlay?: (id: string) => void;
+  /** Songs and filters have no page of their own: the sleeve plays or chooses them. */
+  onPick?: (id: string) => void;
   /** Opens everything found as a page. */
   onAll?: () => void;
+  /** Thicker spines, easier to read, for shelves with few records. */
+  wide?: boolean;
 }) {
   const section = useRef<HTMLElement>(null);
   const row = useRef<HTMLUListElement>(null);
@@ -168,7 +174,13 @@ export const LetterShelf = memo(function LetterShelf({
 
   const shown = discs.find((disc) => disc.id === open);
   return (
-    <section ref={section} id={sectionId(letter)} data-letter={letter} className="letter-shelf">
+    <section
+      ref={section}
+      id={sectionId(letter)}
+      data-letter={letter}
+      data-wide={wide}
+      className="letter-shelf"
+    >
       <h2 className="letter-shelf-name">
         {title ?? (letter === "0" ? "0-9" : letter)} <small>{discs.length}</small>
         {onAll && (
@@ -192,7 +204,7 @@ export const LetterShelf = memo(function LetterShelf({
                   onTurn={() => onTurn(disc.id)}
                 />
                 {(isOpen || disc.id === closing) && (
-                  <Sleeve disc={disc} open={isOpen} playing={isPlaying} onPlay={onPlay} />
+                  <Sleeve disc={disc} open={isOpen} playing={isPlaying} onPick={onPick} />
                 )}
               </li>
             );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseShelfSearch, searchShelf } from "@/lib/shelf";
+import { filterShelves, parseShelfSearch, searchShelf } from "@/lib/shelf";
 import type { Track } from "@/lib/music";
 
 const song = (title: string, artist: string, album: string, genre: string, year = 1990) =>
@@ -56,5 +56,16 @@ describe("Search on the shelf", () => {
         folder: "albums",
       },
     );
+  });
+
+  it("stands genres and years on shelves", () => {
+    expect(filterShelves(LIBRARY, "genre")).toMatchObject([
+      { title: "N - R", discs: [{ id: "Natale" }, { id: "Pop", count: 2 }, { id: "Rock" }] },
+    ]);
+    const newer = [...LIBRARY, song("Vuoto", "A", "B", "Pop", 2004)];
+    expect(filterShelves(newer, "year").map((s) => [s.title, s.discs.map((d) => d.id)])).toEqual([
+      ["Anni 2000", ["2004"]],
+      ["Anni 1990", ["1990", "1997"]],
+    ]);
   });
 });

@@ -11,15 +11,15 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { Cover } from "@/components/Cover";
 import { EmptyState } from "@/components/PageParts";
+import { LetterShelf } from "@/components/shelf/LetterShelf";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { countLabel, listGenres, matchesGenre, totalDurationLabel, type Track } from "@/lib/music";
-import { fitsLength, LENGTHS, listYears, type LengthFilter } from "@/lib/search";
-import { activeFilters, BROWSE, type ShelfSearch } from "@/lib/shelf";
+import { countLabel, type Track } from "@/lib/music";
+import { isLength } from "@/lib/search";
+import { activeFilters, BROWSE, filterShelves, sectionId, type ShelfSearch } from "@/lib/shelf";
 
 /** Changes some of the search; `step` adds a step the back button undoes. */
 export type SetSearch = (
@@ -110,7 +110,10 @@ export function SearchBar({
         aria-label={count > 0 ? `Filtri, ${count} in uso` : "Filtri"}
         onClick={() => {
           window.scrollTo({ top: 0 });
-          setSearch({ browse: open ? undefined : "menu", folder: undefined }, !open);
+          setSearch(
+            { browse: open ? undefined : "menu", folder: undefined, disc: undefined },
+            !open,
+          );
         }}
       >
         <SlidersHorizontal /> Filtri
@@ -176,36 +179,26 @@ export function FilterList({
   setSearch: SetSearch;
 }) {
   const { browse, liked } = search;
-  const tiles = useMemo(() => {
-    const coverOf = (list: Track[]) => list.find((track) => track.cover_id)?.cover_id ?? null;
-    if (browse === "genre")
-      return listGenres(tracks).map((genre) => {
-        const list = tracks.filter((track) => matchesGenre(track, genre));
-        const text = countLabel(list.length);
-        return { name: genre, text, coverId: coverOf(list), patch: { genre } };
-      });
-    if (browse === "year")
-      return listYears(tracks).map(({ year, count, coverId }) => {
-        const time = totalDurationLabel(tracks.filter((track) => track.year === year));
-        return {
-          name: String(year),
-          text: `${countLabel(count)} · ${time}`,
-          coverId,
-          patch: { year, decade: undefined },
-        };
-      });
-    if (browse === "length")
-      return (Object.keys(LENGTHS) as LengthFilter[]).map((length) => {
-        const list = tracks.filter((track) => fitsLength(track.duration_seconds, length));
-        const text = countLabel(list.length);
-        return { name: LENGTHS[length], text, coverId: coverOf(list), patch: { length } };
-      });
-    return [];
-  }, [tracks, browse]);
+  const shelves = useMemo(
+    () => (browse && browse !== "menu" ? filterShelves(tracks, browse) : []),
+    [tracks, browse],
+  );
+  // The record turned, or else the value already in use.
+  const inUse = browse && browse !== "menu" ? search[browse] : undefined;
+  const open = search.disc ?? (inUse === undefined ? null : String(inUse));
+  // Coming back to choose again: show the shelf it was taken from.
+  const placed = useRef<string>(undefined);
+  useLayoutEffect(() => {
+    if (!browse || placed.current === browse) return;
+    placed.current = browse;
+    const from = shelves.find((shelf) => shelf.discs.some((disc) => disc.id === open));
+    if (from) document.getElementById(sectionId(from.id))?.scrollIntoView({ block: "center" });
+    else window.scrollTo({ top: 0 });
+  }, [browse, shelves, open]);
   const picked = { disc: undefined, folder: undefined, browse: undefined };
 
   if (browse === "menu") {
-    const inUse = new Map(activeFilters(search).map(({ key, label }) => [key, label]));
+    const labels = new Map(activeFilters(search).map(({ key, label }) => [key, label]));
     return (
       <ul aria-label="Filtri" className="filter-menu">
         {MENU.map(({ id, icon: Icon }) => (
@@ -213,13 +206,13 @@ export function FilterList({
             <button
               type="button"
               className="filter-row"
-              onClick={() => setSearch({ browse: id }, true)}
+              onClick={() => setSearch({ browse: id, disc: undefined }, true)}
             >
               <span className="filter-row-icon">
                 <Icon aria-hidden />
               </span>
               <span className="truncate text-left text-lg font-semibold">{BROWSE[id]}</span>
-              <span className="truncate text-sm text-primary">{inUse.get(id)}</span>
+              <span className="truncate text-sm text-primary">{labels.get(id)}</span>
               <ChevronRight aria-hidden className="size-5 text-muted-foreground" />
             </button>
           </li>
@@ -243,6 +236,18 @@ export function FilterList({
     );
   }
   if (!browse) return null;
+  const pick = (id: string) => {
+    window.scrollTo({ top: 0 });
+    setSearch(
+      {
+        ...picked,
+        ...(browse === "genre" ? { genre: id } : {}),
+        ...(browse === "year" ? { year: Number(id), decade: undefined } : {}),
+        ...(browse === "length" && isLength(id) ? { length: id } : {}),
+      },
+      true,
+    );
+  };
   return (
     <section aria-label={BROWSE[browse]} className="mt-2">
       <div className="mb-4 flex items-center gap-2">
@@ -250,32 +255,28 @@ export function FilterList({
           variant="ghost"
           size="icon"
           aria-label="Torna ai filtri"
-          onClick={() => setSearch({ browse: "menu" })}
+          onClick={() => setSearch({ browse: "menu", disc: undefined })}
         >
           <ArrowLeft />
         </Button>
         <h2 className="truncate text-2xl font-bold uppercase">{BROWSE[browse]}</h2>
       </div>
-      {tiles.length > 0 ? (
-        <ul className="artist-tiles">
-          {tiles.map((tile) => (
-            <li key={tile.name}>
-              <button
-                type="button"
-                className="artist-tile w-full"
-                onClick={() => setSearch({ ...picked, ...tile.patch }, true)}
-              >
-                <Cover coverId={tile.coverId} seed={tile.name} className="artist-tile-art" />
-                <span className="artist-tile-name">
-                  <span>
-                    <span className="block">{tile.name}</span>
-                    <span className="mt-1 block text-xs font-normal">{tile.text}</span>
-                  </span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+      {shelves.some((shelf) => shelf.discs.length > 0) ? (
+        shelves.map(({ id, title, discs }) => (
+          <LetterShelf
+            key={id}
+            wide
+            letter={id}
+            title={title}
+            discs={discs}
+            open={discs.find((disc) => disc.id === open)?.id ?? null}
+            closing={null}
+            playingDisc={null}
+            playing={false}
+            onTurn={(turned) => setSearch({ disc: turned ?? undefined })}
+            onPick={pick}
+          />
+        ))
       ) : (
         <EmptyState
           icon={<SearchX />}

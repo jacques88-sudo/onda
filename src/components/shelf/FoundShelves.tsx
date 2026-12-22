@@ -155,10 +155,11 @@ function Records({
       ),
     [playTracks, found.tracks],
   );
-  const isPlaying = (record: Disc) =>
-    current !== null &&
-    record.id ===
-      { artist: artistOf(current), album: albumIdOf(current), track: current.id }[record.kind];
+  const isPlaying = (record: Disc) => {
+    if (!current) return false;
+    if (record.kind === "artist") return record.id === artistOf(current);
+    return record.id === (record.kind === "album" ? albumIdOf(current) : current.id);
+  };
 
   return shelves.map(({ id, title, discs }) => {
     if (discs.length === 0) return null;
@@ -177,7 +178,7 @@ function Records({
           const record = discs.find((r) => r.id === turnedId);
           setSearch({ disc: record && keyOf(record) });
         }}
-        onPlay={play}
+        onPick={play}
         {...(id !== "named" && discs.length > 1
           ? {
               onAll: () => {

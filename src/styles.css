@@ -260,6 +260,9 @@
 /* One light shelf for each letter: records seen edge-on, standing on a thin line of wood.
    A tapped sleeve turns like a box to show its cover. */
 .letter-shelf { --disc: 124px; --spine-w: 15px; min-height: 184px; padding-bottom: 14px; scroll-margin-top: 72px; }
+/* Few records and names to choose from: thicker spines, bigger writing. */
+.letter-shelf[data-wide="true"] { --spine-w: 30px; }
+.letter-shelf[data-wide="true"] .spine-title { font-size: 13px; }
 .letter-shelf-name { display: flex; align-items: baseline; gap: 8px; height: 24px; font-size: 15px; font-weight: 700; color: var(--primary); }
 .letter-shelf-name small { font-size: 11px; font-weight: 500; color: var(--muted-foreground); }
 .letter-shelf-all { margin-left: auto; padding: 4px 2px; font-size: 13px; font-weight: 500; }

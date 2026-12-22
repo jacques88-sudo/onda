@@ -5,22 +5,27 @@ import {
   countLabel,
   groupAlbums,
   groupArtists,
+  letterOf,
+  LETTERS,
   listGenres,
+  matchesGenre,
 } from "@/lib/music";
 import type { AlbumGroup, ArtistGroup, Track } from "@/lib/music";
 import {
   decadeLabel,
+  fitsLength,
   isLength,
   LENGTHS,
+  listYears,
   searchLibrary,
   type LengthFilter,
   type SearchFilters,
   type SearchResults,
 } from "@/lib/search";
 
-/** One record on the shelf: an album, an artist with everything they have, or a song. */
+/** One record on the shelf: an album, an artist with everything they have, a song, or a filter. */
 export interface Disc {
-  kind: "album" | "artist" | "track";
+  kind: "album" | "artist" | "track" | "filter";
   id: string;
   name: string;
   detail: string;
@@ -52,6 +57,72 @@ export const trackDisc = (track: Track): Disc => ({
   coverId: track.cover_id ?? null,
   count: 1,
 });
+
+const filterDisc = (id: string, name: string, tracks: Track[]): Disc => ({
+  kind: "filter",
+  id,
+  name,
+  detail: countLabel(tracks.length),
+  coverId: tracks.find((track) => track.cover_id)?.cover_id ?? null,
+  count: tracks.length,
+});
+
+/** How many genres stand together before a new shelf starts. */
+const GENRES_A_SHELF = 10;
+
+export interface FilterShelf {
+  id: string;
+  title: string;
+  discs: Disc[];
+}
+
+/** The values of a filter on their shelves: genres by letter, years by decade. */
+export function filterShelves(tracks: Track[], browse: "genre" | "year" | "length"): FilterShelf[] {
+  if (browse === "length") {
+    const discs = (Object.keys(LENGTHS) as LengthFilter[]).map((length) =>
+      filterDisc(
+        length,
+        LENGTHS[length],
+        tracks.filter((track) => fitsLength(track.duration_seconds, length)),
+      ),
+    );
+    return [{ id: "length", title: "Quanto dura", discs: discs.filter((disc) => disc.count > 0) }];
+  }
+  if (browse === "year") {
+    const decades = new Map<number, Disc[]>();
+    for (const { year } of listYears(tracks).sort((a, b) => a.year - b.year)) {
+      const decade = Math.floor(year / 10) * 10;
+      const ofYear = tracks.filter((track) => track.year === year);
+      const disc = filterDisc(String(year), String(year), ofYear);
+      decades.set(decade, [...(decades.get(decade) ?? []), disc]);
+    }
+    return [...decades]
+      .reverse()
+      .map(([decade, discs]) => ({ id: String(decade), title: decadeLabel(decade), discs }));
+  }
+  // A letter has only a genre or two: neighbouring letters share a shelf.
+  const letters = new Map<string, Disc[]>();
+  for (const genre of listGenres(tracks)) {
+    const ofGenre = tracks.filter((track) => matchesGenre(track, genre));
+    const letter = letterOf(genre);
+    letters.set(letter, [...(letters.get(letter) ?? []), filterDisc(genre, genre, ofGenre)]);
+  }
+  const shelves: { from: string; to: string; discs: Disc[] }[] = [];
+  for (const letter of LETTERS) {
+    const discs = letters.get(letter);
+    if (!discs) continue;
+    const last = shelves.at(-1);
+    if (last && last.discs.length + discs.length <= GENRES_A_SHELF) {
+      last.to = letter;
+      last.discs.push(...discs);
+    } else shelves.push({ from: letter, to: letter, discs: [...discs] });
+  }
+  return shelves.map(({ from, to, discs }) => ({
+    id: from,
+    title: from === to ? from : `${from} - ${to}`,
+    discs,
+  }));
+}
 
 export const FOLDERS = { artists: "Artisti", albums: "Album", tracks: "Brani" } as const;
 export type Folder = keyof typeof FOLDERS;
