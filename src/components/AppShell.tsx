@@ -19,6 +19,7 @@ import { NowPlaying, PlayerBar } from "@/components/player/PlayerUI";
 import { usePlayerSheet } from "@/components/player/sheet";
 import { PlayerProvider, usePlayer } from "@/components/player/PlayerProvider";
 import { CoversProvider, useCoverEnrichment, useOnline, useTracks } from "@/hooks/use-library";
+import { useReadyPlaylists } from "@/hooks/use-settings";
 import { countLabel, sizeLabel } from "@/lib/music";
 import { registerOffline } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
@@ -145,6 +146,7 @@ function BottomNav() {
 function Frame({ children }: { children: ReactNode }) {
   const { current } = usePlayer();
   const sheet = usePlayerSheet();
+  useReadyPlaylists(useTracks().tracks);
   useCoverEnrichment();
 
   useEffect(() => {

@@ -70,6 +70,8 @@ interface TrackListProps {
   numbered?: boolean;
   /** When set, the menu offers to take the track out of this playlist. */
   playlistId?: string;
+  /** Leaves a track out of a list made of rules; the menu offers it when set. */
+  onExclude?: (track: Track) => void;
   /** Draw each track as a card with a larger cover (artist and album pages). */
   cards?: boolean;
   /** What starts playing when this list shows only a part of a longer one. */
@@ -87,6 +89,7 @@ interface RowActions {
   edit: (track: Track) => void;
   remove: (track: Track) => void;
   select: (track: Track) => void;
+  takeOut: (track: Track) => void;
 }
 
 const TrackRow = memo(function TrackRow({
@@ -94,7 +97,7 @@ const TrackRow = memo(function TrackRow({
   position,
   numbered,
   cards,
-  playlistId,
+  inPlaylist,
   playlists,
   isCurrent,
   playing,
@@ -104,7 +107,7 @@ const TrackRow = memo(function TrackRow({
   position: number;
   numbered: boolean;
   cards: boolean;
-  playlistId: string | undefined;
+  inPlaylist: boolean;
   playlists: Playlist[];
   isCurrent: boolean;
   playing: boolean;
@@ -233,10 +236,8 @@ const TrackRow = memo(function TrackRow({
             <DropdownMenuItem onSelect={() => void does.current.searchCover(track)}>
               <ImageDown /> Cerca copertina online
             </DropdownMenuItem>
-            {playlistId && (
-              <DropdownMenuItem
-                onSelect={() => void actions.removeFromPlaylist(playlistId, track.id)}
-              >
+            {inPlaylist && (
+              <DropdownMenuItem onSelect={() => does.current.takeOut(track)}>
                 <ListX /> Togli dalla playlist
               </DropdownMenuItem>
             )}
@@ -258,6 +259,7 @@ export function TrackList({
   tracks,
   numbered = false,
   playlistId,
+  onExclude,
   cards = false,
   queue,
 }: TrackListProps) {
@@ -308,6 +310,10 @@ export function TrackList({
     edit: setEditing,
     remove: setDeleting,
     select: (track) => setSelected(new Set([track.id])),
+    takeOut: (track) => {
+      if (playlistId) void actions.removeFromPlaylist(playlistId, track.id);
+      else onExclude?.(track);
+    },
   };
 
   const toggleSelected = (id: string) =>
@@ -394,7 +400,7 @@ export function TrackList({
               position={i}
               numbered={numbered}
               cards={cards}
-              playlistId={playlistId}
+              inPlaylist={playlistId !== undefined || onExclude !== undefined}
               playlists={playlists}
               isCurrent={isCurrent}
               playing={isCurrent && player.playing}

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ListMusic, SlidersHorizontal, Trash2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import { Cover } from "@/components/Cover";
 import { BackLink, CollectionHeader, EmptyState, ListSkeleton, Page } from "@/components/PageParts";
@@ -20,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { usePlays, useTracks } from "@/hooks/use-library";
 import { useSmartPlaylists } from "@/hooks/use-settings";
 import type { Track } from "@/lib/music";
+import { songKey } from "@/lib/discover";
 import { describeSmart, smartTracks } from "@/lib/smart";
 
 export const Route = createFileRoute("/playlists/smart/$smartId")({
@@ -35,6 +37,8 @@ function SmartPage() {
   const { tracks, isLoading } = useTracks();
   const plays = usePlays();
   const [playlists, save, ready] = useSmartPlaylists();
+  const latest = useRef(playlists);
+  latest.current = playlists;
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const playlist = playlists.find((p) => p.id === smartId);
@@ -104,7 +108,22 @@ function SmartPage() {
               text="Nessun brano segue tutte le regole in questo momento. Cambiale, oppure torna più avanti."
             />
           ) : (
-            <TrackList tracks={list} />
+            <TrackList
+              tracks={list}
+              onExclude={(track) => {
+                const excluded = [...playlist.excluded, songKey(track.artist, track.title)];
+                const without = (keys: string[]) =>
+                  save(
+                    latest.current.map((p) =>
+                      p.id === playlist.id ? { ...p, excluded: keys } : p,
+                    ),
+                  );
+                void without(excluded);
+                toast.success(`“${track.title}” non è più in ${playlist.name}`, {
+                  action: { label: "Annulla", onClick: () => void without(playlist.excluded) },
+                });
+              }}
+            />
           )}
           {editing && (
             <SmartEditor

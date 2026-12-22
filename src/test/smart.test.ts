@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import type { Track } from "@/lib/music";
-import { describeSmart, NEW_SMART, normalizeSmart, smartTracks } from "@/lib/smart";
+import {
+  describeSmart,
+  NEW_SMART,
+  normalizeSmart,
+  smartTracks,
+  READY_MADE,
+  readyToGive,
+} from "@/lib/smart";
 
 const now = Date.parse("2026-12-22T12:00:00Z");
 const ago = (days: number) => now - days * 86_400_000;
@@ -51,5 +58,24 @@ describe("playlist intelligenti", () => {
     expect(normalizeSmart([{ id: "1", name: "Ok", heard: "boh", limit: 7 }, 3])).toEqual([
       { ...NEW_SMART, id: "1", name: "Ok" },
     ]);
+  });
+  it("prepara Natale e Pruzzifrugola una volta sola, quando ci sono i brani", () => {
+    const mine = { ...NEW_SMART, id: "1", name: "Mia" };
+    const carols = Array.from({ length: 74 }, (_, i) => song(`n${i}`, "Natale", 1984));
+    const all = [...library, ...carols];
+    const names = (given: string[], tracks: Track[]) =>
+      readyToGive([mine], given, tracks).map((p) => p.name);
+    expect(names([], library)).toEqual([]);
+    expect(names([], all)).toEqual(["Natale"]);
+    all.push(song("x", "Disney", 1994), song("y", "Bambini", 1970));
+    expect(names([], all)).toEqual(["Natale", "Pruzzifrugola"]);
+    expect(names(["natale"], all)).toEqual(["Pruzzifrugola"]);
+    expect(READY_MADE.map((p) => smartTracks(p, all, [], now).length)).toEqual([74, 2]);
+  });
+  it("lascia fuori i brani tolti a mano, che restano nella libreria", () => {
+    const ken = { ...song("k", "Bambini", 1986), title: "Ken il guerriero", artist: "Spectra" };
+    const all = [ken, song("x", "Disney", 1994)];
+    const mine = READY_MADE.find((p) => p.id === "pruzzifrugola");
+    expect(mine && smartTracks(mine, all, [], now).map((t) => t.id)).toEqual(["x"]);
   });
 });

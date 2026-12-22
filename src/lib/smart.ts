@@ -1,3 +1,4 @@
+import { songKey } from "@/lib/discover";
 import { shuffleForToday } from "@/lib/mixes";
 import { matchesGenre, type PlayStat, type Track } from "@/lib/music";
 
@@ -32,6 +33,8 @@ export interface SmartPlaylist {
   decades: number[];
   /** Only this artist; empty for all. */
   artist: string;
+  /** Songs left out by the listener, as `songKey` writes them. */
+  excluded: string[];
   heard: Heard;
   liked: boolean;
   order: Order;
@@ -44,11 +47,39 @@ export const NEW_SMART: Omit<SmartPlaylist, "id"> = {
   genres: [],
   decades: [],
   artist: "",
+  excluded: [],
   heard: "any",
   liked: false,
   order: "shuffle",
   limit: 50,
 };
+
+/** Put among the listener's own as soon as there is music for them; then theirs to change. */
+export const READY_MADE: readonly SmartPlaylist[] = [
+  { ...NEW_SMART, id: "natale", name: "Natale", genres: ["Natale"], limit: 0 },
+  {
+    ...NEW_SMART,
+    id: "pruzzifrugola",
+    name: "Pruzzifrugola",
+    genres: ["Bambini", "Disney"],
+    excluded: [songKey("Spectra", "Ken il guerriero")],
+    limit: 0,
+  },
+];
+
+/** The ready-made playlists to add now: never given before, and with some music in them. */
+export function readyToGive(
+  playlists: readonly SmartPlaylist[],
+  given: readonly unknown[],
+  tracks: readonly Track[],
+): SmartPlaylist[] {
+  return READY_MADE.filter(
+    ({ id, genres }) =>
+      !given.includes(id) &&
+      !playlists.some((p) => p.id === id) &&
+      tracks.some((t) => genres.some((genre) => matchesGenre(t, genre))),
+  );
+}
 
 export function normalizeSmart(value: unknown): SmartPlaylist[] {
   if (!Array.isArray(value)) return [];
@@ -65,6 +96,7 @@ export function normalizeSmart(value: unknown): SmartPlaylist[] {
         genres: list("genres").filter((g): g is string => typeof g === "string"),
         decades: list("decades").filter((d): d is number => typeof d === "number"),
         artist: typeof r["artist"] === "string" ? r["artist"] : "",
+        excluded: list("excluded").filter((k): k is string => typeof k === "string"),
         heard: typeof heard === "string" && heard in HEARD ? (heard as Heard) : "any",
         liked: r["liked"] === true,
         order: typeof order === "string" && order in ORDERS ? (order as Order) : "shuffle",
@@ -85,6 +117,7 @@ export function smartTracks(
   const count = (t: Track) => stats.get(t.id)?.count ?? 0;
   const { days } = HEARD[rules.heard];
   const artist = rules.artist.trim().toLocaleLowerCase("it");
+  const excluded = new Set(rules.excluded);
   const found = tracks.filter((t) => {
     if (rules.liked && !t.liked) return false;
     if (rules.genres.length > 0 && !rules.genres.some((genre) => matchesGenre(t, genre)))
@@ -92,6 +125,7 @@ export function smartTracks(
     if (rules.decades.length > 0 && !rules.decades.includes(Math.floor((t.year ?? 0) / 10) * 10))
       return false;
     if (artist && t.artist.trim().toLocaleLowerCase("it") !== artist) return false;
+    if (excluded.size > 0 && excluded.has(songKey(t.artist, t.title))) return false;
     // A song never listened to has not been heard for a month either.
     const last = stats.get(t.id)?.last_played;
     return days === 0 || last === undefined || now - last > days * 86_400_000;

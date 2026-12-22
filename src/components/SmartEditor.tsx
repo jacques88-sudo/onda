@@ -234,6 +234,24 @@ export function SmartEditor({
               ))}
             </div>
           </fieldset>
+          {rules.excluded.length > 0 && (
+            <div className="flex items-center justify-between gap-4 text-sm">
+              <p>
+                {rules.excluded.length === 1
+                  ? "1 brano tolto a mano"
+                  : `${rules.excluded.length} brani tolti a mano`}
+              </p>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="text-primary"
+                onClick={() => change({ excluded: [] })}
+              >
+                Rimetti
+              </Button>
+            </div>
+          )}
           <DialogFooter className="items-center gap-3">
             <p role="status" className="text-sm text-muted-foreground sm:mr-auto">
               {found.length > 0 ? `Adesso: ${countLabel(found.length)}` : "Adesso nessun brano"}

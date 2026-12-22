@@ -1,9 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 
 import { getSetting, setSetting } from "@/lib/db";
+import type { Track } from "@/lib/music";
 import { normalizeDiscover, type DiscoverState } from "@/lib/discover";
-import { normalizeSmart, type SmartPlaylist } from "@/lib/smart";
+import { normalizeSmart, readyToGive, type SmartPlaylist } from "@/lib/smart";
 import { normalizeReleases, type ReleasesState } from "@/lib/releases";
 import {
   normalizeHome,
@@ -75,4 +76,17 @@ export function useSmartPlaylists(): [
 ] {
   const [raw, save, ready] = useSetting("smart-playlists");
   return [useMemo(() => normalizeSmart(raw), [raw]), save, ready];
+}
+
+/** Adds each ready-made playlist once: whoever deletes one does not find it again. */
+export function useReadyPlaylists(tracks: Track[]): void {
+  const [playlists, save, ready] = useSmartPlaylists();
+  const [raw, setGiven, known] = useSetting("ready-playlists");
+  useEffect(() => {
+    if (!ready || !known) return;
+    const given: unknown[] = Array.isArray(raw) ? raw : [];
+    const next = readyToGive(playlists, given, tracks);
+    if (next.length === 0) return;
+    void save([...next, ...playlists]).then(() => setGiven([...given, ...next.map((p) => p.id)]));
+  }, [ready, known, raw, playlists, tracks, save, setGiven]);
 }
