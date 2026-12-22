@@ -16,7 +16,7 @@ import { useCoverUrl, useTracks } from "@/hooks/use-library";
 import { usePlayback, useSound } from "@/hooks/use-settings";
 import { applySound, resumeSound } from "@/lib/audio-graph";
 import { getSetting, recordPlay, setSetting } from "@/lib/db";
-import { FileMissingError, FolderLockedError, getTrackFile } from "@/lib/folder";
+import { FileMissingError, FolderLockedError, forgetFiles, getTrackFile } from "@/lib/folder";
 import { artistOf, type Track } from "@/lib/music";
 import {
   countsAsPlay,
@@ -132,6 +132,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const autoplayRef = useRef(true);
   /** True when the current track still has to be read, because the folder was closed. */
   const unread = useRef(false);
+  /** Track already asked for again after its file did not read. */
+  const retried = useRef<string | null>(null);
   /** Tracks skipped in a row because their file is gone. */
   const skipped = useRef(0);
   const pendingSeek = useRef<{ id: string; position: number } | null>(null);
@@ -471,6 +473,18 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         // Browsers may refuse to start sound without a tap; the play button still works.
         if (error instanceof DOMException && error.name === "NotAllowedError") return;
         if (error instanceof DOMException && error.name === "AbortError") return;
+        if (
+          error instanceof DOMException &&
+          error.name === "NotSupportedError" &&
+          retried.current !== currentId
+        ) {
+          // The file may have changed since it was opened: ask for it once more.
+          retried.current = currentId;
+          aheadRef.current = null;
+          forgetFiles();
+          update({ nonce: stateRef.current.nonce + 1 });
+          return;
+        }
         if (error instanceof FolderLockedError) {
           unread.current = true;
           audio.removeAttribute("src");
@@ -497,7 +511,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [currentId, state.nonce]);
+  }, [currentId, state.nonce, update]);
 
   /* ----- read the next track ahead ----- */
 

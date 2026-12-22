@@ -8,6 +8,7 @@ import * as db from "@/lib/db";
 import {
   FileMissingError,
   FolderLockedError,
+  forgetFiles,
   getTrackFile,
   hidePath,
   rememberFolder,
@@ -209,9 +210,11 @@ describe("cartella della musica", () => {
     await syncFolder(dir);
     const id = (await db.listTracks())[0]!.id;
     permission = "prompt";
+    forgetFiles();
     await expect(getTrackFile(id)).rejects.toBeInstanceOf(FolderLockedError);
     expect((await getTrackFile(id, true)).size).toBeGreaterThan(0);
     tree.clear();
+    forgetFiles();
     await expect(getTrackFile(id)).rejects.toBeInstanceOf(FileMissingError);
   });
 });

@@ -130,18 +130,22 @@ export async function runFolderSync(queryClient: QueryClient, quiet = false): Pr
   void navigator.storage?.persist?.().catch(() => false);
   try {
     let shown = 0;
-    const report = await syncFolder(dir, (done, total) => {
-      if (done % 100 === 0) {
-        void refresh();
-        void queryClient.invalidateQueries({ queryKey: ["covers"] });
-      }
-      if (Date.now() - shown < 250) return;
-      shown = Date.now();
-      id = toast.loading(`Leggo i brani: ${done} di ${total}`, {
-        ...(id === undefined ? {} : { id }),
-        description: "Intanto puoi già usare Onda.",
-      });
-    });
+    const report = await syncFolder(
+      dir,
+      (done, total) => {
+        if (done % 100 === 0) {
+          void refresh();
+          void queryClient.invalidateQueries({ queryKey: ["covers"] });
+        }
+        if (Date.now() - shown < 250) return;
+        shown = Date.now();
+        id = toast.loading(`Leggo i brani: ${done} di ${total}`, {
+          ...(id === undefined ? {} : { id }),
+          description: "Intanto puoi già usare Onda.",
+        });
+      },
+      quiet,
+    );
     const total = (await listTracks()).filter((t) => t.path !== undefined).length;
     let removed = 0;
     if (report.missing.length > 0) {

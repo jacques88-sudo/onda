@@ -41,8 +41,12 @@ export function FolderSync() {
   // Playing a track can reopen the folder too: look at it then.
   const wasLocked = useRef(false);
   useEffect(() => {
-    if (wasLocked.current && !locked) void runFolderSync(queryClient, true);
+    const reopened = wasLocked.current && !locked;
     wasLocked.current = locked;
+    if (!reopened) return;
+    // Let the track that was tapped start first.
+    const timer = setTimeout(() => void runFolderSync(queryClient, true), 4000);
+    return () => clearTimeout(timer);
   }, [locked, queryClient]);
 
   return (

@@ -1,5 +1,5 @@
 import { addFolderTrack, getStoredFile, linkTrackToFile, listTracks, type Track } from "@/lib/db";
-import { getHidden, type FsDir, type FsFile } from "@/lib/folder";
+import { getHidden, rememberFiles, type FsDir, type FsFile } from "@/lib/folder";
 import { hasAudioName, newTrack, readAudioFile, saveCover, type ReadTrack } from "@/lib/import";
 import { duplicateIndex } from "@/lib/music";
 
@@ -17,7 +17,11 @@ export interface Walk {
 /** How many files are opened at the same time. */
 const AT_ONCE = 6;
 
-async function each<T>(items: readonly T[], work: (item: T) => Promise<void>): Promise<void> {
+async function each<T>(
+  items: readonly T[],
+  work: (item: T) => Promise<void>,
+  atOnce = AT_ONCE,
+): Promise<void> {
   let next = 0;
   const worker = async () => {
     while (next < items.length) {
@@ -25,11 +29,11 @@ async function each<T>(items: readonly T[], work: (item: T) => Promise<void>): P
       if (item !== undefined) await work(item);
     }
   };
-  await Promise.all(Array.from({ length: Math.min(AT_ONCE, items.length) }, worker));
+  await Promise.all(Array.from({ length: Math.min(atOnce, items.length) }, worker));
 }
 
 /** Every music file in the folder and its subfolders, in path order. */
-export async function walkFolder(root: FsDir): Promise<Walk> {
+export async function walkFolder(root: FsDir, atOnce = AT_ONCE): Promise<Walk> {
   const found: { path: string; handle: FsFile }[] = [];
   const files: FolderFile[] = [];
   let unreadable = 0;
@@ -47,13 +51,17 @@ export async function walkFolder(root: FsDir): Promise<Walk> {
     }
   };
   await list(root, "");
-  await each(found, async ({ path, handle }) => {
-    try {
-      files.push({ path, file: await handle.getFile() });
-    } catch {
-      unreadable++;
-    }
-  });
+  await each(
+    found,
+    async ({ path, handle }) => {
+      try {
+        files.push({ path, file: await handle.getFile() });
+      } catch {
+        unreadable++;
+      }
+    },
+    atOnce,
+  );
   files.sort((a, b) => a.path.localeCompare(b.path, "it", { numeric: true }));
   return { files, unreadable };
 }
@@ -90,8 +98,11 @@ async function sameBytes(a: Blob, b: Blob): Promise<boolean> {
 export async function syncFolder(
   root: FsDir,
   onProgress: (done: number, total: number) => void = () => undefined,
+  /** Leaves the storage free for the music that is playing. */
+  gentle = false,
 ): Promise<SyncReport> {
-  const walk = await walkFolder(root);
+  const walk = await walkFolder(root, gentle ? 2 : AT_ONCE);
+  rememberFiles(walk.files);
   const hidden = await getHidden();
   const tracks = await listTracks();
   const byPath = new Map(tracks.flatMap((t) => (t.path === undefined ? [] : [[t.path, t]])));

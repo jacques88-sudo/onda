@@ -81,6 +81,7 @@ export async function rememberFolder(dir: FsDir): Promise<void> {
   folder = dir;
   loaded = Promise.resolve();
   places.clear();
+  opened.clear();
   publish({ name: dir.name, locked: false });
   await setSetting(FOLDER_KEY, dir).catch(() => undefined);
 }
@@ -105,6 +106,20 @@ export async function folderAllowed(dir: FsDir, ask: boolean): Promise<boolean> 
 /** Subfolders already found, so the next track of an album opens without looking again. */
 const places = new Map<string, FsDir>();
 
+/**
+ * Files already opened since Onda started. Asking Android for a file is what makes a
+ * track slow to start, so each one is asked for once.
+ */
+const opened = new Map<string, File>();
+
+export function rememberFiles(files: readonly { path: string; file: File }[]): void {
+  opened.clear();
+  for (const { path, file } of files) opened.set(path, file);
+}
+
+/** A file changed after it was opened no longer reads: the next try asks for it again. */
+export const forgetFiles = () => opened.clear();
+
 async function openPath(root: FsDir, path: string): Promise<File> {
   const parts = path.split("/");
   const name = parts.pop() ?? "";
@@ -126,11 +141,15 @@ export async function getTrackFile(id: string, ask = false): Promise<Blob> {
     if (!copy) throw new FileMissingError();
     return copy;
   }
+  const ready = opened.get(track.path);
+  if (ready) return ready;
   const root = await getFolder();
   if (!root) throw new FileMissingError();
   if (!(await folderAllowed(root, ask))) throw new FolderLockedError();
   try {
-    return await openPath(root, track.path);
+    const file = await openPath(root, track.path);
+    opened.set(track.path, file);
+    return file;
   } catch {
     places.clear();
     throw new FileMissingError();
