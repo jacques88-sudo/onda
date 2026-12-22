@@ -231,12 +231,6 @@
   to { transform: translateY(0); }
 }
 
-@utility animate-sheet-up {
-  animation: sheet-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
 
 @layer base {
   * {
@@ -340,7 +334,7 @@
 .shelf-play svg { width: 44px; height: 44px; padding: 12px; border-radius: 50%; fill: currentColor; color: var(--primary-foreground); background: var(--primary); }
 .shelf-vinyl { position: absolute; inset: 5%; transition: transform 300ms ease-out; }
 .shelf-slot[data-open="true"] .shelf-vinyl { transform: translateY(-18%); transition-delay: 160ms; }
-.shelf-vinyl .vinyl-record { width: 100%; }
+.shelf-vinyl .vinyl-record { --label: 38%; width: 100%; }
 .shelf-caption { padding: 9px 18px 12px; font-size: 14px; text-align: center; background: linear-gradient(var(--shade-deep), var(--shade-soft)), url("./assets/wood-back.jpg"); }
 @media (min-width: 640px) {
   .letter-shelf { --slot: 96px; --art: 130px; --disc: 150px; --niche: 212px; }
@@ -394,34 +388,16 @@
   100% { transform: translate(0, 0) perspective(700px) rotateY(0deg); opacity: 1; }
 }
 @keyframes vinyl-slide { from { transform: translateX(0); } to { transform: translateX(40%); } }
-.vinyl-record {
-  position: relative;
-  aspect-ratio: 1;
-  flex-shrink: 0;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
+/* Only the disc turns: its shadow and the light on it stay still, as on a turntable. */
+.vinyl-record { --label: 68%; position: relative; aspect-ratio: 1; flex-shrink: 0; border-radius: 50%; box-shadow: 0 16px 36px -12px color-mix(in oklab, var(--foreground) 45%, transparent); }
+.vinyl-record::before, .vinyl-record::after { content: ""; position: absolute; z-index: 1; border-radius: 50%; pointer-events: none; }
+.vinyl-record::before { inset: 0; background: conic-gradient(transparent 0deg, var(--vinyl-shine) 45deg, transparent 90deg, transparent 180deg, var(--vinyl-shine) 225deg, transparent 270deg); mask: radial-gradient(closest-side, transparent calc(var(--label) + 1%), black calc(var(--label) + 2%)); }
+.vinyl-record::after { inset: 48%; background: var(--background); box-shadow: 0 0 0 max(1px, 0.18em) var(--vinyl); }
+.vinyl-spin {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; animation: record-turn 12s linear infinite paused;
   background: repeating-radial-gradient(circle at center, var(--vinyl) 0 2px, var(--vinyl-groove) 2px 3px, var(--vinyl) 3px 5px);
-  box-shadow: 0 16px 36px -12px color-mix(in oklab, var(--foreground) 45%, transparent);
 }
-.vinyl-record::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: conic-gradient(transparent 0deg, var(--vinyl-shine) 45deg, transparent 90deg, transparent 180deg, var(--vinyl-shine) 225deg, transparent 270deg);
-}
-.vinyl-record::after {
-  content: "";
-  position: absolute;
-  width: 4%;
-  aspect-ratio: 1;
-  background: var(--background);
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px var(--vinyl);
-}
-.vinyl-label { width: 38%; border-radius: 50%; overflow: hidden; border: 4px solid var(--vinyl); }
-.vinyl-spin { animation: record-turn 12s linear infinite; animation-play-state: paused; }
+.vinyl-label { width: var(--label); border-radius: 50%; box-shadow: 0 0 0 2px var(--vinyl); }
 .vinyl-spin[data-playing="true"] { animation-play-state: running; }
 @keyframes record-turn { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
@@ -446,7 +422,15 @@
 .library-filters [role="combobox"] > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .library-page .bg-brand { box-shadow: none; }
 .library-page button.bg-brand { border-radius: 8px; }
-.compact-player { border-top: 2px solid var(--primary); }
+.compact-player { border-top: 2px solid var(--primary); animation: sheet-up 240ms cubic-bezier(0.2, 0.85, 0.25, 1); }
+.thin-progress { transform-origin: left; transition: transform 260ms linear; }
+.player-sheet { visibility: hidden; transform: translate3d(0, 100%, 0); will-change: transform; contain: strict; }
+.player-tint { position: absolute; inset: 0; background-size: 100% 100%; opacity: 0.8; }
+.disc-stage { display: flex; flex: 1; min-height: 0; margin-inline: -24px; overflow: hidden; touch-action: none; user-select: none; cursor: grab; }
+.disc-strip { position: relative; flex: 1; }
+.disc-place { position: absolute; inset-block: 0; width: 100%; padding: 12px 24px; display: grid; place-items: center; container-type: size; }
+.disc-large { width: min(100cqw, 100cqh, 24rem); }
+@media (prefers-reduced-motion: reduce) { .compact-player { animation: none; } }
 @media (max-width: 639px) {
   .library-page .library-page-title h1 { font-size: 24px; }
   .library-shortcut { flex-direction: column; gap: 7px; min-height: 76px; }

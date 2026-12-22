@@ -49,7 +49,7 @@ function TrackRow({ tracks }: { tracks: Track[] }) {
   const player = usePlayer();
   return <ul className="home-media-row">
     {tracks.map((track, i) => <li key={track.id}>
-      <button type="button" onClick={() => player.playTracks(tracks, i, { shuffle: false })} aria-label={`Riproduci ${track.title}`} className="media-card w-full text-left">
+      <button type="button" onPointerDown={() => player.warm(track)} onClick={() => player.playTracks(tracks, i, { shuffle: false })} aria-label={`Riproduci ${track.title}`} className="media-card w-full text-left">
         <Cover coverId={track.cover_id} seed={albumOf(track)} className="w-full rounded-lg" />
         <p className="mt-3 truncate font-semibold">{track.title}</p><p className="truncate text-sm text-muted-foreground">{artistOf(track)}</p>
       </button>

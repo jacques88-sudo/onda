@@ -1,7 +1,7 @@
 import { EQ_BANDS, type SoundSettings } from "@/lib/settings";
 
 interface Graph {
-  audio: HTMLAudioElement;
+  first: HTMLAudioElement | undefined;
   context: AudioContext;
   filters: BiquadFilterNode[];
   compressor: DynamicsCompressorNode;
@@ -10,13 +10,12 @@ interface Graph {
 
 let graph: Graph | null = null;
 
-function build(audio: HTMLAudioElement): Graph | null {
+function build(players: HTMLAudioElement[]): Graph | null {
   const Context =
     window.AudioContext ??
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Context) return null;
   const context = new Context();
-  const source = context.createMediaElementSource(audio);
   const filters = EQ_BANDS.map((frequency, i) => {
     const filter = context.createBiquadFilter();
     filter.type = i === 0 ? "lowshelf" : i === EQ_BANDS.length - 1 ? "highshelf" : "peaking";
@@ -24,18 +23,18 @@ function build(audio: HTMLAudioElement): Graph | null {
     filter.Q.value = 1;
     return filter;
   });
-  let node: AudioNode = source;
-  for (const filter of filters) {
-    node.connect(filter);
-    node = filter;
-  }
+  // Both decks go through the same equalizer.
+  const [head] = filters;
+  for (const player of players)
+    context.createMediaElementSource(player).connect(head ?? context.destination);
+  filters.forEach((filter, i) => filters[i - 1]?.connect(filter));
   const compressor = context.createDynamicsCompressor();
   compressor.threshold.value = -24;
   compressor.knee.value = 30;
   compressor.ratio.value = 4;
   compressor.attack.value = 0.003;
   compressor.release.value = 0.25;
-  return { audio, context, filters, compressor, normalize: null };
+  return { first: players[0], context, filters, compressor, normalize: null };
 }
 
 /**
@@ -43,16 +42,17 @@ function build(audio: HTMLAudioElement): Graph | null {
  * routed through the browser's audio engine only once one of them is turned on,
  * so a listener who never uses them keeps plain playback.
  */
-export function applySound(audio: HTMLAudioElement, sound: SoundSettings): boolean {
-  if (!graph || graph.audio !== audio) {
+export function applySound(players: HTMLAudioElement[], sound: SoundSettings): boolean {
+  if (!graph || graph.first !== players[0]) {
     if (!sound.eq && !sound.normalize) return true;
     try {
-      graph = build(audio);
+      graph = build(players);
     } catch {
       graph = null;
     }
     if (!graph) return false;
-    if (!audio.paused) void graph.context.resume().catch(() => undefined);
+    if (players.some((player) => !player.paused))
+      void graph.context.resume().catch(() => undefined);
   }
   graph.filters.forEach((filter, i) => {
     filter.gain.value = sound.eq ? (sound.gains[i] ?? 0) : 0;

@@ -71,16 +71,3 @@ export function countsAsPlay(time: number, duration: number): boolean {
   const needed = Number.isFinite(duration) && duration > 0 ? Math.min(30, duration / 2) : 30;
   return time >= needed;
 }
-
-/**
- * Volume (0 to 1) for a track that fades in at its start and out at its end.
- * `seconds` is the length of the fade out; the fade in lasts half of it.
- * Tracks too short to fade both ways play at full volume.
- */
-export function fadeVolume(time: number, duration: number, seconds: number): number {
-  if (!(seconds > 0) || !Number.isFinite(duration) || duration < seconds * 3) return 1;
-  if (!Number.isFinite(time) || time < 0) return 1;
-  const rise = time / (seconds / 2);
-  const fall = (duration - time) / seconds;
-  return Math.max(0, Math.min(1, rise, fall));
-}

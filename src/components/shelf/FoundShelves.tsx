@@ -176,6 +176,9 @@ function Records({
         playing={player.playing}
         onTurn={(turnedId) => {
           const record = discs.find((r) => r.id === turnedId);
+          // Turned to be looked at: by the second tap the song is ready to start.
+          const song = record?.kind === "track" && found.tracks.find((t) => t.id === record.id);
+          if (song) player.warm(song);
           setSearch({ disc: record && keyOf(record) });
         }}
         onPick={play}

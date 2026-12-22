@@ -77,9 +77,13 @@ export function VinylRecord({ coverId, seed, playing, className }: {
   className?: string;
 }) {
   return (
-    <div className={cn("vinyl-record vinyl-spin", className)} data-playing={playing} role="img" aria-label={playing ? `Disco in rotazione: ${seed}` : `Disco in pausa: ${seed}`}>
-      <div className="vinyl-label">
-        <Cover coverId={coverId} seed={seed} priority round className="w-full" />
+    <div
+      className={cn("vinyl-record", className)}
+      role="img"
+      aria-label={playing ? `Disco in rotazione: ${seed}` : `Disco in pausa: ${seed}`}
+    >
+      <div className="vinyl-spin" data-playing={playing}>
+        <Cover coverId={coverId} seed={seed} priority round className="vinyl-label" />
       </div>
     </div>
   );

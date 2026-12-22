@@ -12,7 +12,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { memo, useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 
 import { Cover, Equalizer } from "@/components/Cover";
 import { NameDialog } from "@/components/NameDialog";
@@ -50,7 +50,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLibraryActions, usePlaylists, useTracks } from "@/hooks/use-library";
-import { albumOf, artistOf, parseGenreInput, type Track } from "@/lib/music";
+import { albumOf, artistOf, parseGenreInput, type Playlist, type Track } from "@/lib/music";
 import { formatDuration } from "@/lib/queue";
 import { cn } from "@/lib/utils";
 
@@ -75,7 +75,187 @@ interface TrackListProps {
   queue?: Track[];
 }
 
-export function TrackList({ tracks, numbered = false, playlistId, cards = false, queue }: TrackListProps) {
+interface RowActions {
+  play: (track: Track, position: number) => void;
+  warm: (track: Track) => void;
+  playNext: (track: Track) => void;
+  addToQueue: (track: Track) => void;
+  searchCover: (track: Track) => void;
+  newPlaylist: (track: Track) => void;
+  edit: (track: Track) => void;
+  remove: (track: Track) => void;
+  select: (track: Track) => void;
+}
+
+const TrackRow = memo(function TrackRow({
+  track,
+  position,
+  numbered,
+  cards,
+  playlistId,
+  playlists,
+  isCurrent,
+  playing,
+  does,
+}: {
+  track: Track;
+  position: number;
+  numbered: boolean;
+  cards: boolean;
+  playlistId: string | undefined;
+  playlists: Playlist[];
+  isCurrent: boolean;
+  playing: boolean;
+  does: RefObject<RowActions>;
+}) {
+  const actions = useLibraryActions();
+  return (
+    <li
+      className={cn(
+        "row-lazy group grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-lg transition-colors hover:bg-accent/60 active:bg-accent",
+        isCurrent && "bg-accent/50",
+      )}
+    >
+      <button
+        type="button"
+        onClick={() => does.current.play(track, position)}
+        onPointerDown={() => does.current.warm(track)}
+        className="flex min-w-0 items-center gap-3 rounded-xl p-2 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {numbered ? (
+          <span className="flex w-8 shrink-0 justify-center text-sm tabular-nums text-muted-foreground">
+            {isCurrent ? <Equalizer active={playing} /> : (track.track_no ?? position + 1)}
+          </span>
+        ) : (
+          <span className="relative shrink-0">
+            <Cover
+              coverId={track.cover_id}
+              seed={albumOf(track)}
+              className={cards ? "size-14 rounded-xl" : "size-11"}
+            />
+            {isCurrent && (
+              <span className="absolute inset-0 flex items-center justify-center rounded-lg bg-background/70">
+                <Equalizer active={playing} />
+              </span>
+            )}
+          </span>
+        )}
+        <span className="min-w-0 flex-1">
+          <span
+            className={cn("block truncate text-[15px] font-medium", isCurrent && "text-primary")}
+          >
+            {track.title}
+          </span>
+          <span className="block truncate text-sm text-muted-foreground">
+            {artistOf(track)}
+            {!numbered && track.album.trim() ? ` · ${track.album}` : ""}
+          </span>
+        </span>
+        <span
+          className={cn(
+            "shrink-0 pr-1 text-sm tabular-nums text-muted-foreground",
+            !cards && "hidden sm:block",
+          )}
+        >
+          {formatDuration(track.duration_seconds)}
+        </span>
+      </button>
+
+      <div className="flex shrink-0 items-center pr-1">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={track.liked ? "Togli dai preferiti" : "Aggiungi ai preferiti"}
+          aria-pressed={track.liked}
+          onClick={() => void actions.toggleLike(track)}
+          className={cn(
+            "hidden rounded-full sm:inline-flex",
+            track.liked ? "text-primary" : "text-muted-foreground",
+          )}
+        >
+          <Heart className={cn(track.liked && "fill-current")} />
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-lg"
+              aria-label={`Altre azioni per ${track.title}`}
+              className="rounded-full text-muted-foreground"
+            >
+              <MoreVertical />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-60">
+            <DropdownMenuItem onSelect={() => does.current.playNext(track)}>
+              <ListStart /> Riproduci dopo
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => does.current.addToQueue(track)}>
+              <ListEnd /> Aggiungi alla coda
+            </DropdownMenuItem>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger className="gap-2 [&_svg]:size-4">
+                <ListPlus /> Aggiungi a playlist
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="max-h-72 w-52 overflow-y-auto">
+                <DropdownMenuItem onSelect={() => does.current.newPlaylist(track)}>
+                  <Plus /> Nuova playlist
+                </DropdownMenuItem>
+                {playlists.length > 0 && <DropdownMenuSeparator />}
+                {playlists.map((p) => (
+                  <DropdownMenuItem
+                    key={p.id}
+                    onSelect={() => void actions.addToPlaylist(p, [track.id])}
+                  >
+                    <ListMusic /> <span className="truncate">{p.name}</span>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            <DropdownMenuItem onSelect={() => void actions.toggleLike(track)}>
+              <Heart className={cn(track.liked && "fill-current")} />
+              {track.liked ? "Togli dai preferiti" : "Aggiungi ai preferiti"}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => does.current.edit(track)}>
+              <Pencil /> Modifica informazioni
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => does.current.select(track)}>
+              <CheckCheck /> Seleziona più brani
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => void does.current.searchCover(track)}>
+              <ImageDown /> Cerca copertina online
+            </DropdownMenuItem>
+            {playlistId && (
+              <DropdownMenuItem
+                onSelect={() => void actions.removeFromPlaylist(playlistId, track.id)}
+              >
+                <ListX /> Togli dalla playlist
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onSelect={() => does.current.remove(track)}
+              className="text-destructive focus:text-destructive"
+            >
+              <Trash2 /> Togli dalla libreria
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </li>
+  );
+});
+
+export function TrackList({
+  tracks,
+  numbered = false,
+  playlistId,
+  cards = false,
+  queue,
+}: TrackListProps) {
   const player = usePlayer();
   const actions = useLibraryActions();
   const { playlists } = usePlaylists();
@@ -103,6 +283,26 @@ export function TrackList({ tracks, numbered = false, playlistId, cards = false,
     observer.observe(node);
     return () => observer.disconnect();
   }, [limit, total]);
+
+  /** What a row can ask for; kept in one place so a row is drawn again only when it changes. */
+  const does = useRef<RowActions>(null as unknown as RowActions);
+  does.current = {
+    play: (track, i) => {
+      if (player.current?.id === track.id) player.toggle();
+      else if (queue) {
+        const at = queue.findIndex((t) => t.id === track.id);
+        player.playTracks(queue, Math.max(0, at));
+      } else player.playTracks(tracks, i);
+    },
+    warm: player.warm,
+    playNext: player.playNext,
+    addToQueue: player.addToQueue,
+    searchCover: (track) => void actions.searchCover(track, library),
+    newPlaylist: setNewPlaylistFor,
+    edit: setEditing,
+    remove: setDeleting,
+    select: (track) => setSelected(new Set([track.id])),
+  };
 
   const toggleSelected = (id: string) =>
     setSelected((current) => {
@@ -182,142 +382,18 @@ export function TrackList({ tracks, numbered = false, playlistId, cards = false,
             );
           }
           return (
-            <li
+            <TrackRow
               key={track.id}
-              className={cn(
-                "row-lazy group grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-lg transition-colors hover:bg-accent/60",
-                isCurrent && "bg-accent/50",
-              )}
-            >
-              <button
-                type="button"
-                onClick={() =>
-                  isCurrent
-                    ? player.toggle()
-                    : queue
-                      ? player.playTracks(queue, Math.max(0, queue.findIndex((t) => t.id === track.id)))
-                      : player.playTracks(tracks, i)
-                }
-                className="flex min-w-0 items-center gap-3 rounded-xl p-2 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {numbered ? (
-                  <span className="flex w-8 shrink-0 justify-center text-sm tabular-nums text-muted-foreground">
-                    {isCurrent ? <Equalizer active={player.playing} /> : (track.track_no ?? i + 1)}
-                  </span>
-                ) : (
-                  <span className="relative shrink-0">
-                    <Cover coverId={track.cover_id} seed={albumOf(track)} className={cards ? "size-14 rounded-xl" : "size-11"} />
-                    {isCurrent && (
-                      <span className="absolute inset-0 flex items-center justify-center rounded-lg bg-background/70">
-                        <Equalizer active={player.playing} />
-                      </span>
-                    )}
-                  </span>
-                )}
-                <span className="min-w-0 flex-1">
-                  <span
-                    className={cn(
-                      "block truncate text-[15px] font-medium",
-                      isCurrent && "text-primary",
-                    )}
-                  >
-                    {track.title}
-                  </span>
-                  <span className="block truncate text-sm text-muted-foreground">
-                    {artistOf(track)}
-                    {!numbered && track.album.trim() ? ` · ${track.album}` : ""}
-                  </span>
-                </span>
-                <span className={cn("shrink-0 pr-1 text-sm tabular-nums text-muted-foreground", !cards && "hidden sm:block")}>
-                  {formatDuration(track.duration_seconds)}
-                </span>
-              </button>
-
-              <div className="flex shrink-0 items-center pr-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={track.liked ? "Togli dai preferiti" : "Aggiungi ai preferiti"}
-                  aria-pressed={track.liked}
-                  onClick={() => void actions.toggleLike(track)}
-                  className={cn(
-                    "hidden rounded-full sm:inline-flex",
-                    track.liked ? "text-primary" : "text-muted-foreground",
-                  )}
-                >
-                  <Heart className={cn(track.liked && "fill-current")} />
-                </Button>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-lg"
-                      aria-label={`Altre azioni per ${track.title}`}
-                      className="rounded-full text-muted-foreground"
-                    >
-                      <MoreVertical />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-60">
-                    <DropdownMenuItem onSelect={() => player.playNext(track)}>
-                      <ListStart /> Riproduci dopo
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => player.addToQueue(track)}>
-                      <ListEnd /> Aggiungi alla coda
-                    </DropdownMenuItem>
-                    <DropdownMenuSub>
-                      <DropdownMenuSubTrigger className="gap-2 [&_svg]:size-4">
-                        <ListPlus /> Aggiungi a playlist
-                      </DropdownMenuSubTrigger>
-                      <DropdownMenuSubContent className="max-h-72 w-52 overflow-y-auto">
-                        <DropdownMenuItem onSelect={() => setNewPlaylistFor(track)}>
-                          <Plus /> Nuova playlist
-                        </DropdownMenuItem>
-                        {playlists.length > 0 && <DropdownMenuSeparator />}
-                        {playlists.map((p) => (
-                          <DropdownMenuItem
-                            key={p.id}
-                            onSelect={() => void actions.addToPlaylist(p, [track.id])}
-                          >
-                            <ListMusic /> <span className="truncate">{p.name}</span>
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuSubContent>
-                    </DropdownMenuSub>
-                    <DropdownMenuItem onSelect={() => void actions.toggleLike(track)}>
-                      <Heart className={cn(track.liked && "fill-current")} />
-                      {track.liked ? "Togli dai preferiti" : "Aggiungi ai preferiti"}
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onSelect={() => setEditing(track)}>
-                      <Pencil /> Modifica informazioni
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setSelected(new Set([track.id]))}>
-                      <CheckCheck /> Seleziona più brani
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => void actions.searchCover(track, library)}>
-                      <ImageDown /> Cerca copertina online
-                    </DropdownMenuItem>
-                    {playlistId && (
-                      <DropdownMenuItem
-                        onSelect={() => void actions.removeFromPlaylist(playlistId, track.id)}
-                      >
-                        <ListX /> Togli dalla playlist
-                      </DropdownMenuItem>
-                    )}
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      onSelect={() => setDeleting(track)}
-                      className="text-destructive focus:text-destructive"
-                    >
-                      <Trash2 /> Togli dalla libreria
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </li>
+              track={track}
+              position={i}
+              numbered={numbered}
+              cards={cards}
+              playlistId={playlistId}
+              playlists={playlists}
+              isCurrent={isCurrent}
+              playing={isCurrent && player.playing}
+              does={does}
+            />
           );
         })}
       </ul>
@@ -337,12 +413,12 @@ export function TrackList({ tracks, numbered = false, playlistId, cards = false,
         onOpenChange={(open) => !open && setNewPlaylistFor(null)}
         title="Nuova playlist"
         description={
-          newPlaylistFor ? `"${newPlaylistFor.title}" verrà aggiunto subito.` : "Dai un nome alla playlist."
+          newPlaylistFor
+            ? `"${newPlaylistFor.title}" verrà aggiunto subito.`
+            : "Dai un nome alla playlist."
         }
         confirmLabel="Crea"
-        onSubmit={(name) =>
-          actions.createPlaylist(name, newPlaylistFor ? [newPlaylistFor.id] : [])
-        }
+        onSubmit={(name) => actions.createPlaylist(name, newPlaylistFor ? [newPlaylistFor.id] : [])}
       />
 
       <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
@@ -485,7 +561,13 @@ function EditTrackDialog({ track, onClose }: { track: Track | null; onClose: () 
 }
 
 /** Changes artist, album, year or genre on every ticked track; empty fields are left as they are. */
-function BulkEditDialog({ ids, onClose }: { ids: string[] | null; onClose: (saved: boolean) => void }) {
+function BulkEditDialog({
+  ids,
+  onClose,
+}: {
+  ids: string[] | null;
+  onClose: (saved: boolean) => void;
+}) {
   const actions = useLibraryActions();
   const [artist, setArtist] = useState("");
   const [album, setAlbum] = useState("");
@@ -537,11 +619,21 @@ function BulkEditDialog({ ids, onClose }: { ids: string[] | null; onClose: (save
           <div className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="bulk-artist">Artista</Label>
-              <Input id="bulk-artist" value={artist} maxLength={300} onChange={(e) => setArtist(e.target.value)} />
+              <Input
+                id="bulk-artist"
+                value={artist}
+                maxLength={300}
+                onChange={(e) => setArtist(e.target.value)}
+              />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="bulk-album">Album</Label>
-              <Input id="bulk-album" value={album} maxLength={300} onChange={(e) => setAlbum(e.target.value)} />
+              <Input
+                id="bulk-album"
+                value={album}
+                maxLength={300}
+                onChange={(e) => setAlbum(e.target.value)}
+              />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="bulk-year">Anno</Label>

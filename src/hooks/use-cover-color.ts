@@ -7,22 +7,25 @@ export interface CoverColor {
   background: string;
   /** Whether dark lettering reads better than light on it. */
   light: boolean;
+  /** The cover reduced to a few dots: stretched over the screen it is already blurred. */
+  blurred: string;
 }
 
+const DOTS = 12;
 const cache = new Map<string, CoverColor>();
 
 /** Reads a tiny version of the picture, shrunk by the browser away from the page's own work. */
 async function sample(url: string): Promise<CoverColor | null> {
   const picture = await (await fetch(url)).blob();
-  const bitmap = await createImageBitmap(picture, { resizeWidth: 8, resizeHeight: 8 });
+  const bitmap = await createImageBitmap(picture, { resizeWidth: DOTS, resizeHeight: DOTS });
   const canvas = document.createElement("canvas");
-  canvas.width = 8;
-  canvas.height = 8;
+  canvas.width = DOTS;
+  canvas.height = DOTS;
   const context = canvas.getContext("2d", { willReadFrequently: true });
   context?.drawImage(bitmap, 0, 0);
   bitmap.close();
   if (!context) return null;
-  const { data } = context.getImageData(0, 0, 8, 8);
+  const { data } = context.getImageData(0, 0, DOTS, DOTS);
   let r = 0;
   let g = 0;
   let b = 0;
@@ -35,7 +38,11 @@ async function sample(url: string): Promise<CoverColor | null> {
   r = Math.round(r / pixels);
   g = Math.round(g / pixels);
   b = Math.round(b / pixels);
-  return { background: `rgb(${r} ${g} ${b})`, light: 0.299 * r + 0.587 * g + 0.114 * b > 150 };
+  return {
+    background: `rgb(${r} ${g} ${b})`,
+    light: 0.299 * r + 0.587 * g + 0.114 * b > 150,
+    blurred: canvas.toDataURL(),
+  };
 }
 
 /** A few pictures at a time, so a whole shelf never makes scrolling stutter. */

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { possibleDuplicates, splitAlbums, withoutGenre, withoutYear } from "@/lib/cleanup";
 import type { PlayStat, Track } from "@/lib/db";
 import { buildMixes } from "@/lib/mixes";
-import { fadeVolume } from "@/lib/queue";
+import { overlapLength, overlapVolumes } from "@/lib/decks";
 import { listYears, searchLibrary } from "@/lib/search";
 import { normalizePlayback } from "@/lib/settings";
 import { historyByDay, libraryStats } from "@/lib/stats";
@@ -145,24 +145,22 @@ describe("mix intelligenti", () => {
 });
 
 describe("dissolvenza tra i brani", () => {
-  it("resta a volume pieno quando è spenta", () => {
-    expect(fadeVolume(0, 200, 0)).toBe(1);
-    expect(fadeVolume(199, 200, 0)).toBe(1);
+  it("fa entrare il brano nuovo mentre l'altro esce", () => {
+    expect(overlapVolumes(0)).toEqual({ out: 1, in: 0 });
+    expect(overlapVolumes(1).in).toBe(1);
+    const half = overlapVolumes(0.5);
+    expect(half.out ** 2 + half.in ** 2).toBeCloseTo(1);
   });
-  it("sale all'inizio e scende alla fine del brano", () => {
-    expect(fadeVolume(0, 200, 4)).toBe(0);
-    expect(fadeVolume(1, 200, 4)).toBe(0.5);
-    expect(fadeVolume(100, 200, 4)).toBe(1);
-    expect(fadeVolume(198, 200, 4)).toBe(0.5);
-    expect(fadeVolume(200, 200, 4)).toBe(0);
-  });
-  it("non sfuma i brani troppo corti", () => {
-    expect(fadeVolume(1, 10, 4)).toBe(1);
+  it("sovrappone solo i brani abbastanza lunghi", () => {
+    expect(overlapLength(200, 4)).toBe(4);
+    expect(overlapLength(10, 4)).toBeLessThan(0.2);
+    expect(overlapLength(200, 0)).toBeLessThan(0.2);
+    expect(overlapLength(NaN, 4)).toBe(0);
   });
   it("accetta solo le durate previste", () => {
     expect(normalizePlayback({ fade: 4 })).toEqual({ fade: 4 });
-    expect(normalizePlayback({ fade: 99 })).toEqual({ fade: 0 });
-    expect(normalizePlayback(null)).toEqual({ fade: 0 });
+    expect(normalizePlayback({ fade: 99 })).toEqual({ fade: 4 });
+    expect(normalizePlayback(null)).toEqual({ fade: 4 });
   });
 });
 

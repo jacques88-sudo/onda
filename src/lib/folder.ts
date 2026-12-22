@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import { getSetting, getStoredFile, getTrack, setSetting } from "@/lib/db";
+import { getSetting, getStoredFile, getTrack, setSetting, type Track } from "@/lib/db";
 
 /** The parts of the browser's folder access this app relies on. It only ever reads. */
 export interface FsFile {
@@ -134,8 +134,13 @@ async function openPath(root: FsDir, path: string): Promise<File> {
 }
 
 /** The audio of a track, from the music folder or from the copy kept in the app. */
-export async function getTrackFile(id: string, ask = false): Promise<Blob> {
-  const track = await getTrack(id);
+export async function getTrackFile(
+  of: string | Pick<Track, "id" | "path">,
+  ask = false,
+): Promise<Blob> {
+  // A track already in hand saves a trip to the database, and the sound starts sooner.
+  const track = typeof of === "string" ? await getTrack(of) : of;
+  const id = typeof of === "string" ? of : of.id;
   if (track?.path === undefined) {
     const copy = await getStoredFile(id);
     if (!copy) throw new FileMissingError();

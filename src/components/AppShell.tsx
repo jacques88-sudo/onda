@@ -11,11 +11,12 @@ import {
   Settings,
   WifiOff,
 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { FolderSync } from "@/components/FolderSync";
 import { ImportButton } from "@/components/ImportButton";
 import { NowPlaying, PlayerBar } from "@/components/player/PlayerUI";
+import { usePlayerSheet } from "@/components/player/sheet";
 import { PlayerProvider, usePlayer } from "@/components/player/PlayerProvider";
 import { CoversProvider, useCoverEnrichment, useOnline, useTracks } from "@/hooks/use-library";
 import { countLabel, sizeLabel } from "@/lib/music";
@@ -143,7 +144,7 @@ function BottomNav() {
 
 function Frame({ children }: { children: ReactNode }) {
   const { current } = usePlayer();
-  const [open, setOpen] = useState(false);
+  const sheet = usePlayerSheet();
   useCoverEnrichment();
 
   useEffect(() => {
@@ -186,9 +187,9 @@ function Frame({ children }: { children: ReactNode }) {
         <FolderSync />
         {children}
       </main>
-      <PlayerBar onOpen={() => setOpen(true)} />
+      <PlayerBar sheet={sheet} />
       <BottomNav />
-      <NowPlaying open={open} onClose={() => setOpen(false)} />
+      <NowPlaying sheet={sheet} />
     </div>
   );
 }

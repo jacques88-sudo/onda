@@ -33,10 +33,12 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Cover, Equalizer, VinylRecord } from "@/components/Cover";
+import { DiscStrip } from "@/components/player/DiscStrip";
 import { usePlayer, useProgress } from "@/components/player/PlayerProvider";
+import type { PlayerSheet } from "@/components/player/sheet";
 import { SoundControls } from "@/components/SoundControls";
 import { Button } from "@/components/ui/button";
 import {
@@ -54,7 +56,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useCoverColor } from "@/hooks/use-cover-color";
-import { useCoverUrl, useLibraryActions } from "@/hooks/use-library";
+import { useLibraryActions } from "@/hooks/use-library";
+import { usePan } from "@/hooks/use-pan";
 import { albumIdOf, albumOf, artistOf, type Track } from "@/lib/music";
 import { formatDuration } from "@/lib/queue";
 import { cn } from "@/lib/utils";
@@ -100,8 +103,14 @@ function ThinProgress() {
   const { time, duration } = useProgress();
   const pct = duration > 0 ? Math.min(100, (time / duration) * 100) : 0;
   return (
-    <div aria-hidden className="absolute inset-x-3 bottom-0 h-0.5 overflow-hidden rounded-full bg-foreground/10 md:hidden">
-      <div className="h-full bg-brand" style={{ width: `${pct}%` }} />
+    <div
+      aria-hidden
+      className="absolute inset-x-3 bottom-0 h-0.5 overflow-hidden rounded-full bg-foreground/10 md:hidden"
+    >
+      <div
+        className="thin-progress h-full bg-brand"
+        style={{ transform: `scaleX(${pct / 100})` }}
+      />
     </div>
   );
 }
@@ -134,7 +143,11 @@ function PlayPause({ size }: { size: "sm" | "lg" }) {
 function useModeButtons({ className }: { className?: string }) {
   const { shuffle, repeat, toggleShuffle, cycleRepeat } = usePlayer();
   const repeatLabel =
-    repeat === "off" ? "Ripeti: no" : repeat === "all" ? "Ripeti: tutta la coda" : "Ripeti: un brano";
+    repeat === "off"
+      ? "Ripeti: no"
+      : repeat === "all"
+        ? "Ripeti: tutta la coda"
+        : "Ripeti: un brano";
   return {
     shuffle: (
       <Button
@@ -144,7 +157,11 @@ function useModeButtons({ className }: { className?: string }) {
         aria-label="Riproduzione casuale"
         aria-pressed={shuffle}
         onClick={toggleShuffle}
-        className={cn("rounded-full", shuffle ? "text-primary" : "text-muted-foreground", className)}
+        className={cn(
+          "rounded-full",
+          shuffle ? "text-primary" : "text-muted-foreground",
+          className,
+        )}
       >
         <Shuffle />
       </Button>
@@ -170,8 +187,39 @@ function useModeButtons({ className }: { className?: string }) {
 }
 
 /** The bar that stays at the bottom while something is in the queue. */
-export function PlayerBar({ onOpen }: { onOpen: () => void }) {
+export function PlayerBar({ sheet }: { sheet: PlayerSheet }) {
   const { current, next, prev, playing } = usePlayer();
+  const onOpen = () => sheet.setOpen(true);
+  const label = useRef<HTMLSpanElement>(null);
+  /** Drag up to open the player, sideways to change track. */
+  const pan = usePan({
+    accepts: (axis, _, dy) => axis === "x" || dy < 0,
+    onMove: ({ axis, dx, dy }) => {
+      if (axis === "y") sheet.drag(Math.min(0, dy));
+      else if (label.current) {
+        label.current.style.transform = `translate3d(${dx * 0.7}px, 0, 0)`;
+        label.current.style.opacity = String(Math.max(0.2, 1 - Math.abs(dx) / 220));
+      }
+    },
+    onEnd: ({ axis, dx, dy, vx, vy }, cancelled) => {
+      if (axis === "y") {
+        sheet.release(dy, vy, cancelled);
+        return;
+      }
+      const node = label.current;
+      const go = !cancelled && (Math.abs(dx) > 70 || Math.abs(vx) > 0.4);
+      if (go && dx < 0) next();
+      else if (go) prev(true);
+      if (!node) return;
+      node.style.transform = "";
+      node.style.opacity = "";
+      const from = go ? -Math.sign(dx) * 60 : dx * 0.7;
+      node.animate(
+        { transform: [`translate3d(${from}px, 0, 0)`, "none"], opacity: [go ? 0 : 0.6, 1] },
+        { duration: 220, easing: "ease-out" },
+      );
+    },
+  });
   const modes = useModeButtons({ className: "hidden lg:inline-flex" });
   if (!current) return null;
 
@@ -185,13 +233,21 @@ export function PlayerBar({ onOpen }: { onOpen: () => void }) {
         <button
           type="button"
           onClick={onOpen}
+          {...pan}
           aria-label={`Apri il lettore: ${current.title}`}
-          className="flex min-w-0 items-center gap-3 rounded-xl p-1 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-w-0 touch-none select-none items-center gap-3 rounded-xl p-1 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <VinylRecord coverId={current.cover_id} seed={albumOf(current)} playing={playing} className="size-12" />
-          <span className="min-w-0">
+          <VinylRecord
+            coverId={current.cover_id}
+            seed={albumOf(current)}
+            playing={playing}
+            className="size-12"
+          />
+          <span ref={label} className="min-w-0">
             <span className="block truncate text-sm font-semibold">{current.title}</span>
-            <span className="block truncate text-xs text-muted-foreground">{artistOf(current)}</span>
+            <span className="block truncate text-xs text-muted-foreground">
+              {artistOf(current)}
+            </span>
           </span>
         </button>
 
@@ -202,7 +258,7 @@ export function PlayerBar({ onOpen }: { onOpen: () => void }) {
             variant="ghost"
             size="icon-lg"
             aria-label="Brano precedente"
-            onClick={prev}
+            onClick={() => prev()}
             className="rounded-full"
           >
             <SkipBack className="fill-current" />
@@ -282,7 +338,15 @@ function SeekBarInline() {
 /** How many upcoming tracks the queue lists at once; the rest follows as they play. */
 const QUEUE_WINDOW = 100;
 
-function QueueRow({ track, position, current }: { track: Track; position: number; current: boolean }) {
+function QueueRow({
+  track,
+  position,
+  current,
+}: {
+  track: Track;
+  position: number;
+  current: boolean;
+}) {
   const player = usePlayer();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: track.id,
@@ -433,15 +497,22 @@ function SleepTimerButton() {
 }
 
 /** Full-screen view of the playing track and the queue. */
-export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
+  const { open, shown, setOpen } = sheet;
   const player = usePlayer();
   const actions = useLibraryActions();
   const [showQueue, setShowQueue] = useState(false);
   const [soundOpen, setSoundOpen] = useState(false);
   const { current } = player;
-  const backdrop = useCoverUrl(current?.cover_id);
   const tint = useCoverColor(current?.cover_id);
   const modes = useModeButtons({});
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const onClose = useCallback(() => setOpen(false), [setOpen]);
+  const headerPan = usePan({
+    accepts: (axis, _, dy) => axis === "y" && dy > 0,
+    onMove: ({ dy }) => sheet.drag(dy),
+    onEnd: ({ dy, vy }, cancelled) => sheet.release(dy, vy, cancelled),
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -452,11 +523,17 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
       onClose();
     };
     window.addEventListener("keydown", onKey);
+    const back = document.activeElement;
+    closeButton.current?.focus({ preventScroll: true });
+    // The page behind stops scrolling once it is covered, so the slide stays light.
     const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const covered = setTimeout(() => (document.body.style.overflow = "hidden"), 340);
     return () => {
       window.removeEventListener("keydown", onKey);
+      clearTimeout(covered);
       document.body.style.overflow = previous;
+      setSoundOpen(false);
+      if (back instanceof HTMLElement) back.focus({ preventScroll: true });
     };
   }, [open, onClose]);
 
@@ -464,45 +541,45 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
     if (!current && open) onClose();
   }, [current, open, onClose]);
 
-  if (!open || !current) return null;
+  if (!current) return null;
 
   return (
     <div
+      ref={sheet.ref}
+      inert={!open}
       role="dialog"
       aria-modal="true"
       aria-label="In riproduzione"
-      className="animate-sheet-up fixed inset-0 z-50 flex flex-col overflow-hidden bg-background"
+      className="player-sheet fixed inset-0 z-50 flex flex-col overflow-hidden bg-background"
     >
-      {backdrop && (
-        <img
-          src={backdrop}
-          alt=""
-          aria-hidden
-          className="pointer-events-none absolute inset-0 size-full scale-125 object-cover opacity-35 blur-3xl"
-        />
-      )}
       {tint && (
         <div
           aria-hidden
           data-testid="player-tint"
-          className="absolute inset-0"
+          className="player-tint"
           style={{
-            backgroundImage: `linear-gradient(to bottom, color-mix(in oklab, ${tint.background} 60%, transparent), transparent 75%)`,
+            backgroundImage: `linear-gradient(to bottom, color-mix(in oklab, ${tint.background} 45%, transparent), transparent 75%), url(${tint.blurred})`,
           }}
         />
       )}
-      <div aria-hidden className="absolute inset-0 bg-linear-to-b from-background/30 via-background/70 to-background" />
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-linear-to-b from-background/30 via-background/70 to-background"
+      />
 
       <div className="pt-safe pb-safe relative mx-auto flex size-full max-w-md flex-col px-6">
-        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 py-3">
+        <div
+          className="grid touch-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 py-3"
+          {...headerPan}
+        >
           <Button
+            ref={closeButton}
             type="button"
             variant="ghost"
             size="icon-lg"
             aria-label="Chiudi il lettore"
             onClick={onClose}
             className="-ml-2 rounded-full"
-            autoFocus
           >
             <ChevronDown className="size-6!" />
           </Button>
@@ -534,18 +611,7 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
           </Button>
         </div>
 
-        {showQueue ? (
-          <QueueList />
-        ) : (
-          <div className="flex min-h-0 flex-1 items-center justify-center py-4">
-            <VinylRecord
-              coverId={current.cover_id}
-              seed={albumOf(current)}
-              playing={player.playing}
-              className="w-full max-w-88 max-h-full"
-            />
-          </div>
-        )}
+        {showQueue && shown ? <QueueList /> : <DiscStrip sheet={sheet} />}
 
         <div className="grid gap-4 pt-4 pb-6">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
@@ -568,13 +634,16 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
               aria-label={current.liked ? "Togli dai preferiti" : "Aggiungi ai preferiti"}
               aria-pressed={current.liked}
               onClick={() => void actions.toggleLike(current)}
-              className={cn("rounded-full", current.liked ? "text-primary" : "text-muted-foreground")}
+              className={cn(
+                "rounded-full",
+                current.liked ? "text-primary" : "text-muted-foreground",
+              )}
             >
               <Heart className={cn("size-6!", current.liked && "fill-current")} />
             </Button>
           </div>
 
-          <SeekBar />
+          {shown ? <SeekBar /> : <div className="h-[42px]" />}
 
           <div className="flex items-center justify-between">
             {modes.shuffle}
@@ -582,7 +651,7 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
               type="button"
               variant="ghost"
               aria-label="Brano precedente"
-              onClick={player.prev}
+              onClick={() => player.prev()}
               className="size-14 rounded-full"
             >
               <SkipBack className="size-7! fill-current" />
@@ -619,7 +688,9 @@ export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => vo
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Suono</DialogTitle>
-            <DialogDescription>Le regolazioni restano salvate su questo dispositivo.</DialogDescription>
+            <DialogDescription>
+              Le regolazioni restano salvate su questo dispositivo.
+            </DialogDescription>
           </DialogHeader>
           <SoundControls />
         </DialogContent>

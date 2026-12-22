@@ -52,18 +52,21 @@ export function normalizeSound(value: unknown): SoundSettings {
   };
 }
 
-/** Seconds of fade between tracks the listener can choose; 0 turns it off. */
+/** Seconds the end of a track overlaps the start of the next; 0 plays them one after the other. */
 export const FADE_CHOICES = [0, 2, 4, 6, 8] as const;
 export interface PlaybackSettings {
   fade: number;
 }
-export const DEFAULT_PLAYBACK: PlaybackSettings = { fade: 0 };
+export const DEFAULT_PLAYBACK: PlaybackSettings = { fade: 4 };
 
 export function normalizePlayback(value: unknown): PlaybackSettings {
   if (!isRecord(value)) return DEFAULT_PLAYBACK;
   const fade = value["fade"];
   return {
-    fade: typeof fade === "number" && (FADE_CHOICES as readonly number[]).includes(fade) ? fade : 0,
+    fade:
+      typeof fade === "number" && (FADE_CHOICES as readonly number[]).includes(fade)
+        ? fade
+        : DEFAULT_PLAYBACK.fade,
   };
 }
 

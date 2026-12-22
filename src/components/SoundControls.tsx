@@ -45,9 +45,7 @@ export function SoundControls() {
               type="button"
               disabled={!sound.eq}
               aria-pressed={sound.preset === id}
-              onClick={() =>
-                void save({ ...sound, preset: id, gains: [...EQ_PRESETS[id].gains] })
-              }
+              onClick={() => void save({ ...sound, preset: id, gains: [...EQ_PRESETS[id].gains] })}
               className={cn(
                 "rounded-full border border-border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                 sound.preset === id
@@ -63,7 +61,10 @@ export function SoundControls() {
           {EQ_BANDS.map((hz, i) => {
             const gain = sound.gains[i] ?? 0;
             return (
-              <div key={hz} className="grid grid-cols-[4rem_minmax(0,1fr)_3.5rem] items-center gap-3 text-sm">
+              <div
+                key={hz}
+                className="grid grid-cols-[4rem_minmax(0,1fr)_3.5rem] items-center gap-3 text-sm"
+              >
                 <span className="text-muted-foreground">{bandLabel(hz)}</span>
                 <Slider
                   aria-label={`Banda ${bandLabel(hz)}`}
@@ -104,11 +105,11 @@ export function SoundControls() {
       <div className="grid gap-3 border-t border-border pt-4">
         <div>
           <p id="fade-label" className="text-base font-semibold">
-            Dissolvenza tra i brani
+            Passaggio tra i brani
           </p>
           <p className="text-sm text-muted-foreground">
-            Ogni brano sfuma alla fine e il successivo entra piano. Il brano dopo è sempre pronto in
-            anticipo, così non ci sono attese tra uno e l’altro.
+            La fine di un brano si sovrappone all’inizio del successivo. Con “No” i brani si seguono
+            uno dopo l’altro, senza pause.
           </p>
         </div>
         <div role="group" aria-labelledby="fade-label" className="flex flex-wrap gap-2">
@@ -125,13 +126,14 @@ export function SoundControls() {
                   : "bg-secondary text-foreground hover:bg-accent",
               )}
             >
-              {seconds === 0 ? "Spenta" : `${seconds} secondi`}
+              {seconds === 0 ? "No" : `${seconds} secondi`}
             </button>
           ))}
         </div>
         {apple && (
           <p className="text-sm text-muted-foreground">
-            Su iPhone e iPad il volume lo decide il telefono: la dissolvenza lì non si sente.
+            Su iPhone e iPad il volume lo decide il telefono: lì i due brani si sovrappongono senza
+            sfumare.
           </p>
         )}
       </div>

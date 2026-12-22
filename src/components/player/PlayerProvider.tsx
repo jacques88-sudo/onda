@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
   type ReactNode,
-  type RefObject,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -15,12 +14,12 @@ import { toast } from "sonner";
 import { useCoverUrl, useTracks } from "@/hooks/use-library";
 import { usePlayback, useSound } from "@/hooks/use-settings";
 import { applySound, resumeSound } from "@/lib/audio-graph";
+import { Decks, overlapLength } from "@/lib/decks";
 import { getSetting, recordPlay, setSetting } from "@/lib/db";
 import { FileMissingError, FolderLockedError, forgetFiles, getTrackFile } from "@/lib/folder";
 import { artistOf, type Track } from "@/lib/music";
 import {
   countsAsPlay,
-  fadeVolume,
   moveInQueue,
   nextIndex,
   nextRepeatMode,
@@ -84,11 +83,15 @@ interface PlayerApi extends Omit<QueueState, "source" | "nonce"> {
   current: Track | null;
   playing: boolean;
   loading: boolean;
-  audioRef: RefObject<HTMLAudioElement | null>;
+  /** The two players; null until the page is mounted. */
+  decks: Decks | null;
   playTracks: (tracks: Track[], startIndex?: number, options?: { shuffle?: boolean }) => void;
   toggle: () => void;
   next: () => void;
-  prev: () => void;
+  /** Back to the start of the track, or to the one before; `always` goes to the one before. */
+  prev: (always?: boolean) => void;
+  /** Opens a track before it is chosen, as soon as a finger lands on it. */
+  warm: (track: Track) => void;
   seek: (seconds: number) => void;
   jumpTo: (index: number) => void;
   toggleShuffle: () => void;
@@ -114,8 +117,10 @@ const EMPTY: QueueState = {
 };
 
 export function PlayerProvider({ children }: { children: ReactNode }) {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const urlRef = useRef<string | null>(null);
+  const firstRef = useRef<HTMLAudioElement | null>(null);
+  const secondRef = useRef<HTMLAudioElement | null>(null);
+  const decksRef = useRef<Decks | null>(null);
+  const [decks, setDecks] = useState<Decks | null>(null);
   const [state, setState] = useState<QueueState>(EMPTY);
   const stateRef = useRef(state);
   const [playing, setPlaying] = useState(false);
@@ -126,8 +131,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [playback] = usePlayback();
   const fadeRef = useRef(playback.fade);
   fadeRef.current = playback.fade;
-  /** The file of the track that plays next, read ahead so the change has no wait. */
-  const aheadRef = useRef<{ id: string; file: Promise<Blob | undefined> } | null>(null);
+  /** Grows with every change of track, so a slow file never talks over a later choice. */
+  const turn = useRef(0);
+  /** When a finger last opened a track that may never be chosen. */
+  const warmedAt = useRef(0);
   /** False only while the last session is being put back, so it does not start by itself. */
   const autoplayRef = useRef(true);
   /** True when the current track still has to be read, because the folder was closed. */
@@ -143,14 +150,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const sleepRef = useRef(sleep);
   sleepRef.current = sleep;
 
-  const update = useCallback((patch: Partial<QueueState>) => {
-    const next = { ...stateRef.current, ...patch };
-    stateRef.current = next;
-    setState(next);
+  const loadRef = useRef<(track: Track | null, overlap: number) => void>(() => undefined);
+  /** Changes the queue; when that changes the track, it starts right here, before drawing. */
+  const update = useCallback((patch: Partial<QueueState>, overlap = 0) => {
+    const before = stateRef.current;
+    const after = { ...before, ...patch };
+    stateRef.current = after;
+    const track = after.queue[after.index] ?? null;
+    if (track?.id !== before.queue[before.index]?.id || after.nonce !== before.nonce)
+      loadRef.current(track, overlap);
+    setState(after);
   }, []);
 
   const current = state.queue[state.index] ?? null;
-  const currentId = current?.id ?? null;
 
   /* ----- queue actions ----- */
 
@@ -171,65 +183,75 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [update],
   );
 
-  const restart = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.currentTime = 0;
-    void audio.play().catch(() => setPlaying(false));
-  }, []);
-
   const goTo = useCallback(
-    (index: number) => {
+    (index: number, overlap = 0) => {
       autoplayRef.current = true;
-      if (index === stateRef.current.index) restart();
-      else update({ index });
+      const s = stateRef.current;
+      if (index === s.index) update({ nonce: s.nonce + 1 });
+      else update({ index }, overlap);
     },
-    [restart, update],
+    [update],
   );
+  const jumpTo = useCallback((index: number) => goTo(index), [goTo]);
 
   const next = useCallback(() => {
     const s = stateRef.current;
     const target = nextIndex(s.index, s.queue.length, s.repeat === "one" ? "all" : s.repeat);
     if (target === null) {
-      const audio = audioRef.current;
-      if (audio) {
-        audio.pause();
-        audio.currentTime = 0;
-      }
+      decksRef.current?.pause();
+      decksRef.current?.seek(0);
       return;
     }
     goTo(target);
   }, [goTo]);
 
-  const prev = useCallback(() => {
-    const s = stateRef.current;
-    const audio = audioRef.current;
-    if (audio && audio.currentTime > 3) {
-      audio.currentTime = 0;
-      return;
-    }
-    goTo(prevIndex(s.index, s.queue.length, s.repeat));
-  }, [goTo]);
+  const prev = useCallback(
+    (always = false) => {
+      const s = stateRef.current;
+      const player = decksRef.current;
+      if (!always && player && player.audio.currentTime > 3) {
+        player.seek(0);
+        return;
+      }
+      goTo(prevIndex(s.index, s.queue.length, s.repeat));
+    },
+    [goTo],
+  );
 
   const nextRef = useRef(next);
   const prevRef = useRef(prev);
   nextRef.current = next;
   prevRef.current = prev;
 
+  const resume = useCallback(() => {
+    void decksRef.current?.play().catch(() => setPlaying(false));
+  }, []);
+
   const toggle = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio || !stateRef.current.queue.length) return;
+    const player = decksRef.current;
+    if (!player || !stateRef.current.queue.length) return;
     if (unread.current) {
       // This tap is what lets the browser ask for the folder again.
       autoplayRef.current = true;
       update({ nonce: stateRef.current.nonce + 1 });
-    } else if (audio.paused) void audio.play().catch(() => setPlaying(false));
-    else audio.pause();
-  }, [update]);
+    } else if (player.wanted) {
+      player.pause();
+      setPlaying(false);
+    } else {
+      setPlaying(true);
+      resume();
+    }
+  }, [resume, update]);
 
   const seek = useCallback((seconds: number) => {
-    const audio = audioRef.current;
-    if (audio && Number.isFinite(seconds)) audio.currentTime = Math.max(0, seconds);
+    if (Number.isFinite(seconds)) decksRef.current?.seek(seconds);
+  }, []);
+
+  const warm = useCallback((track: Track) => {
+    const s = stateRef.current;
+    if (s.queue[s.index]?.id === track.id) return;
+    warmedAt.current = Date.now();
+    decksRef.current?.prepare(track.id, () => getTrackFile(track));
   }, []);
 
   const toggleShuffle = useCallback(() => {
@@ -325,7 +347,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (sleep?.kind !== "time") return;
     const timer = setTimeout(
       () => {
-        audioRef.current?.pause();
+        decksRef.current?.pause();
         setSleepState(null);
         toast.info("Timer scaduto: musica in pausa");
       },
@@ -337,7 +359,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   /* ----- pick up where the last listening session stopped ----- */
 
   useEffect(() => {
-    if (libraryLoading || restored) return;
+    if (!decks || libraryLoading || restored) return;
     let live = true;
     void (async () => {
       try {
@@ -379,7 +401,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     return () => {
       live = false;
     };
-  }, [libraryLoading, restored, tracks, update]);
+  }, [decks, libraryLoading, restored, tracks, update]);
 
   useEffect(() => {
     if (!restored) return;
@@ -398,9 +420,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   /* ----- equalizer and loudness levelling ----- */
 
   useEffect(() => {
-    const audio = audioRef.current;
-    if (audio) applySound(audio, sound);
-  }, [sound]);
+    if (decks) applySound(decks.elements, sound);
+  }, [decks, sound]);
 
   /* ----- keep the queue in step with the library (edits, deletions) ----- */
 
@@ -422,154 +443,139 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   /* ----- load and start the current track ----- */
 
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (!currentId) {
-      audio.pause();
-      audio.removeAttribute("src");
-      audio.load();
+  loadRef.current = (track, overlap) => {
+    const player = decksRef.current;
+    if (!player) return;
+    const mine = ++turn.current;
+    unread.current = false;
+    if (!track) {
+      player.stop();
       setLoading(false);
+      setPlaying(false);
       return;
     }
-    let cancelled = false;
-    setLoading(true);
-    unread.current = false;
-    const ahead = aheadRef.current;
     const ask = autoplayRef.current;
-    void (ahead && ahead.id === currentId ? ahead.file : Promise.resolve(undefined))
-      .then((blob) => blob ?? getTrackFile(currentId, ask))
-      .then((blob) => {
-        if (cancelled) return;
+    const where = pendingSeek.current;
+    const at = where?.id === track.id ? where.position : 0;
+    // The controls answer the tap at once; a wait is shown only when there really is one.
+    setPlaying(ask);
+    setLoading(false);
+    const slow = setTimeout(() => setLoading(true), 350);
+    player
+      .start(track.id, () => getTrackFile(track, ask), { play: ask, at, overlap })
+      .then(() => {
+        if (mine !== turn.current) return;
         skipped.current = 0;
-        const url = URL.createObjectURL(blob);
-        if (urlRef.current) URL.revokeObjectURL(urlRef.current);
-        urlRef.current = url;
-        audio.src = url;
-        const resumeAt = pendingSeek.current;
-        if (resumeAt && resumeAt.id === currentId) {
-          audio.addEventListener(
-            "loadedmetadata",
-            () => {
-              const end = Number.isFinite(audio.duration) ? audio.duration - 1 : resumeAt.position;
-              audio.currentTime = Math.max(0, Math.min(resumeAt.position, end));
-              pendingSeek.current = null;
-            },
-            { once: true },
-          );
-        } else {
-          pendingSeek.current = null;
-        }
-        if (!autoplayRef.current) {
-          setLoading(false);
-          return;
-        }
-        return audio.play();
+        retried.current = null;
+        pendingSeek.current = null;
       })
       .catch((error: unknown) => {
-        if (cancelled) return;
-        setLoading(false);
-        setPlaying(false);
-        // Browsers may refuse to start sound without a tap; the play button still works.
-        if (error instanceof DOMException && error.name === "NotAllowedError") return;
-        if (error instanceof DOMException && error.name === "AbortError") return;
-        if (
-          error instanceof DOMException &&
-          error.name === "NotSupportedError" &&
-          retried.current !== currentId
-        ) {
-          // The file may have changed since it was opened: ask for it once more.
-          retried.current = currentId;
-          aheadRef.current = null;
-          forgetFiles();
-          update({ nonce: stateRef.current.nonce + 1 });
-          return;
-        }
-        if (error instanceof FolderLockedError) {
-          unread.current = true;
-          audio.removeAttribute("src");
-          if (ask) toast.error("Per ascoltare devo poter leggere la cartella della musica.");
-          return;
-        }
-        if (error instanceof FileMissingError && ask) {
-          unread.current = true;
-          toast.error("Il file di questo brano non è più nella cartella.", {
-            description: "Aggiorna la libreria dal pulsante Aggiungi.",
-          });
-          if (skipped.current < 3 && stateRef.current.queue.length > 1) {
-            skipped.current++;
-            nextRef.current();
-          }
-          return;
-        }
-        if (error instanceof FileMissingError) {
-          unread.current = true;
-          return;
-        }
-        toast.error("Non riesco a riprodurre questo brano.");
+        if (mine === turn.current) onFailure(track, ask, error);
+      })
+      .finally(() => {
+        clearTimeout(slow);
+        if (mine === turn.current) setLoading(false);
       });
-    return () => {
-      cancelled = true;
-    };
-  }, [currentId, state.nonce, update]);
+  };
 
-  /* ----- read the next track ahead ----- */
-
-  const upcoming =
-    state.queue[
-      nextIndex(state.index, state.queue.length, state.repeat === "one" ? "all" : state.repeat) ?? -1
-    ];
-  const upcomingId = upcoming && upcoming.id !== currentId ? upcoming.id : null;
-  useEffect(() => {
-    if (!upcomingId) return;
-    if (aheadRef.current?.id === upcomingId) return;
-    aheadRef.current = { id: upcomingId, file: getTrackFile(upcomingId).catch(() => undefined) };
-  }, [upcomingId]);
-
-  /* ----- fade between tracks ----- */
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (playback.fade === 0) {
-      audio.volume = 1;
+  function onFailure(track: Track, ask: boolean, error: unknown) {
+    // Paused before the sound began.
+    if (error instanceof DOMException && error.name === "AbortError") return;
+    const player = decksRef.current;
+    if (player) player.wanted = false;
+    setPlaying(false);
+    // Browsers may refuse to start sound without a tap; the play button still works.
+    if (error instanceof DOMException && error.name === "NotAllowedError") return;
+    if (
+      error instanceof DOMException &&
+      error.name === "NotSupportedError" &&
+      retried.current !== track.id
+    ) {
+      // The file may have changed since it was opened: ask for it once more.
+      retried.current = track.id;
+      forgetFiles();
+      update({ nonce: stateRef.current.nonce + 1 });
       return;
     }
-    const apply = () => {
-      audio.volume = fadeVolume(audio.currentTime, audio.duration, fadeRef.current);
+    if (error instanceof FolderLockedError) {
+      unread.current = true;
+      if (ask) toast.error("Per ascoltare devo poter leggere la cartella della musica.");
+      return;
+    }
+    if (error instanceof FileMissingError) {
+      unread.current = true;
+      if (!ask) return;
+      toast.error("Il file di questo brano non è più nella cartella.", {
+        description: "Aggiorna la libreria dal pulsante Aggiungi.",
+      });
+      if (skipped.current < 3 && stateRef.current.queue.length > 1) {
+        skipped.current++;
+        nextRef.current();
+      }
+      return;
+    }
+    toast.error("Non riesco a riprodurre questo brano.");
+  }
+
+  useEffect(() => {
+    if (!firstRef.current || !secondRef.current) return;
+    const made = new Decks(firstRef.current, secondRef.current);
+    decksRef.current = made;
+    setDecks(made);
+    return () => made.stop();
+  }, []);
+
+  /* ----- the next track: ready on the other deck, then over the end of this one ----- */
+
+  useEffect(() => {
+    if (!decks) return;
+    const upcoming = () => {
+      const s = stateRef.current;
+      const at = nextIndex(s.index, s.queue.length, s.repeat === "one" ? "all" : s.repeat);
+      const track = at === null ? undefined : s.queue[at];
+      return track && track.id !== s.queue[s.index]?.id ? track : undefined;
     };
-    // The browser reports the position only a few times a second: too coarse for a smooth fade.
+    // The browser reports the position only a few times a second: too coarse for a fade.
     const timer = setInterval(() => {
-      if (!audio.paused) apply();
-    }, 80);
-    audio.addEventListener("timeupdate", apply);
-    audio.addEventListener("seeked", apply);
-    return () => {
-      clearInterval(timer);
-      audio.removeEventListener("timeupdate", apply);
-      audio.removeEventListener("seeked", apply);
-      audio.volume = 1;
-    };
-  }, [playback.fade]);
+      const { audio } = decks;
+      if (audio.paused) return;
+      decks.blend();
+      const track = upcoming();
+      if (!track || decks.overlapping || audio.readyState < 3) return;
+      // What a finger opened keeps its place for a moment, in case the tap follows.
+      if (decks.readyId !== track.id && Date.now() - warmedAt.current > 1500)
+        decks.prepare(track.id, () => getTrackFile(track));
+      const s = stateRef.current;
+      if (s.repeat === "one" || sleepRef.current?.kind === "track") return;
+      const length = overlapLength(audio.duration, fadeRef.current);
+      const left = audio.duration - audio.currentTime;
+      if (left > 0 && left <= length && decks.readyId === track.id) {
+        countedRef.current = null;
+        const at = nextIndex(s.index, s.queue.length, s.repeat);
+        if (at !== null) goTo(at, length);
+      }
+    }, 50);
+    return () => clearInterval(timer);
+  }, [decks, goTo]);
 
   /* ----- audio element events ----- */
 
   useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
+    if (!decks) return;
     const playingTrack = () => stateRef.current.queue[stateRef.current.index];
     let lastSaved = 0;
     const savePosition = () => {
       const track = playingTrack();
-      if (!track || pendingSeek.current || !audio.currentSrc) return;
-      void setSetting("session-position", { id: track.id, position: audio.currentTime }).catch(
-        () => undefined,
-      );
+      if (!track || pendingSeek.current || !decks.audio.currentSrc) return;
+      void setSetting("session-position", {
+        id: track.id,
+        position: decks.audio.currentTime,
+      }).catch(() => undefined);
     };
     const onHidden = () => {
       if (document.visibilityState === "hidden") savePosition();
     };
-    const onTime = () => {
+    const onTime = (audio: HTMLAudioElement) => {
       const track = playingTrack();
       if (!track || audio.paused) return;
       const now = Date.now();
@@ -579,7 +585,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }
       const timer = sleepRef.current;
       if (timer?.kind === "time" && now >= timer.endsAt) {
-        audio.pause();
+        decks.pause();
         setSleepState(null);
         return;
       }
@@ -600,7 +606,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       resumeSound();
       setPlaying(true);
     };
-    const onPause = () => {
+    const onPause = (audio: HTMLAudioElement) => {
+      if (!audio.paused) return;
+      // Headphones unplugged or a call: the browser paused it by itself.
+      decks.wanted = false;
       setPlaying(false);
       savePosition();
     };
@@ -614,31 +623,29 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (stateRef.current.repeat === "one") {
-        audio.currentTime = 0;
-        void audio.play().catch(() => setPlaying(false));
+        decks.seek(0);
+        resume();
       } else nextRef.current();
     };
-    audio.addEventListener("play", onPlay);
-    audio.addEventListener("pause", onPause);
-    audio.addEventListener("waiting", onWaiting);
-    audio.addEventListener("canplay", onReady);
-    audio.addEventListener("playing", onReady);
-    audio.addEventListener("ended", onEnded);
-    audio.addEventListener("timeupdate", onTime);
+    const stopListening = decks.listen(
+      ["play", "pause", "waiting", "canplay", "playing", "ended", "timeupdate"],
+      (audio, type) => {
+        if (type === "timeupdate") onTime(audio);
+        else if (type === "play") onPlay();
+        else if (type === "pause") onPause(audio);
+        else if (type === "waiting") onWaiting();
+        else if (type === "ended") onEnded();
+        else onReady();
+      },
+    );
     window.addEventListener("pagehide", savePosition);
     document.addEventListener("visibilitychange", onHidden);
     return () => {
-      audio.removeEventListener("timeupdate", onTime);
+      stopListening();
       window.removeEventListener("pagehide", savePosition);
       document.removeEventListener("visibilitychange", onHidden);
-      audio.removeEventListener("play", onPlay);
-      audio.removeEventListener("pause", onPause);
-      audio.removeEventListener("waiting", onWaiting);
-      audio.removeEventListener("canplay", onReady);
-      audio.removeEventListener("playing", onReady);
-      audio.removeEventListener("ended", onEnded);
     };
-  }, [queryClient]);
+  }, [decks, queryClient, resume]);
 
   /* ----- lock screen and headset controls ----- */
 
@@ -664,8 +671,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+    if (!decks) return;
     const session = navigator.mediaSession;
-    const audio = audioRef.current;
     const set = (action: MediaSessionAction, handler: MediaSessionActionHandler) => {
       try {
         session.setActionHandler(action, handler);
@@ -673,53 +680,53 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         // Not every browser knows every action.
       }
     };
-    set("play", () => void audio?.play().catch(() => setPlaying(false)));
-    set("pause", () => audio?.pause());
+    // From the lock screen, the headphones or the car: the same as the buttons in the app.
+    set("play", () => !decks.wanted && toggle());
+    set("pause", () => decks.pause());
     set("nexttrack", () => nextRef.current());
     set("previoustrack", () => prevRef.current());
     set("seekto", (details) => {
-      if (audio && typeof details.seekTime === "number") audio.currentTime = details.seekTime;
+      if (typeof details.seekTime === "number") decks.seek(details.seekTime);
     });
     const skip = (direction: 1 | -1) => (details: MediaSessionActionDetails) => {
-      if (!audio) return;
+      const { audio } = decks;
       const end = Number.isFinite(audio.duration) ? audio.duration : Infinity;
-      const target = audio.currentTime + direction * (details.seekOffset ?? 10);
-      audio.currentTime = Math.min(Math.max(0, target), end);
+      decks.seek(Math.min(audio.currentTime + direction * (details.seekOffset ?? 10), end));
     };
     set("seekbackward", skip(-1));
     set("seekforward", skip(1));
     set("stop", () => {
-      if (!audio) return;
-      audio.pause();
-      audio.currentTime = 0;
+      decks.pause();
+      decks.seek(0);
     });
-  }, []);
+  }, [decks, toggle]);
 
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
     navigator.mediaSession.playbackState = !current ? "none" : playing ? "playing" : "paused";
   }, [current, playing]);
 
-  // The lock screen shows the position even while the app itself is not on screen.
+  // The lock screen and the car show the position even while the app is not on screen.
   useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio || typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
-    const report = () => {
-      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
-      try {
-        navigator.mediaSession.setPositionState({
-          duration: audio.duration,
-          position: Math.min(audio.currentTime, audio.duration),
-          playbackRate: audio.playbackRate || 1,
-        });
-      } catch {
-        // Position reporting is optional.
-      }
-    };
-    const events = ["loadedmetadata", "durationchange", "seeked", "play", "pause", "ratechange"];
-    events.forEach((e) => audio.addEventListener(e, report));
-    return () => events.forEach((e) => audio.removeEventListener(e, report));
-  }, []);
+    if (!decks || typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+    return decks.listen(
+      ["loadedmetadata", "durationchange", "seeked", "playing", "pause", "swap"],
+      ({ duration, currentTime, playbackRate }) => {
+        try {
+          if (!Number.isFinite(duration) || duration <= 0)
+            navigator.mediaSession.setPositionState();
+          else
+            navigator.mediaSession.setPositionState({
+              duration,
+              position: Math.min(currentTime, duration),
+              playbackRate: playbackRate || 1,
+            });
+        } catch {
+          // Position reporting is optional.
+        }
+      },
+    );
+  }, [decks]);
 
   const api = useMemo<PlayerApi>(
     () => ({
@@ -730,13 +737,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       current,
       playing,
       loading,
-      audioRef,
+      decks,
       playTracks,
       toggle,
       next,
       prev,
       seek,
-      jumpTo: goTo,
+      warm,
+      jumpTo,
       toggleShuffle,
       cycleRepeat,
       playNext,
@@ -751,12 +759,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       current,
       playing,
       loading,
+      decks,
       playTracks,
       toggle,
       next,
       prev,
       seek,
-      goTo,
+      warm,
+      jumpTo,
       toggleShuffle,
       cycleRepeat,
       playNext,
@@ -771,7 +781,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   return (
     <PlayerContext.Provider value={api}>
       {children}
-      <audio ref={audioRef} preload="auto" className="hidden" />
+      <audio ref={firstRef} preload="auto" className="hidden" />
+      <audio ref={secondRef} preload="auto" className="hidden" />
     </PlayerContext.Provider>
   );
 }
@@ -784,32 +795,22 @@ export function usePlayer(): PlayerApi {
 
 /** Position of the playing track, updated as it plays. */
 export function useProgress(): { time: number; duration: number } {
-  const { audioRef, current } = usePlayer();
+  const { decks, current } = usePlayer();
   const [progress, setProgress] = useState({ time: 0, duration: 0 });
 
   useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const read = () => {
-      const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
-      setProgress({ time: audio.currentTime, duration });
-      if ("mediaSession" in navigator && duration > 0) {
-        try {
-          navigator.mediaSession.setPositionState({
-            duration,
-            position: Math.min(audio.currentTime, duration),
-            playbackRate: audio.playbackRate,
-          });
-        } catch {
-          // Position reporting is optional.
-        }
-      }
-    };
-    read();
-    const events = ["timeupdate", "durationchange", "loadedmetadata", "seeked", "emptied"];
-    events.forEach((e) => audio.addEventListener(e, read));
-    return () => events.forEach((e) => audio.removeEventListener(e, read));
-  }, [audioRef]);
+    if (!decks) return;
+    const read = (audio: HTMLAudioElement) =>
+      setProgress({
+        time: audio.currentTime,
+        duration: Number.isFinite(audio.duration) ? audio.duration : 0,
+      });
+    read(decks.audio);
+    return decks.listen(
+      ["timeupdate", "durationchange", "loadedmetadata", "seeked", "emptied", "swap"],
+      read,
+    );
+  }, [decks]);
 
   return {
     time: current ? progress.time : 0,
