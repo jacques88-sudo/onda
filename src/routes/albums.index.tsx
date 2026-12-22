@@ -1,6 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Disc3, Headphones, MicVocal } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { ChevronsUp, Disc3, Headphones, MicVocal } from "lucide-react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+} from "react";
 
 import { Cover, hueOf, VinylRecord } from "@/components/Cover";
 import { usePlayer } from "@/components/player/PlayerProvider";
@@ -22,10 +32,8 @@ import {
 } from "@/lib/music";
 
 export const Route = createFileRoute("/albums/")({
-  validateSearch: (search: Record<string, unknown>): { disc?: string; letter?: string } => ({
-    ...(typeof search["disc"] === "string" ? { disc: search["disc"] } : {}),
-    ...(typeof search["letter"] === "string" ? { letter: search["letter"] } : {}),
-  }),
+  validateSearch: (search: Record<string, unknown>): { disc?: string } =>
+    typeof search["disc"] === "string" ? { disc: search["disc"] } : {},
   head: () => ({
     meta: [
       { title: "Scaffale — Onda" },
@@ -54,9 +62,6 @@ interface Disc {
   count: number;
 }
 
-/** Distance between two neighbouring spines, in pixels: how far a finger moves per record. */
-const PITCH = 10;
-
 function Spine({
   disc,
   open,
@@ -68,7 +73,7 @@ function Spine({
   open: boolean;
   playing: boolean;
   current: boolean;
-  onTurn: (slot: HTMLElement | null) => void;
+  onTurn: () => void;
 }) {
   const color = useCoverColor(disc.coverId);
   return (
@@ -85,10 +90,9 @@ function Spine({
       }
       data-ink={color?.light ? "dark" : "light"}
       data-playing={playing}
-      onClick={(event) => onTurn(event.currentTarget.closest("li"))}
+      onClick={onTurn}
     >
       <span className="spine-title">{disc.name}</span>
-      <span className="spine-artist">{disc.detail}</span>
       {current && <span aria-hidden className="spine-playing" />}
     </button>
   );
@@ -98,7 +102,6 @@ function ShelfPage() {
   const { tracks, isLoading } = useTracks();
   const images = useArtistImages();
   const player = usePlayer();
-  const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const [saved, save, ready] = useSetting("shelf");
   const view: View = saved === "artists" ? "artists" : "albums";
@@ -135,15 +138,6 @@ function ShelfPage() {
     for (const list of groups.values()) list.sort((a, b) => compareShelf(a.name, b.name));
     return groups;
   }, [discs]);
-  // Opens on what is playing, then stays there: the next track must not move the shelf.
-  const start = useRef<Partial<Record<View, string>>>({});
-  const playingName = discs.find((disc) => disc.id === playing)?.name;
-  if (discs.length > 0 && playingName) start.current[view] ??= letterOf(playingName);
-  const letter =
-    [search.letter, start.current[view]].find((l) => l && letters.has(l)) ??
-    LETTERS.find((l) => letters.has(l)) ??
-    "A";
-
   function show(next: View) {
     if (next === view) return;
     void navigate({ to: ".", search: {}, replace: true });
@@ -198,145 +192,176 @@ function ShelfPage() {
           text="Quando aggiungi la tua musica, qui trovi i dischi da sfogliare per album o per artista."
         />
       ) : (
-        <>
-          <div role="group" aria-label="Lettera" className="mb-4 grid grid-cols-9 gap-1 sm:flex">
-            {LETTERS.map((l) => (
-              <Button
-                key={l}
-                type="button"
-                variant={l === letter ? "default" : "secondary"}
-                aria-pressed={l === letter}
-                aria-label={l === "#" ? "Numeri e simboli" : l}
-                disabled={!letters.has(l)}
-                className="h-10 min-w-0 rounded-lg px-0 text-[15px] font-semibold disabled:opacity-30 sm:flex-1"
-                onClick={() => {
-                  void navigate({ to: ".", search: { letter: l }, replace: true });
-                }}
-              >
-                {l}
-              </Button>
-            ))}
-          </div>
-          <Shelf
-            key={`${view} ${letter}`}
-            view={view}
-            letter={letter}
-            discs={letters.get(letter) ?? []}
-            playingDisc={playing}
-          />
-        </>
+        <Shelves
+          key={view}
+          view={view}
+          letters={letters}
+          playingDisc={playing}
+          playing={player.playing}
+        />
       )}
     </Page>
   );
 }
 
-function Shelf({
+const sectionId = (letter: string) => `scaffale-${letter === "#" ? "simboli" : letter}`;
+
+/** One shelf under the other, a letter each, with the column of letters at the side. */
+function Shelves({
   view,
-  letter,
-  discs,
+  letters,
   playingDisc,
+  playing,
 }: {
   view: View;
-  letter: string;
-  discs: Disc[];
+  letters: Map<string, Disc[]>;
   playingDisc: string | null;
+  playing: boolean;
 }) {
-  const player = usePlayer();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const [open, setOpen] = useState<string | null>(search.disc ?? null);
   // The record just put back keeps its cover while it turns to its spine again.
   const [closing, setClosing] = useState<string | null>(null);
-  const [focus, setFocus] = useState(0);
-  const shelf = useRef<HTMLUListElement>(null);
+  const openNow = useRef(open);
+
+  const turn = useCallback(
+    (id: string | null) => {
+      setClosing(openNow.current);
+      openNow.current = id;
+      setOpen(id);
+      void navigate({
+        to: ".",
+        search: id ? { disc: id } : {},
+        replace: true,
+        resetScroll: false,
+      });
+    },
+    [navigate],
+  );
+
+  // Coming back from an album or an artist: show the shelf it was taken from.
   const placed = useRef(false);
-  const selected = discs.find((disc) => disc.id === open);
-  const shown = selected ?? discs[focus];
-
-  // Lean every sleeve away from the middle of the shelf and stand the middle one up.
-  const fan = useCallback(() => {
-    const list = shelf.current;
-    if (!list) return;
-    const middle = list.scrollLeft + list.clientWidth / 2;
-    const slots = [...list.children] as HTMLElement[];
-    const leans = slots.map((slot) => (slot.offsetLeft + slot.offsetWidth / 2 - middle) / PITCH);
-    let nearest = 0;
-    leans.forEach((lean, i) => {
-      if (Math.abs(lean) < Math.abs(leans[nearest] ?? Infinity)) nearest = i;
-      const clamped = Math.max(-1, Math.min(1, lean));
-      slots[i]?.style.setProperty("--lean", clamped.toFixed(3));
-      slots[i]?.style.setProperty("--stand", (1 - Math.abs(clamped)).toFixed(3));
-    });
-    slots.forEach((slot, i) => {
-      slot.dataset["focus"] = String(i === nearest);
-    });
-    setFocus(nearest);
-  }, []);
-
-  // Keep fanning while a sleeve turns, because its width pushes the others along.
-  useEffect(() => {
-    let frame = 0;
-    const until = performance.now() + 520;
-    const tick = () => {
-      fan();
-      if (performance.now() < until) frame = requestAnimationFrame(tick);
-    };
-    tick();
-    window.addEventListener("resize", fan);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", fan);
-    };
-  }, [fan, open, discs.length]);
-
-  // Coming back to the page: bring the record that was turned back to the middle.
-  useEffect(() => {
-    if (placed.current || discs.length === 0) return;
+  useLayoutEffect(() => {
+    if (placed.current) return;
     placed.current = true;
-    const known = discs.findIndex((disc) => disc.id === (open ?? playingDisc));
-    // Otherwise far enough along for the shelf to look full from its first record.
-    const at = known >= 0 ? known : Math.min(16, Math.floor(discs.length / 2));
-    shelf.current?.children[at]?.scrollIntoView({ inline: "center", block: "nearest" });
-  }, [discs, open, playingDisc]);
+    const from = [...letters].find(([, discs]) => discs.some((disc) => disc.id === open));
+    if (from) document.getElementById(sectionId(from[0]))?.scrollIntoView({ block: "center" });
+  }, [letters, open]);
 
-  function turn(id: string | null, slot?: HTMLElement | null) {
-    setClosing(open);
-    setOpen(id);
-    void navigate({ to: ".", search: id ? { letter, disc: id } : { letter }, replace: true });
-    // Centre it once the sleeve has finished turning and has its full width.
-    if (slot)
-      window.setTimeout(
-        () => slot.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }),
-        460,
-      );
-  }
-
-  if (!shown) return null;
   return (
     <>
-      <div className="record-shelf-frame">
-        <ul
-          ref={shelf}
-          className="record-shelf"
-          aria-label="Scaffale dei dischi"
-          onScroll={fan}
-          onKeyDown={(event) => {
-            if (event.key === "Escape" && open) turn(null);
-          }}
-        >
-          {discs.map((disc) => {
+      <div
+        className="pr-3 md:pr-6"
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && open) turn(null);
+        }}
+      >
+        {LETTERS.map((letter) => {
+          const discs = letters.get(letter);
+          if (!discs) return null;
+          const has = (id: string | null) => id !== null && discs.some((disc) => disc.id === id);
+          return (
+            <LetterShelf
+              key={letter}
+              view={view}
+              letter={letter}
+              discs={discs}
+              open={has(open) ? open : null}
+              closing={has(closing) ? closing : null}
+              playingDisc={has(playingDisc) ? playingDisc : null}
+              playing={has(playingDisc) && playing}
+              onTurn={turn}
+            />
+          );
+        })}
+      </div>
+      <LetterRail letters={letters} />
+    </>
+  );
+}
+
+const LetterShelf = memo(function LetterShelf({
+  view,
+  letter,
+  discs,
+  open,
+  closing,
+  playingDisc,
+  playing,
+  onTurn,
+}: {
+  view: View;
+  letter: string;
+  discs: Disc[];
+  open: string | null;
+  closing: string | null;
+  playingDisc: string | null;
+  playing: boolean;
+  onTurn: (id: string | null) => void;
+}) {
+  const section = useRef<HTMLElement>(null);
+  const row = useRef<HTMLUListElement>(null);
+  // Hundreds of records: a shelf is filled when it comes near the screen, and not while
+  // the letters fly past it.
+  const [filled, setFilled] = useState(open !== null);
+  useEffect(() => {
+    const node = section.current;
+    if (!node || filled) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        clearTimeout(timer);
+        if (entries.at(-1)?.isIntersecting) timer = setTimeout(() => setFilled(true), 60);
+      },
+      { rootMargin: "500px 0px" },
+    );
+    observer.observe(node);
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [filled]);
+
+  // Bring the turned record fully into view, once it has its whole width.
+  const first = useRef(true);
+  useEffect(() => {
+    const wait = first.current ? 0 : 380;
+    first.current = false;
+    if (!open) return;
+    const timer = setTimeout(() => {
+      const list = row.current;
+      const slot = list?.querySelector<HTMLElement>('[data-open="true"]');
+      if (!list || !slot) return;
+      list.scrollTo({
+        left: slot.offsetLeft - (list.clientWidth - slot.offsetWidth) / 2,
+        behavior: wait ? "smooth" : "instant",
+      });
+    }, wait);
+    return () => clearTimeout(timer);
+  }, [open]);
+
+  const shown = discs.find((disc) => disc.id === open);
+  return (
+    <section ref={section} id={sectionId(letter)} data-letter={letter} className="letter-shelf">
+      <h2 className="letter-shelf-name">
+        {letter === "0" ? "0-9" : letter} <small>{discs.length}</small>
+      </h2>
+      <ul ref={row} className="shelf-row" aria-label={`Dischi con ${letter}`}>
+        {filled &&
+          discs.map((disc) => {
             const isOpen = disc.id === open;
-            const playing = player.playing && playingDisc === disc.id;
+            const isPlaying = playing && playingDisc === disc.id;
             return (
               <li key={disc.id} className="shelf-slot" data-open={isOpen}>
-                <div className="shelf-lean">
-                  <Spine
-                    disc={disc}
-                    open={isOpen}
-                    playing={playing}
-                    current={playingDisc === disc.id}
-                    onTurn={(slot) => turn(disc.id, slot)}
-                  />
+                <Spine
+                  disc={disc}
+                  open={isOpen}
+                  playing={isPlaying}
+                  current={playingDisc === disc.id}
+                  onTurn={() => onTurn(disc.id)}
+                />
+                {(isOpen || disc.id === closing) && (
                   <Link
                     {...(view === "albums"
                       ? { to: "/albums/$album", params: { album: disc.id } }
@@ -345,41 +370,126 @@ function Shelf({
                     tabIndex={isOpen ? 0 : -1}
                     className="shelf-cover"
                   >
-                    {(isOpen || disc.id === closing) && (
-                      <>
-                        <span className="shelf-vinyl">
-                          <VinylRecord coverId={disc.coverId} seed={disc.name} playing={playing} />
-                        </span>
-                        <span className="shelf-cover-art">
-                          <Cover
-                            coverId={disc.coverId}
-                            seed={disc.name}
-                            priority
-                            className="w-full rounded-none"
-                          />
-                        </span>
-                      </>
-                    )}
+                    <span className="shelf-vinyl">
+                      <VinylRecord coverId={disc.coverId} seed={disc.name} playing={isPlaying} />
+                    </span>
+                    <span className="shelf-cover-art">
+                      <Cover
+                        coverId={disc.coverId}
+                        seed={disc.name}
+                        priority
+                        className="w-full rounded-none"
+                      />
+                    </span>
                   </Link>
-                </div>
+                )}
               </li>
             );
           })}
-        </ul>
-      </div>
-      <div className="mt-4 text-center" aria-live="polite">
-        <h2 className="truncate text-xl font-bold">{shown.name}</h2>
-        <p className="truncate text-sm text-muted-foreground">
-          {view === "albums" ? `${shown.detail} · ${countLabel(shown.count)}` : shown.detail}
+      </ul>
+      <div aria-hidden className="shelf-board" />
+      {shown && (
+        <p className="mt-2 text-center text-sm" aria-live="polite">
+          <span className="block truncate font-semibold">{shown.name}</span>
+          <span className="block truncate text-muted-foreground">
+            {view === "albums" ? `${shown.detail} · ${countLabel(shown.count)}` : shown.detail}
+          </span>
         </p>
-        <p className="mt-1 text-xs text-primary">
-          {selected
-            ? view === "albums"
-              ? "Tocca la copertina per aprire l’album"
-              : "Tocca la foto per aprire l’artista"
-            : "Sfoglia i dorsi e tocca un disco per girarlo"}
-        </p>
-      </div>
+      )}
+    </section>
+  );
+});
+
+/** Touch a letter, or slide along them, to jump to its shelf. */
+function LetterRail({ letters }: { letters: Map<string, Disc[]> }) {
+  const { current } = usePlayer();
+  const rail = useRef<HTMLElement>(null);
+  const [here, setHere] = useState<string | null>(null);
+  const [held, setHeld] = useState<string | null>(null);
+
+  // Mark the letter of the shelf at the top of the screen.
+  useEffect(() => {
+    let frame = 0;
+    const look = () => {
+      frame = 0;
+      let found: string | null = null;
+      for (const node of document.querySelectorAll<HTMLElement>(".letter-shelf")) {
+        if (node.getBoundingClientRect().top > 160) break;
+        found = node.dataset["letter"] ?? null;
+      }
+      setHere(found);
+    };
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(look);
+    };
+    look();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [letters]);
+
+  /** A letter without records leads to the next one that has some. */
+  function jump(index: number) {
+    if (index < 0) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+    const target =
+      LETTERS.slice(index).find((l) => letters.has(l)) ?? LETTERS.findLast((l) => letters.has(l));
+    if (target) document.getElementById(sectionId(target))?.scrollIntoView({ behavior: "instant" });
+  }
+
+  function follow(event: PointerEvent<HTMLElement>) {
+    const box = rail.current?.getBoundingClientRect();
+    if (!box) return;
+    const rows = LETTERS.length + 1;
+    const at = Math.floor(((event.clientY - box.top) / box.height) * rows);
+    const index = Math.max(0, Math.min(rows - 1, at)) - 1;
+    const letter = index < 0 ? "↑" : (LETTERS[index] ?? null);
+    if (letter === held) return;
+    setHeld(letter);
+    jump(index);
+  }
+
+  return (
+    <>
+      <nav
+        ref={rail}
+        aria-label="Vai alla lettera"
+        className="letter-rail"
+        style={{ "--rail-player": current ? "var(--player-h)" : "0px" } as CSSProperties}
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId);
+          follow(event);
+        }}
+        onPointerMove={(event) => {
+          if (held !== null) follow(event);
+        }}
+        onPointerUp={() => setHeld(null)}
+        onPointerCancel={() => setHeld(null)}
+      >
+        <button type="button" aria-label="Torna in cima" onClick={() => jump(-1)}>
+          <ChevronsUp aria-hidden />
+        </button>
+        {LETTERS.map((letter, i) => (
+          <button
+            key={letter}
+            type="button"
+            data-here={letter === here}
+            data-empty={!letters.has(letter)}
+            onClick={() => jump(i)}
+          >
+            {letter}
+          </button>
+        ))}
+      </nav>
+      {held !== null && (
+        <div aria-hidden className="letter-bubble">
+          {held}
+        </div>
+      )}
     </>
   );
 }

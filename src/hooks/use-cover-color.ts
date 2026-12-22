@@ -11,13 +11,17 @@ export interface SpineColor {
 
 const cache = new Map<string, SpineColor>();
 
-function sample(image: HTMLImageElement): SpineColor | null {
+/** Reads a tiny version of the picture, shrunk by the browser away from the page's own work. */
+async function sample(url: string): Promise<SpineColor | null> {
+  const picture = await (await fetch(url)).blob();
+  const bitmap = await createImageBitmap(picture, { resizeWidth: 8, resizeHeight: 8 });
   const canvas = document.createElement("canvas");
   canvas.width = 8;
   canvas.height = 8;
   const context = canvas.getContext("2d", { willReadFrequently: true });
+  context?.drawImage(bitmap, 0, 0);
+  bitmap.close();
   if (!context) return null;
-  context.drawImage(image, 0, 0, 8, 8);
   const { data } = context.getImageData(0, 0, 8, 8);
   let r = 0;
   let g = 0;
@@ -34,10 +38,29 @@ function sample(image: HTMLImageElement): SpineColor | null {
   return { background: `rgb(${r} ${g} ${b})`, light: 0.299 * r + 0.587 * g + 0.114 * b > 150 };
 }
 
+/** A few pictures at a time, so a whole shelf never makes scrolling stutter. */
+const AT_ONCE = 3;
+let working = 0;
+const waiting: (() => void)[] = [];
+async function sampleInTurn(url: string, wanted: () => boolean): Promise<SpineColor | null> {
+  if (working >= AT_ONCE) await new Promise<void>((go) => waiting.push(go));
+  working++;
+  try {
+    return wanted() ? await sample(url) : null;
+  } catch {
+    return null;
+  } finally {
+    working--;
+    waiting.shift()?.();
+  }
+}
+
 /** The colour a record's spine takes from its cover; null until the cover is known. */
 export function useCoverColor(coverId: string | null | undefined): SpineColor | null {
   const url = useCoverUrl(coverId);
-  const [color, setColor] = useState<SpineColor | null>(() => (coverId ? (cache.get(coverId) ?? null) : null));
+  const [color, setColor] = useState<SpineColor | null>(() =>
+    coverId ? (cache.get(coverId) ?? null) : null,
+  );
 
   useEffect(() => {
     if (!coverId || !url) {
@@ -50,14 +73,11 @@ export function useCoverColor(coverId: string | null | undefined): SpineColor | 
       return;
     }
     let live = true;
-    const image = new Image();
-    image.onload = () => {
-      const sampled = sample(image);
+    void sampleInTurn(url, () => live).then((sampled) => {
       if (!sampled) return;
       cache.set(coverId, sampled);
       if (live) setColor(sampled);
-    };
-    image.src = url;
+    });
     return () => {
       live = false;
     };

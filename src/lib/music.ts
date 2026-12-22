@@ -31,7 +31,8 @@ export const albumIdOf = (t: Track) =>
     ? albumOf(t)
     : `${albumOf(t)}|${plain(artistOf(t))}`;
 /** The album name inside an id made by albumIdOf. */
-export const albumNameOf = (id: string) => (id.includes("|") ? id.slice(0, id.lastIndexOf("|")) : id);
+export const albumNameOf = (id: string) =>
+  id.includes("|") ? id.slice(0, id.lastIndexOf("|")) : id;
 
 // The library lives on the device, so it never goes stale by itself.
 const local = { staleTime: Infinity, gcTime: Infinity, networkMode: "always" } as const;
@@ -89,14 +90,14 @@ export const compareText = (a: string, b: string) => collator.compare(a, b);
 
 /** "The Beatles" stands under B, the way record shops do it. */
 const shelfName = (name: string) => name.trim().replace(/^the\s+(?=\S)/i, "");
-export const LETTERS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "#"] as const;
-/** The letter a name is found under; numbers and symbols share "#". */
+export const LETTERS = [..."0ABCDEFGHIJKLMNOPQRSTUVWXYZ#"] as const;
+/** The letter a name is found under: "0" for every number, "#" for symbols. */
 export function letterOf(name: string): string {
   const first = shelfName(name).normalize("NFD").charAt(0).toUpperCase();
+  if (/\d/.test(first)) return "0";
   return /[A-Z]/.test(first) ? first : "#";
 }
 export const compareShelf = (a: string, b: string) => compareText(shelfName(a), shelfName(b));
-
 
 export function sortAlbumTracks(tracks: Track[]): Track[] {
   return [...tracks].sort(
@@ -163,7 +164,6 @@ export function sizeLabel(bytes: number): string {
   return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${Math.round(mb)} MB`;
 }
 
-
 export const UNKNOWN_GENRE = "Genere non indicato";
 /** Semicolons separate genres without splitting names such as R&B or Pop/Rock. */
 export function parseGenreInput(value: string): string[] {
@@ -190,9 +190,11 @@ export function listGenres(tracks: Track[]): string[] {
   return [...unique.values()].sort(compareText);
 }
 export function matchesGenre(track: Track, genre: string): boolean {
-  return !genre || genresOf(track).some((value) => value.toLocaleLowerCase("it") === genre.toLocaleLowerCase("it"));
+  return (
+    !genre ||
+    genresOf(track).some((value) => value.toLocaleLowerCase("it") === genre.toLocaleLowerCase("it"))
+  );
 }
-
 
 /* ---------- same recording twice ---------- */
 
@@ -221,7 +223,8 @@ export function duplicateIndex<T extends TrackIdentity>(tracks: readonly T[]) {
     const near = (limit: number) => (t: T) =>
       Math.abs(t.duration_seconds - candidate.duration_seconds) <= limit;
     return (
-      bySize.get(candidate.size_bytes)?.find(near(1)) ?? byName.get(nameKey(candidate))?.find(near(2))
+      bySize.get(candidate.size_bytes)?.find(near(1)) ??
+      byName.get(nameKey(candidate))?.find(near(2))
     );
   };
   return { add, find };

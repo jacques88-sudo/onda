@@ -111,10 +111,10 @@ describe("Scopri", () => {
 });
 
 describe("lettere dello scaffale", () => {
-  it("ignora The e gli accenti, e mette numeri e simboli insieme", () => {
+  it("ignora The e gli accenti, e separa numeri e simboli", () => {
     expect(
       ["The Beatles", "Ásgeir", "883", "÷", "La Bouche", "The The", "Thegiornalisti"].map(letterOf),
-    ).toEqual(["B", "A", "#", "#", "L", "T", "T"]);
+    ).toEqual(["B", "A", "0", "#", "L", "T", "T"]);
   });
 });
 
