@@ -14,9 +14,8 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { to: "/", label: "Home", icon: House, exact: true },
   { to: "/search", label: "Cerca", icon: Search, exact: false },
-  { to: "/local", label: "Locale", icon: Headphones, exact: false },
+  { to: "/albums", label: "Scaffale", icon: Disc3, exact: false },
   { to: "/discover", label: "Scopri", icon: Compass, exact: false },
-  { to: "/albums", label: "Album", icon: Disc3, exact: false },
   { to: "/playlists", label: "Playlist", icon: ListMusic, exact: false },
 ] as const;
 
@@ -58,6 +57,13 @@ function Sidebar() {
           </Link>
         ))}
         <Link
+          to="/local"
+          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+          activeProps={{ className: "bg-sidebar-accent text-foreground!" }}
+        >
+          <Headphones className="size-5" /> Tutti i brani
+        </Link>
+        <Link
           to="/favorites"
           className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
           activeProps={{ className: "bg-sidebar-accent text-foreground!" }}
@@ -88,7 +94,7 @@ function BottomNav() {
       aria-label="Sezioni"
       className="pb-safe library-nav fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur-xl md:hidden"
     >
-      <ul className="grid h-(--nav-h) grid-cols-6">
+      <ul className="grid h-(--nav-h) grid-cols-5">
         {NAV.map(({ to, label, icon: Icon, exact }) => (
           <li key={to}>
             <Link

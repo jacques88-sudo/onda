@@ -40,7 +40,7 @@ function AlbumPage() {
 
   return (
     <Page>
-      {(isLoading || !album) && <BackLink to="/albums" label="Album" />}
+      {(isLoading || !album) && <BackLink to="/albums" label="Scaffale" />}
       {isLoading ? (
         <ListSkeleton />
       ) : !album ? (
@@ -55,7 +55,7 @@ function AlbumPage() {
             coverId={album.coverId}
             seed={album.name}
             backTo="/albums"
-            backLabel="Album"
+            backLabel="Scaffale"
             title={album.name}
             subtitle={album.year ? `${album.artist} · ${album.year}` : album.artist}
             {...(player.current && albumIdOf(player.current) === album.id
