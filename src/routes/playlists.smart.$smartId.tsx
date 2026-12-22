@@ -1,0 +1,145 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { ListMusic, SlidersHorizontal, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+
+import { Cover } from "@/components/Cover";
+import { BackLink, CollectionHeader, EmptyState, ListSkeleton, Page } from "@/components/PageParts";
+import { SmartEditor } from "@/components/SmartEditor";
+import { TrackList } from "@/components/TrackList";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { usePlays, useTracks } from "@/hooks/use-library";
+import { useSmartPlaylists } from "@/hooks/use-settings";
+import type { Track } from "@/lib/music";
+import { describeSmart, smartTracks } from "@/lib/smart";
+
+export const Route = createFileRoute("/playlists/smart/$smartId")({
+  head: () => ({ meta: [{ title: "Playlist intelligente — Onda" }] }),
+  component: SmartPage,
+});
+
+const NONE: Track[] = [];
+
+function SmartPage() {
+  const { smartId } = Route.useParams();
+  const navigate = Route.useNavigate();
+  const { tracks, isLoading } = useTracks();
+  const plays = usePlays();
+  const [playlists, save, ready] = useSmartPlaylists();
+  const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const playlist = playlists.find((p) => p.id === smartId);
+
+  // The list stays still while it is being heard; it is made again when the page opens.
+  const [opened] = useState(() => Date.now());
+  const [heardSoFar, setHeardSoFar] = useState(plays);
+  if (heardSoFar.length === 0 && plays.length > 0) setHeardSoFar(plays);
+  const list = useMemo(
+    () => (playlist ? smartTracks(playlist, tracks, heardSoFar, opened) : NONE),
+    [playlist, tracks, heardSoFar, opened],
+  );
+
+  return (
+    <Page>
+      <BackLink to="/playlists" label="Playlist" />
+      {isLoading || !ready ? (
+        <ListSkeleton />
+      ) : !playlist ? (
+        <EmptyState
+          icon={<ListMusic />}
+          title="Playlist non trovata"
+          text="Questa playlist non esiste più su questo dispositivo."
+        />
+      ) : (
+        <>
+          <CollectionHeader
+            cover={
+              <Cover
+                coverId={list.find((t) => t.cover_id)?.cover_id}
+                seed={playlist.name}
+                priority
+                className="w-44 rounded-3xl shadow-2xl sm:w-52"
+              />
+            }
+            eyebrow="Playlist intelligente"
+            title={playlist.name}
+            {...(playlist.name === describeSmart(playlist)
+              ? {}
+              : { subtitle: describeSmart(playlist) })}
+            tracks={list}
+          >
+            <Button
+              type="button"
+              variant="secondary"
+              size="lg"
+              className="rounded-full px-5"
+              onClick={() => setEditing(true)}
+            >
+              <SlidersHorizontal /> Regole
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-lg"
+              aria-label="Elimina playlist"
+              className="rounded-full"
+              onClick={() => setDeleting(true)}
+            >
+              <Trash2 />
+            </Button>
+          </CollectionHeader>
+          {list.length === 0 ? (
+            <EmptyState
+              icon={<ListMusic />}
+              title="Adesso nessun brano"
+              text="Nessun brano segue tutte le regole in questo momento. Cambiale, oppure torna più avanti."
+            />
+          ) : (
+            <TrackList tracks={list} />
+          )}
+          {editing && (
+            <SmartEditor
+              initial={playlist}
+              onClose={() => setEditing(false)}
+              onSave={(next) => {
+                setEditing(false);
+                void save(playlists.map((p) => (p.id === next.id ? next : p)));
+              }}
+            />
+          )}
+          <AlertDialog open={deleting} onOpenChange={setDeleting}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Eliminare "{playlist.name}"?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Vengono eliminate solo le regole. I brani restano nella tua libreria.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Annulla</AlertDialogCancel>
+                <AlertDialogAction
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  onClick={async () => {
+                    await save(playlists.filter((p) => p.id !== playlist.id));
+                    await navigate({ to: "/playlists" });
+                  }}
+                >
+                  Elimina
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </>
+      )}
+    </Page>
+  );
+}

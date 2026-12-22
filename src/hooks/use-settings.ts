@@ -3,6 +3,7 @@ import { useCallback, useMemo } from "react";
 
 import { getSetting, setSetting } from "@/lib/db";
 import { normalizeDiscover, type DiscoverState } from "@/lib/discover";
+import { normalizeSmart, type SmartPlaylist } from "@/lib/smart";
 import { normalizeReleases, type ReleasesState } from "@/lib/releases";
 import {
   normalizeHome,
@@ -64,4 +65,14 @@ export function useOnlineLyrics(): [boolean, (value: boolean) => Promise<void>] 
 export function useReleases(): [ReleasesState, (value: ReleasesState) => Promise<void>, boolean] {
   const [raw, save, ready] = useSetting("releases");
   return [useMemo(() => normalizeReleases(raw), [raw]), save, ready];
+}
+
+/** Playlists made of rules. */
+export function useSmartPlaylists(): [
+  SmartPlaylist[],
+  (value: SmartPlaylist[]) => Promise<void>,
+  boolean,
+] {
+  const [raw, save, ready] = useSetting("smart-playlists");
+  return [useMemo(() => normalizeSmart(raw), [raw]), save, ready];
 }

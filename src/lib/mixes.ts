@@ -30,8 +30,12 @@ function seeded(seed: string): () => number {
 }
 
 /** The same order for a whole day, a new one the day after. */
-function pick(tracks: Track[], seed: string): Track[] {
-  const random = seeded(seed);
+export function shuffleForToday(
+  tracks: readonly Track[],
+  name: string,
+  now: number = Date.now(),
+): Track[] {
+  const random = seeded(`${name}-${Math.floor(now / DAY)}`);
   const list = [...tracks].sort((a, b) => a.id.localeCompare(b.id));
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
@@ -39,7 +43,7 @@ function pick(tracks: Track[], seed: string): Track[] {
     list[i] = list[j] as Track;
     list[j] = a;
   }
-  return list.slice(0, MIX_SIZE);
+  return list;
 }
 
 /**
@@ -51,7 +55,6 @@ export function buildMixes(
   plays: readonly PlayStat[],
   now: number = Date.now(),
 ): Mix[] {
-  const day = Math.floor(now / DAY);
   const stats = new Map(plays.map((p) => [p.id, p]));
   const mixes: Mix[] = [];
 
@@ -91,7 +94,7 @@ export function buildMixes(
       id: `decade-${decade}`,
       name: `Mix ${decadeLabel(decade).toLowerCase()}`,
       text: `Una selezione dei tuoi brani degli ${decadeLabel(decade).toLowerCase()}`,
-      tracks: pick(list, `decade-${decade}-${day}`),
+      tracks: shuffleForToday(list, `decade-${decade}`, now).slice(0, MIX_SIZE),
     });
   }
 
@@ -104,7 +107,7 @@ export function buildMixes(
       id: `genre-${key}`,
       name: `Mix ${entry.name}`,
       text: `Una selezione dei tuoi brani ${entry.name}`,
-      tracks: pick(entry.tracks, `genre-${key}-${day}`),
+      tracks: shuffleForToday(entry.tracks, `genre-${key}`, now).slice(0, MIX_SIZE),
     });
   }
   return mixes;

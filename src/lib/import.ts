@@ -107,7 +107,10 @@ export async function readAudioFile(file: File): Promise<ReadTrack> {
   // Outside the "try": without the reader every file would look like it had no tags.
   const { parseBlob } = await loadReader();
   try {
-    const { common, format } = await parseBlob(file);
+    const { common, format } = await parseBlob(file, {
+      // "AC/DC" is one name, not two artists.
+      id3v23Separator: "",
+    });
     info.title = clean(common.title) || info.title;
     info.artist = clean(common.artist ?? common.albumArtist);
     info.album = clean(common.album);

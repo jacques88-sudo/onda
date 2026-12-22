@@ -125,10 +125,19 @@ export async function syncFolder(
     missing: [],
   };
 
+  /** Earlier versions read "AC/DC" as "AC": its folder, "AC_DC", tells that a piece is missing. */
+  const cutShort = (track: Track) =>
+    track.artist !== "" && !!track.path?.split("/").some((p) => p.startsWith(`${track.artist}_`));
+
   const todo = walk.files.filter(({ path, file }) => {
     if (hidden.has(path)) return false;
     const track = byPath.get(path);
-    return !track || track.size_bytes !== file.size || track.file_modified !== file.lastModified;
+    return (
+      !track ||
+      track.size_bytes !== file.size ||
+      track.file_modified !== file.lastModified ||
+      cutShort(track)
+    );
   });
 
   const take = (pool: Set<Track>, track: Track | undefined) => {

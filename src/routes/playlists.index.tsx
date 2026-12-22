@@ -1,14 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Clock, Flame, Heart, ListMusic, Plus, Sparkles, Wand2, Zap } from "lucide-react";
+import { Clock, Flame, Heart, ListFilter, ListMusic, Plus, Sparkles, Wand2, Zap } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Cover } from "@/components/Cover";
 import { NameDialog } from "@/components/NameDialog";
 import { ListSkeleton, Page, PageTitle } from "@/components/PageParts";
+import { SmartEditor } from "@/components/SmartEditor";
 import { Button } from "@/components/ui/button";
 import { useLibraryActions, usePlaylists, usePlays, useTracks } from "@/hooks/use-library";
+import { useSmartPlaylists } from "@/hooks/use-settings";
 import { buildMixes } from "@/lib/mixes";
 import { AUTO_PLAYLISTS, countLabel, type AutoPlaylistKind } from "@/lib/music";
+import { describeSmart, smartTracks } from "@/lib/smart";
 
 const AUTO_ICONS = { recent: Clock, top: Flame, added: Sparkles, never: Zap } as const;
 
@@ -32,6 +35,8 @@ function Playlists() {
   const actions = useLibraryActions();
   const navigate = Route.useNavigate();
   const [creating, setCreating] = useState(false);
+  const [rules, setRules] = useState(false);
+  const [smart, saveSmart] = useSmartPlaylists();
   const byId = useMemo(() => new Map(tracks.map((t) => [t.id, t])), [tracks]);
   const liked = tracks.filter((t) => t.liked).length;
   const plays = usePlays();
@@ -91,6 +96,51 @@ function Playlists() {
           })
         )}
       </ul>
+
+      <section aria-label="Playlist intelligenti">
+        <div className="mt-8 mb-3 flex items-center justify-between gap-3">
+          <h2 className="text-lg font-bold">Playlist intelligenti</h2>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            className="rounded-full"
+            aria-label="Nuova playlist intelligente"
+            onClick={() => setRules(true)}
+          >
+            <Plus /> Nuova
+          </Button>
+        </div>
+        {smart.length === 0 ? (
+          <p className="text-sm text-pretty text-muted-foreground">
+            Scegli tu le regole, per esempio rock anni Novanta che non ascolti da un mese. La playlist
+            si aggiorna da sola.
+          </p>
+        ) : (
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {smart.map((p) => (
+              <li key={p.id} className="min-w-0">
+                <Link
+                  to="/playlists/smart/$smartId"
+                  params={{ smartId: p.id }}
+                  className="flex items-center gap-4 rounded-2xl bg-card p-3 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
+                    <ListFilter className="size-6" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">{p.name}</span>
+                    <span className="block truncate text-sm text-muted-foreground">
+                      {countLabel(smartTracks(p, tracks, plays).length)}
+                      {p.name === describeSmart(p) ? "" : ` · ${describeSmart(p)}`}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <h2 className="mt-8 mb-3 text-lg font-bold">Playlist automatiche</h2>
       <ul className="grid gap-2 sm:grid-cols-2">
@@ -163,6 +213,18 @@ function Playlists() {
             <Plus /> Nuova playlist
           </Button>
         </div>
+      )}
+
+      {rules && (
+        <SmartEditor
+          onClose={() => setRules(false)}
+          onSave={(playlist) => {
+            setRules(false);
+            void saveSmart([...smart, playlist]).then(() =>
+              navigate({ to: "/playlists/smart/$smartId", params: { smartId: playlist.id } }),
+            );
+          }}
+        />
       )}
 
       <NameDialog

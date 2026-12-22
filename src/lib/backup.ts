@@ -93,7 +93,7 @@ function download(blob: Blob, name: string): void {
 }
 
 async function buildManifest(kind: BackupKind): Promise<Manifest> {
-  const [tracks, playlists, artists, plays, sound, home, playback, discover, shelf, history] = await Promise.all([
+  const [tracks, playlists, artists, plays, sound, home, playback, discover, shelf, smart, lyrics, history] = await Promise.all([
     db.listTracks(),
     db.listPlaylists(),
     db.listArtistInfo(),
@@ -103,6 +103,8 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
     db.getSetting("playback"),
     db.getSetting("discover"),
     db.getSetting("shelf"),
+    db.getSetting("smart-playlists"),
+    db.getSetting("online-lyrics"),
     db.listHistory(),
   ]);
   return {
@@ -119,6 +121,8 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
     settings: {
       ...(discover ? { discover } : {}),
       ...(shelf ? { shelf } : {}),
+      ...(smart ? { "smart-playlists": smart } : {}),
+      ...(lyrics !== undefined ? { "online-lyrics": lyrics } : {}),
       ...(sound ? { sound } : {}),
       ...(home ? { home } : {}),
       ...(playback ? { playback } : {}),
@@ -423,7 +427,7 @@ export async function restoreBackup(files: File[], onProgress: Progress): Promis
         return id ? [{ track_id: id, at: e.at }] : [];
       }),
     );
-    for (const key of ["sound", "home", "playback", "discover", "shelf"]) {
+    for (const key of ["sound", "home", "playback", "discover", "shelf", "smart-playlists", "online-lyrics"]) {
       if (manifest.settings[key] !== undefined) await db.setSetting(key, manifest.settings[key]);
     }
     return result;
