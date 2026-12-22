@@ -87,6 +87,17 @@ export interface ArtistGroup {
 const collator = new Intl.Collator("it", { sensitivity: "base", numeric: true });
 export const compareText = (a: string, b: string) => collator.compare(a, b);
 
+/** "The Beatles" stands under B, the way record shops do it. */
+const shelfName = (name: string) => name.trim().replace(/^the\s+(?=\S)/i, "");
+export const LETTERS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "#"] as const;
+/** The letter a name is found under; numbers and symbols share "#". */
+export function letterOf(name: string): string {
+  const first = shelfName(name).normalize("NFD").charAt(0).toUpperCase();
+  return /[A-Z]/.test(first) ? first : "#";
+}
+export const compareShelf = (a: string, b: string) => compareText(shelfName(a), shelfName(b));
+
+
 export function sortAlbumTracks(tracks: Track[]): Track[] {
   return [...tracks].sort(
     (a, b) =>

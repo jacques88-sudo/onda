@@ -10,7 +10,7 @@ import {
   weekOf,
 } from "@/lib/discover";
 import { newTrack } from "@/lib/import";
-import { groupAlbums, type Track } from "@/lib/music";
+import { groupAlbums, letterOf, type Track } from "@/lib/music";
 
 const track = (artist: string, title: string, album = "Album", genre = "Pop"): Track =>
   newTrack({
@@ -107,6 +107,14 @@ describe("Scopri", () => {
         Promise.reject(new Error("rete")),
       ),
     ).rejects.toThrow();
+  });
+});
+
+describe("lettere dello scaffale", () => {
+  it("ignora The e gli accenti, e mette numeri e simboli insieme", () => {
+    expect(
+      ["The Beatles", "Ásgeir", "883", "÷", "La Bouche", "The The", "Thegiornalisti"].map(letterOf),
+    ).toEqual(["B", "A", "#", "#", "L", "T", "T"]);
   });
 });
 
