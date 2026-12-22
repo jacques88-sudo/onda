@@ -1,0 +1,13 @@
+# Onda
+
+Static single-page app (Vite, React, TanStack Router). No server, no accounts, no secrets.
+
+## Project rules
+
+- Playlists, likes, covers, corrections and artist info live on the device in IndexedDB (`src/lib/db.ts`). Never commit the owner's music or track list.
+- The network is used only for public catalogues, straight from the browser (`src/lib/catalogue.ts`, `lookup.ts`, `discover.ts`). Only artist, album or song names go out; audio and the list of tracks never leave the device.
+- Offline support uses `vite-plugin-pwa` (generateSW) registered only from `src/lib/pwa.ts`, which refuses previews and dev: never register a service worker elsewhere.
+- Listener choices, the last listening session and play counts also live in IndexedDB (`settings`, `plays` and `history` stores), read through `src/hooks/use-settings.ts`: backups must carry everything a new device needs.
+- The music folder (`src/lib/folder.ts`, `folder-sync.ts`) is read in place, never copied and never written to. Tracks with a `path` belong to it. Nothing is removed from the library unless the whole folder was read; above 10% the listener is asked. Fields in `edited` are never overwritten by the file.
+- Albums are told apart with `albumIdOf`, not by name: same title by different artists means different albums, except Disney films.
+- The equalizer graph (`src/lib/audio-graph.ts`) is created only once the listener turns it on: routing audio through Web Audio can stop background playback on iOS.

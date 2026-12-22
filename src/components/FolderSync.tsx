@@ -1,0 +1,86 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { FolderOpen } from "lucide-react";
+import { useEffect, useRef } from "react";
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useFolder } from "@/lib/folder";
+import {
+  keepMissing,
+  removeMissing,
+  runFolderSync,
+  useImportBusy,
+  useMissingTracks,
+} from "@/lib/import-run";
+import { countLabel } from "@/lib/music";
+
+/** The folder is checked by itself once each time the app opens. */
+let checked = false;
+
+/** Keeps the library in step with the music folder and asks when only the listener can decide. */
+export function FolderSync() {
+  const queryClient = useQueryClient();
+  const { locked } = useFolder();
+  const busy = useImportBusy();
+  const missing = useMissingTracks();
+
+  useEffect(() => {
+    if (checked) return;
+    checked = true;
+    void runFolderSync(queryClient, true);
+  }, [queryClient]);
+
+  // Playing a track can reopen the folder too: look at it then.
+  const wasLocked = useRef(false);
+  useEffect(() => {
+    if (wasLocked.current && !locked) void runFolderSync(queryClient, true);
+    wasLocked.current = locked;
+  }, [locked, queryClient]);
+
+  return (
+    <>
+      {locked && !busy && (
+        <div className="mx-auto w-full max-w-5xl px-4 pt-4 sm:px-8">
+          <button
+            type="button"
+            onClick={() => void runFolderSync(queryClient)}
+            className="grid min-h-12 w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-2xl bg-accent px-4 py-3 text-left text-sm font-medium"
+          >
+            <FolderOpen aria-hidden className="size-5 text-primary" />
+            Tocca qui per riaprire la cartella della musica
+          </button>
+        </div>
+      )}
+      <AlertDialog open={missing.length > 0} onOpenChange={(open) => !open && keepMissing()}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {missing.length === 1
+                ? "Un brano non è più nella cartella"
+                : `${countLabel(missing.length)} non sono più nella cartella`}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Per esempio «{missing[0]?.title}». Se li hai cancellati tu, toglili anche da Onda:
+              usciranno dalle playlist e dai preferiti. Se non te lo aspettavi, tienili e controlla
+              la cartella.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Tienili</AlertDialogCancel>
+            <AlertDialogAction onClick={() => void removeMissing(queryClient)}>
+              Toglili da Onda
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}

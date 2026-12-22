@@ -1,0 +1,629 @@
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import * as SliderPrimitive from "@radix-ui/react-slider";
+import { Link } from "@tanstack/react-router";
+import {
+  ChevronDown,
+  GripVertical,
+  Heart,
+  ListMusic,
+  Loader2,
+  Moon,
+  Pause,
+  Play,
+  Repeat,
+  Repeat1,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+
+import { Cover, Equalizer, VinylRecord } from "@/components/Cover";
+import { usePlayer, useProgress } from "@/components/player/PlayerProvider";
+import { SoundControls } from "@/components/SoundControls";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useCoverColor } from "@/hooks/use-cover-color";
+import { useCoverUrl, useLibraryActions } from "@/hooks/use-library";
+import { albumIdOf, albumOf, artistOf, type Track } from "@/lib/music";
+import { formatDuration } from "@/lib/queue";
+import { cn } from "@/lib/utils";
+
+function SeekBar({ className }: { className?: string }) {
+  const { seek, current } = usePlayer();
+  const { time, duration } = useProgress();
+  const [dragging, setDragging] = useState<number | null>(null);
+  const value = dragging ?? Math.min(time, duration || time);
+
+  return (
+    <div className={cn("grid gap-1.5", className)}>
+      <SliderPrimitive.Root
+        value={[value]}
+        max={Math.max(duration, 1)}
+        step={1}
+        disabled={!current}
+        onValueChange={(v) => setDragging(v[0] ?? 0)}
+        onValueCommit={(v) => {
+          seek(v[0] ?? 0);
+          setDragging(null);
+        }}
+        className="group relative flex h-5 w-full touch-none items-center select-none"
+      >
+        <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-foreground/15">
+          <SliderPrimitive.Range className="absolute h-full rounded-full bg-brand" />
+        </SliderPrimitive.Track>
+        <SliderPrimitive.Thumb
+          aria-label="Posizione nel brano"
+          aria-valuetext={`${formatDuration(value)} di ${formatDuration(duration)}`}
+          className="block size-4 rounded-full bg-foreground shadow-md transition-transform focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-ring/40 group-hover:scale-110"
+        />
+      </SliderPrimitive.Root>
+      <div className="flex justify-between text-xs tabular-nums text-muted-foreground">
+        <span>{formatDuration(value)}</span>
+        <span>{formatDuration(duration)}</span>
+      </div>
+    </div>
+  );
+}
+
+function ThinProgress() {
+  const { time, duration } = useProgress();
+  const pct = duration > 0 ? Math.min(100, (time / duration) * 100) : 0;
+  return (
+    <div aria-hidden className="absolute inset-x-3 bottom-0 h-0.5 overflow-hidden rounded-full bg-foreground/10 md:hidden">
+      <div className="h-full bg-brand" style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
+
+function PlayPause({ size }: { size: "sm" | "lg" }) {
+  const { playing, loading, toggle, current } = usePlayer();
+  const big = size === "lg";
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      disabled={!current}
+      aria-label={playing ? "Pausa" : "Riproduci"}
+      className={cn(
+        "flex shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform active:scale-95 focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-ring/50 disabled:opacity-50",
+        big ? "size-18" : "size-10",
+      )}
+    >
+      {loading && !playing ? (
+        <Loader2 className={cn("animate-spin", big ? "size-8" : "size-5")} />
+      ) : playing ? (
+        <Pause className={cn("fill-current", big ? "size-8" : "size-5")} />
+      ) : (
+        <Play className={cn("translate-x-px fill-current", big ? "size-8" : "size-5")} />
+      )}
+    </button>
+  );
+}
+
+function useModeButtons({ className }: { className?: string }) {
+  const { shuffle, repeat, toggleShuffle, cycleRepeat } = usePlayer();
+  const repeatLabel =
+    repeat === "off" ? "Ripeti: no" : repeat === "all" ? "Ripeti: tutta la coda" : "Ripeti: un brano";
+  return {
+    shuffle: (
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-lg"
+        aria-label="Riproduzione casuale"
+        aria-pressed={shuffle}
+        onClick={toggleShuffle}
+        className={cn("rounded-full", shuffle ? "text-primary" : "text-muted-foreground", className)}
+      >
+        <Shuffle />
+      </Button>
+    ),
+    repeat: (
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-lg"
+        aria-label={repeatLabel}
+        aria-pressed={repeat !== "off"}
+        onClick={cycleRepeat}
+        className={cn(
+          "rounded-full",
+          repeat === "off" ? "text-muted-foreground" : "text-primary",
+          className,
+        )}
+      >
+        {repeat === "one" ? <Repeat1 /> : <Repeat />}
+      </Button>
+    ),
+  };
+}
+
+/** The bar that stays at the bottom while something is in the queue. */
+export function PlayerBar({ onOpen }: { onOpen: () => void }) {
+  const { current, next, prev, playing } = usePlayer();
+  const modes = useModeButtons({ className: "hidden lg:inline-flex" });
+  if (!current) return null;
+
+  return (
+    <div
+      role="region"
+      aria-label="Lettore"
+      className="compact-player fixed inset-x-0 bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom))] z-40 overflow-hidden border-t border-border bg-popover/95 shadow-lg backdrop-blur-xl md:bottom-0 md:left-64"
+    >
+      <div className="relative grid h-(--player-h) grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2 md:h-20 md:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)_auto] md:gap-6 md:px-5">
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={`Apri il lettore: ${current.title}`}
+          className="flex min-w-0 items-center gap-3 rounded-xl p-1 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <VinylRecord coverId={current.cover_id} seed={albumOf(current)} playing={playing} className="size-12" />
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-semibold">{current.title}</span>
+            <span className="block truncate text-xs text-muted-foreground">{artistOf(current)}</span>
+          </span>
+        </button>
+
+        <div className="hidden min-w-0 items-center gap-3 md:flex">
+          {modes.shuffle}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-lg"
+            aria-label="Brano precedente"
+            onClick={prev}
+            className="rounded-full"
+          >
+            <SkipBack className="fill-current" />
+          </Button>
+          <PlayPause size="sm" />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-lg"
+            aria-label="Brano successivo"
+            onClick={next}
+            className="rounded-full"
+          >
+            <SkipForward className="fill-current" />
+          </Button>
+          {modes.repeat}
+          <SeekBarInline />
+        </div>
+
+        <div className="flex items-center justify-end gap-1 md:hidden">
+          <PlayPause size="sm" />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-lg"
+            aria-label="Brano successivo"
+            onClick={next}
+            className="rounded-full"
+          >
+            <SkipForward className="fill-current" />
+          </Button>
+        </div>
+
+        <div className="hidden justify-end md:flex">
+          <Button type="button" variant="ghost" onClick={onOpen} className="rounded-full">
+            <ListMusic /> Coda
+          </Button>
+        </div>
+        <ThinProgress />
+      </div>
+    </div>
+  );
+}
+
+function SeekBarInline() {
+  const { seek } = usePlayer();
+  const { time, duration } = useProgress();
+  const [dragging, setDragging] = useState<number | null>(null);
+  const value = dragging ?? time;
+  return (
+    <div className="flex min-w-0 flex-1 items-center gap-2 text-xs tabular-nums text-muted-foreground">
+      <span className="w-9 text-right">{formatDuration(value)}</span>
+      <SliderPrimitive.Root
+        value={[value]}
+        max={Math.max(duration, 1)}
+        step={1}
+        onValueChange={(v) => setDragging(v[0] ?? 0)}
+        onValueCommit={(v) => {
+          seek(v[0] ?? 0);
+          setDragging(null);
+        }}
+        className="group relative flex h-5 min-w-0 flex-1 touch-none items-center select-none"
+      >
+        <SliderPrimitive.Track className="relative h-1 w-full grow overflow-hidden rounded-full bg-foreground/15">
+          <SliderPrimitive.Range className="absolute h-full rounded-full bg-brand" />
+        </SliderPrimitive.Track>
+        <SliderPrimitive.Thumb
+          aria-label="Posizione nel brano"
+          className="block size-3 rounded-full bg-foreground opacity-0 shadow transition-opacity focus-visible:opacity-100 focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-ring/40 group-hover:opacity-100"
+        />
+      </SliderPrimitive.Root>
+      <span className="w-9">{formatDuration(duration)}</span>
+    </div>
+  );
+}
+
+/** How many upcoming tracks the queue lists at once; the rest follows as they play. */
+const QUEUE_WINDOW = 100;
+
+function QueueRow({ track, position, current }: { track: Track; position: number; current: boolean }) {
+  const player = usePlayer();
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: track.id,
+    disabled: current,
+  });
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={cn(
+        "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center rounded-xl",
+        current && "bg-accent/60",
+        isDragging && "relative z-10 bg-popover shadow-lg",
+      )}
+    >
+      {current ? (
+        <span className="flex w-9 justify-center">
+          <Equalizer active={player.playing} />
+        </span>
+      ) : (
+        <button
+          type="button"
+          aria-label={`Sposta ${track.title} nella coda`}
+          className="flex h-11 w-9 touch-none cursor-grab items-center justify-center rounded-lg text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+          {...attributes}
+          {...listeners}
+        >
+          <GripVertical className="size-5" />
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={() => player.jumpTo(position)}
+        className="flex min-w-0 items-center gap-3 rounded-xl p-2 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Cover coverId={track.cover_id} seed={albumOf(track)} className="size-10" />
+        <span className="min-w-0 flex-1">
+          <span className={cn("block truncate text-sm font-medium", current && "text-primary")}>
+            {track.title}
+          </span>
+          <span className="block truncate text-xs text-muted-foreground">{artistOf(track)}</span>
+        </span>
+      </button>
+      {current ? (
+        <span className="px-3 text-xs text-muted-foreground">In ascolto</span>
+      ) : (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-lg"
+          aria-label={`Togli ${track.title} dalla coda`}
+          onClick={() => player.removeFromQueue(position)}
+          className="rounded-full text-muted-foreground"
+        >
+          <X />
+        </Button>
+      )}
+    </li>
+  );
+}
+
+function QueueList() {
+  const player = usePlayer();
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+  const shown = player.queue.slice(player.index, player.index + QUEUE_WINDOW);
+  const more = player.queue.length - player.index - shown.length;
+
+  function onDragEnd({ active, over }: DragEndEvent) {
+    if (!over || active.id === over.id) return;
+    const from = player.queue.findIndex((t) => t.id === active.id);
+    const to = player.queue.findIndex((t) => t.id === over.id);
+    if (from >= 0 && to >= 0) player.moveQueueItem(from, to);
+  }
+
+  return (
+    <div className="-mx-2 min-h-0 flex-1 overflow-y-auto py-2">
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+        <SortableContext items={shown.map((t) => t.id)} strategy={verticalListSortingStrategy}>
+          <ol aria-label="Coda di riproduzione">
+            {shown.map((track, i) => (
+              <QueueRow
+                key={track.id}
+                track={track}
+                position={player.index + i}
+                current={i === 0}
+              />
+            ))}
+          </ol>
+        </SortableContext>
+      </DndContext>
+      {more > 0 && (
+        <p className="px-4 py-3 text-center text-xs text-muted-foreground">
+          {more === 1 ? "e un altro brano" : `e altri ${more} brani`}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function SleepTimerButton() {
+  const { sleep, setSleep } = usePlayer();
+  const [, tick] = useState(0);
+
+  useEffect(() => {
+    if (sleep?.kind !== "time") return;
+    const timer = setInterval(() => tick((n) => n + 1), 15_000);
+    return () => clearInterval(timer);
+  }, [sleep]);
+
+  const label =
+    sleep === null
+      ? "Timer"
+      : sleep.kind === "track"
+        ? "Timer · fine brano"
+        : `Timer · ${Math.max(1, Math.ceil((sleep.endsAt - Date.now()) / 60_000))} min`;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className={cn("rounded-full", sleep ? "text-primary" : "text-muted-foreground")}
+        >
+          <Moon /> {label}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="center" className="w-56">
+        {[15, 30, 45, 60].map((minutes) => (
+          <DropdownMenuItem key={minutes} onSelect={() => setSleep(minutes)}>
+            Ferma tra {minutes} minuti
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuItem onSelect={() => setSleep("track")}>Ferma a fine brano</DropdownMenuItem>
+        {sleep && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => setSleep(null)}>Spegni il timer</DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/** Full-screen view of the playing track and the queue. */
+export function NowPlaying({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const player = usePlayer();
+  const actions = useLibraryActions();
+  const [showQueue, setShowQueue] = useState(false);
+  const [soundOpen, setSoundOpen] = useState(false);
+  const { current } = player;
+  const backdrop = useCoverUrl(current?.cover_id);
+  const tint = useCoverColor(current?.cover_id);
+  const modes = useModeButtons({});
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      // A menu or window opened from the player closes first.
+      if (document.querySelector("[role='menu'], [role='dialog'][data-state='open']")) return;
+      onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [open, onClose]);
+
+  useEffect(() => {
+    if (!current && open) onClose();
+  }, [current, open, onClose]);
+
+  if (!open || !current) return null;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="In riproduzione"
+      className="animate-sheet-up fixed inset-0 z-50 flex flex-col overflow-hidden bg-background"
+    >
+      {backdrop && (
+        <img
+          src={backdrop}
+          alt=""
+          aria-hidden
+          className="pointer-events-none absolute inset-0 size-full scale-125 object-cover opacity-35 blur-3xl"
+        />
+      )}
+      {tint && (
+        <div
+          aria-hidden
+          data-testid="player-tint"
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `linear-gradient(to bottom, color-mix(in oklab, ${tint.background} 60%, transparent), transparent 75%)`,
+          }}
+        />
+      )}
+      <div aria-hidden className="absolute inset-0 bg-linear-to-b from-background/30 via-background/70 to-background" />
+
+      <div className="pt-safe pb-safe relative mx-auto flex size-full max-w-md flex-col px-6">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 py-3">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-lg"
+            aria-label="Chiudi il lettore"
+            onClick={onClose}
+            className="-ml-2 rounded-full"
+            autoFocus
+          >
+            <ChevronDown className="size-6!" />
+          </Button>
+          {showQueue ? (
+            <p className="truncate text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              Coda
+            </p>
+          ) : (
+            <Link
+              to="/albums/$album"
+              params={{ album: albumIdOf(current) }}
+              onClick={onClose}
+              aria-label={`Apri l'album ${albumOf(current)}`}
+              className="truncate rounded text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {albumOf(current)}
+            </Link>
+          )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-lg"
+            aria-label={showQueue ? "Nascondi la coda" : "Mostra la coda"}
+            aria-pressed={showQueue}
+            onClick={() => setShowQueue((v) => !v)}
+            className={cn("-mr-2 rounded-full", showQueue && "text-primary")}
+          >
+            <ListMusic className="size-5!" />
+          </Button>
+        </div>
+
+        {showQueue ? (
+          <QueueList />
+        ) : (
+          <div className="flex min-h-0 flex-1 items-center justify-center py-4">
+            <VinylRecord
+              coverId={current.cover_id}
+              seed={albumOf(current)}
+              playing={player.playing}
+              className="w-full max-w-88 max-h-full"
+            />
+          </div>
+        )}
+
+        <div className="grid gap-4 pt-4 pb-6">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+            <div className="min-w-0">
+              <h2 className="truncate text-2xl font-bold">{current.title}</h2>
+              <Link
+                to="/artists/$artist"
+                params={{ artist: artistOf(current) }}
+                onClick={onClose}
+                aria-label={`Apri l'artista ${artistOf(current)}`}
+                className="block truncate rounded text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {artistOf(current)}
+              </Link>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-lg"
+              aria-label={current.liked ? "Togli dai preferiti" : "Aggiungi ai preferiti"}
+              aria-pressed={current.liked}
+              onClick={() => void actions.toggleLike(current)}
+              className={cn("rounded-full", current.liked ? "text-primary" : "text-muted-foreground")}
+            >
+              <Heart className={cn("size-6!", current.liked && "fill-current")} />
+            </Button>
+          </div>
+
+          <SeekBar />
+
+          <div className="flex items-center justify-between">
+            {modes.shuffle}
+            <Button
+              type="button"
+              variant="ghost"
+              aria-label="Brano precedente"
+              onClick={player.prev}
+              className="size-14 rounded-full"
+            >
+              <SkipBack className="size-7! fill-current" />
+            </Button>
+            <PlayPause size="lg" />
+            <Button
+              type="button"
+              variant="ghost"
+              aria-label="Brano successivo"
+              onClick={player.next}
+              className="size-14 rounded-full"
+            >
+              <SkipForward className="size-7! fill-current" />
+            </Button>
+            {modes.repeat}
+          </div>
+
+          <div className="flex items-center justify-center gap-2">
+            <SleepTimerButton />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setSoundOpen(true)}
+              className="rounded-full text-muted-foreground"
+            >
+              <SlidersHorizontal /> Suono
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <Dialog open={soundOpen} onOpenChange={setSoundOpen}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Suono</DialogTitle>
+            <DialogDescription>Le regolazioni restano salvate su questo dispositivo.</DialogDescription>
+          </DialogHeader>
+          <SoundControls />
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
