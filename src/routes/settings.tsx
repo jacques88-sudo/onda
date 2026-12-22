@@ -398,7 +398,7 @@ function SettingsPage() {
           ))}
         </div>
       </Card>
-      <Card title="Suono" text="Equalizzatore, volume uniforme e passaggio tra i brani.">
+      <Card title="Suono" text="Sovrapposizione dei brani, equalizzatore e volume uniforme.">
         <SoundControls />
       </Card>
       <LyricsCard />

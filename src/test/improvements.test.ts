@@ -158,9 +158,11 @@ describe("dissolvenza tra i brani", () => {
     expect(overlapLength(NaN, 4)).toBe(0);
   });
   it("accetta solo le durate previste", () => {
-    expect(normalizePlayback({ fade: 4 })).toEqual({ fade: 4 });
-    expect(normalizePlayback({ fade: 99 })).toEqual({ fade: 4 });
-    expect(normalizePlayback(null)).toEqual({ fade: 4 });
+    expect(normalizePlayback({ overlap: false, fade: 6 })).toEqual({ overlap: false, fade: 6 });
+    expect(normalizePlayback({ fade: 99 })).toEqual({ overlap: true, fade: 4 });
+    // "No" nelle versioni di prima.
+    expect(normalizePlayback({ fade: 0 })).toEqual({ overlap: false, fade: 4 });
+    expect(normalizePlayback(null)).toEqual({ overlap: true, fade: 4 });
   });
 });
 

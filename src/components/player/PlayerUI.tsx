@@ -17,6 +17,7 @@ import { CSS } from "@dnd-kit/utilities";
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import { Link } from "@tanstack/react-router";
 import {
+  Blend,
   ChevronDown,
   GripVertical,
   Heart,
@@ -35,7 +36,15 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
+import { toast } from "sonner";
 
 import { Cover, Equalizer, VinylRecord } from "@/components/Cover";
 import { DiscStrip } from "@/components/player/DiscStrip";
@@ -60,6 +69,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useCoverColor } from "@/hooks/use-cover-color";
 import { useLibraryActions } from "@/hooks/use-library";
+import { usePlayback } from "@/hooks/use-settings";
 import { usePan } from "@/hooks/use-pan";
 import { albumIdOf, albumOf, artistOf, type Track } from "@/lib/music";
 import { formatDuration } from "@/lib/queue";
@@ -452,6 +462,56 @@ function QueueList() {
   );
 }
 
+/** One of the small buttons under the controls. The rest is passed on, so it can open a menu. */
+function ToolButton({
+  icon,
+  label,
+  on = false,
+  className,
+  ...props
+}: { icon: ReactNode; label: string; on?: boolean } & ComponentProps<"button">) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={cn(
+        "grid min-h-13 min-w-0 content-center justify-items-center gap-1 rounded-xl text-[11px] font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-5",
+        on ? "text-primary" : "text-muted-foreground",
+        className,
+      )}
+    >
+      <span className={cn("grid h-7 w-12 place-items-center rounded-full", on && "bg-accent")}>
+        {icon}
+      </span>
+      <span className="max-w-full truncate">{label}</span>
+    </button>
+  );
+}
+
+/** Turns the overlap between tracks on and off, keeping the seconds chosen in "Suono". */
+function OverlapButton() {
+  const [playback, save] = usePlayback();
+  const { overlap, fade } = playback;
+  return (
+    <ToolButton
+      icon={<Blend />}
+      label="Sovrapponi"
+      aria-label="Sovrapponi i brani"
+      on={overlap}
+      aria-pressed={overlap}
+      onClick={() => {
+        void save({ ...playback, overlap: !overlap });
+        toast.success(
+          overlap ? "Sovrapposizione spenta" : `Sovrapposizione accesa: ${fade} secondi`,
+          {
+            id: "overlap",
+          },
+        );
+      }}
+    />
+  );
+}
+
 function SleepTimerButton() {
   const { sleep, setSleep } = usePlayer();
   const [, tick] = useState(0);
@@ -466,20 +526,18 @@ function SleepTimerButton() {
     sleep === null
       ? "Timer"
       : sleep.kind === "track"
-        ? "Timer · fine brano"
-        : `Timer · ${Math.max(1, Math.ceil((sleep.endsAt - Date.now()) / 60_000))} min`;
+        ? "Fine brano"
+        : `${Math.max(1, Math.ceil((sleep.endsAt - Date.now()) / 60_000))} min`;
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className={cn("rounded-full", sleep ? "text-primary" : "text-muted-foreground")}
-        >
-          <Moon /> {label}
-        </Button>
+        <ToolButton
+          icon={<Moon />}
+          label={label}
+          on={sleep !== null}
+          aria-label={sleep ? `Timer: ${label}` : "Timer"}
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="center" className="w-56">
         {[15, 30, 45, 60].map((minutes) => (
@@ -680,40 +738,27 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
             {modes.repeat}
           </div>
 
-          <div className="-mx-2 flex items-center justify-center gap-1">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
+          <div className="-mx-3 grid grid-cols-5">
+            <ToolButton
+              icon={<MicVocal />}
+              label="Testo"
+              on={view === "lyrics"}
               aria-pressed={view === "lyrics"}
               onClick={() => setView(view === "lyrics" ? "disc" : "lyrics")}
-              className={cn(
-                "rounded-full",
-                view === "lyrics" ? "bg-accent text-primary" : "text-muted-foreground",
-              )}
-            >
-              <MicVocal /> Testo
-            </Button>
-            <SleepTimerButton />
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setSoundOpen(true)}
-              className="rounded-full text-muted-foreground"
-            >
-              <SlidersHorizontal /> Suono
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
+            />
+            <ToolButton
+              icon={<Radio />}
+              label="Radio"
               aria-label="Radio da questo brano"
               onClick={() => player.startRadio(current)}
-              className="rounded-full text-muted-foreground"
-            >
-              <Radio /> Radio
-            </Button>
+            />
+            <OverlapButton />
+            <SleepTimerButton />
+            <ToolButton
+              icon={<SlidersHorizontal />}
+              label="Suono"
+              onClick={() => setSoundOpen(true)}
+            />
           </div>
         </div>
       </div>

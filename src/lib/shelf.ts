@@ -33,6 +33,9 @@ export interface Disc {
   count: number;
 }
 
+/** The record a shelf shows in front at first: one with a couple of others on both sides. */
+export const startAt = (total: number) => Math.max(0, Math.min(2, Math.floor((total - 1) / 2)));
+
 export const albumDisc = (album: AlbumGroup): Disc => ({
   kind: "album",
   id: album.id,

@@ -1,17 +1,31 @@
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { Play } from "lucide-react";
-import { memo, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 
-import { hueOf, VinylRecord } from "@/components/Cover";
+import { hueOf } from "@/components/Cover";
 import { useCoverThumb } from "@/hooks/use-cover-thumb";
 import { useCoverUrl } from "@/hooks/use-library";
 import { countLabel } from "@/lib/music";
-import { sectionId, type Disc } from "@/lib/shelf";
+import { sectionId, startAt, type Disc } from "@/lib/shelf";
 
 /** A one-letter search can find a thousand songs: the rest are behind "Vedi tutti". */
 const MOST = 150;
-/** Records drawn beyond the edge of the screen. */
-const AHEAD = 5;
+/**
+ * Records drawn on each side of the one in front. A phone shows two of them; a shelf being
+ * leafed through keeps more at hand, and a computer has room for many.
+ */
+const STILL = 3;
+const LEAFING = 7;
+const WIDE = 10;
 
 /** The front of a sleeve; without a picture, a plain one with the name printed on it. */
 function SleeveArt({ disc }: { disc: Disc }) {
@@ -33,100 +47,58 @@ function SleeveArt({ disc }: { disc: Disc }) {
   );
 }
 
-/** A record facing the room, a little turned, with its name on the edge of the shelf. */
+/** A record on the shelf: in front it opens or plays, at the side a tap brings it to the front. */
 const Standing = memo(function Standing({
   disc,
-  open,
+  index,
+  front,
   current,
-  onTurn,
+  onTouch,
 }: {
   disc: Disc;
-  open: boolean;
+  index: number;
+  front: boolean;
   current: boolean;
-  onTurn: (id: string) => void;
+  onTouch: (index: number) => void;
 }) {
+  const verb = disc.kind === "track" ? "Ascolta" : disc.kind === "filter" ? "Scegli" : "Apri";
+  // A plain button: a hundred links would each follow the address of the page.
   return (
     <button
       type="button"
-      aria-label={`${disc.name}, ${disc.detail}`}
-      aria-expanded={open}
-      tabIndex={open ? -1 : 0}
       className="standing-record"
       data-current={current}
-      onClick={() => onTurn(disc.id)}
+      tabIndex={front ? 0 : -1}
+      aria-label={`${verb} ${disc.name}, ${disc.detail}`}
+      onClick={() => onTouch(index)}
     >
-      <span aria-hidden className="standing-vinyl" />
-      <SleeveArt disc={disc} />
-      <span className="shelf-tag">
+      <span className="record-turn">
+        <span aria-hidden className="standing-vinyl" />
+        <SleeveArt disc={disc} />
+        {disc.kind === "track" && (
+          <span className="shelf-play">
+            <Play aria-hidden />
+          </span>
+        )}
+      </span>
+      <span aria-hidden className="shelf-tag">
         <span>{disc.name}</span>
       </span>
     </button>
   );
 });
 
-function Sleeve({
-  disc,
-  open,
-  playing,
-  onPick,
-}: {
-  disc: Disc;
-  open: boolean;
-  playing: boolean;
-  onPick: ((id: string) => void) | undefined;
-}) {
-  const art = (
-    <>
-      <span className="shelf-vinyl">
-        <VinylRecord coverId={disc.coverId} seed={disc.name} playing={playing} />
-      </span>
-      <span className="shelf-cover-art">
-        <SleeveArt disc={disc} />
-      </span>
-    </>
-  );
-  if (disc.kind === "track" || disc.kind === "filter") {
-    const isTrack = disc.kind === "track";
-    return (
-      <button
-        type="button"
-        aria-label={`${isTrack ? "Ascolta" : "Scegli"} ${disc.name}`}
-        tabIndex={open ? 0 : -1}
-        className="shelf-cover"
-        onClick={() => onPick?.(disc.id)}
-      >
-        {art}
-        {isTrack && (
-          <span className="shelf-play">
-            <Play aria-hidden />
-          </span>
-        )}
-      </button>
-    );
-  }
-  return (
-    <Link
-      {...(disc.kind === "album"
-        ? { to: "/albums/$album", params: { album: disc.id } }
-        : { to: "/artists/$artist", params: { artist: disc.id } })}
-      aria-label={`Apri ${disc.name}`}
-      tabIndex={open ? 0 : -1}
-      className="shelf-cover"
-    >
-      {art}
-    </Link>
-  );
-}
-
-/** A shelf of records: tap one and it comes forward, tap it again to open it. */
+/**
+ * A shelf to leaf through as in Cover Flow: the record in the middle faces you, the others turn
+ * away at its sides. The turning follows the scrolling in CSS alone, so it never waits for this
+ * code; here is only which record is in front.
+ */
 export const LetterShelf = memo(function LetterShelf({
   letter,
   title,
   discs,
   open,
-  closing,
   playingDisc,
-  playing,
   onTurn,
   onPick,
   onAll,
@@ -135,18 +107,29 @@ export const LetterShelf = memo(function LetterShelf({
   /** Written on the shelf instead of its letter. */
   title?: string;
   discs: Disc[];
+  /** The record to show in front, when it is on this shelf. */
   open: string | null;
-  closing: string | null;
   playingDisc: string | null;
-  playing: boolean;
-  onTurn: (id: string | null) => void;
+  /** The listener brought a record to the front. */
+  onTurn: (id: string) => void;
   /** Songs and filters have no page of their own: the sleeve plays or chooses them. */
   onPick?: (id: string) => void;
   /** Opens everything found as a page. */
   onAll?: () => void;
 }) {
+  const navigate = useNavigate();
   const section = useRef<HTMLElement>(null);
   const row = useRef<HTMLUListElement>(null);
+  const total = Math.min(discs.length, MOST);
+  const wanted = open === null ? -1 : discs.findIndex((disc) => disc.id === open);
+  const [front, setFront] = useState(() =>
+    wanted >= 0 && wanted < total ? wanted : startAt(total),
+  );
+  const frontNow = useRef(front);
+  const [leafing, setLeafing] = useState(false);
+  const [wide] = useState(() => matchMedia("(min-width: 640px)").matches);
+  const around = wide ? WIDE : leafing ? LEAFING : STILL;
+
   // Hundreds of records: a shelf is filled when it comes near the screen, and not while
   // the letters fly past it.
   const [filled, setFilled] = useState(open !== null);
@@ -168,51 +151,99 @@ export const LetterShelf = memo(function LetterShelf({
     };
   }, [filled]);
 
-  // Bring the turned record fully into view, once it has its whole width.
-  const first = useRef(true);
-  useEffect(() => {
-    const wait = first.current ? 0 : 380;
-    first.current = false;
-    if (!open) return;
-    const timer = setTimeout(() => {
-      const list = row.current;
-      const slot = list?.querySelector<HTMLElement>('[data-open="true"]');
-      if (!list || !slot) return;
-      list.scrollTo({
-        left: slot.offsetLeft - (list.clientWidth - slot.offsetWidth) / 2,
-        behavior: wait ? "smooth" : "instant",
-      });
-    }, wait);
-    return () => clearTimeout(timer);
-  }, [open]);
+  const slotWidth = () => row.current?.querySelector("li")?.offsetWidth || 62;
+  const bring = useCallback((index: number, smooth: boolean) => {
+    row.current?.scrollTo({
+      left: index * slotWidth(),
+      behavior: smooth ? "smooth" : "instant",
+    });
+  }, []);
 
-  // Only the records near the ones on screen are drawn: a shelf can hold a hundred covers.
-  const total = Math.min(discs.length, MOST);
-  const [reached, setReached] = useState(AHEAD * 2);
-  const drawn = Math.min(total, Math.max(reached, discs.findIndex((d) => d.id === open) + AHEAD));
-  const rest = total - drawn;
-  function draw() {
+  // The shelf starts with a few records on both sides of the one in front.
+  useLayoutEffect(() => {
+    if (filled) bring(frontNow.current, false);
+  }, [filled, bring]);
+  // Another record asked for from outside, such as a new search.
+  useEffect(() => {
+    if (wanted >= 0 && wanted < total && wanted !== frontNow.current) bring(wanted, true);
+  }, [wanted, total, bring]);
+
+  const latest = useRef({ onTurn, onPick, discs });
+  useEffect(() => {
+    latest.current = { onTurn, onPick, discs };
+  });
+
+  /* Tying each record to the scrolling costs on every frame, for every shelf on the page: only
+     the one being leafed through does it, the others stand still in the same place. */
+  const move = () => row.current?.setAttribute("data-moving", "");
+
+  /** True from the first touch: the shelf placing itself is not a choice. */
+  const touched = useRef(false);
+  const settled = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(settled.current), []);
+  const tell = useCallback(() => {
+    const disc = latest.current.discs[frontNow.current];
+    if (disc) latest.current.onTurn(disc.id);
+  }, []);
+  function follow() {
     const list = row.current;
-    if (!list || rest <= 0) return;
-    const slot = parseFloat(getComputedStyle(list).getPropertyValue("--slot")) || 74;
-    const needed = Math.ceil((list.scrollLeft + list.clientWidth) / slot) + AHEAD;
-    if (needed > drawn) setReached(needed + AHEAD);
+    if (!list) return;
+    move();
+    if (touched.current) setLeafing(true);
+    const index = Math.max(0, Math.min(total - 1, Math.round(list.scrollLeft / slotWidth())));
+    if (index !== frontNow.current) {
+      frontNow.current = index;
+      setFront(index);
+    }
+    clearTimeout(settled.current);
+    settled.current = setTimeout(() => {
+      row.current?.removeAttribute("data-moving");
+      if (touched.current) tell();
+    }, 180);
   }
-  const latest = useRef(onTurn);
-  useEffect(() => {
-    latest.current = onTurn;
-  }, [onTurn]);
-  const turn = useCallback((id: string) => latest.current(id), []);
+  const hold = () => {
+    touched.current = true;
+  };
 
-  const shown = discs.find((disc) => disc.id === open);
+  const touch = useCallback(
+    (index: number) => {
+      touched.current = true;
+      if (index !== frontNow.current) {
+        bring(index, true);
+        return;
+      }
+      clearTimeout(settled.current);
+      const disc = latest.current.discs[index];
+      if (!disc) return;
+      if (disc.kind === "track" || disc.kind === "filter") latest.current.onPick?.(disc.id);
+      else {
+        // Remembered before leaving, so coming back finds it in front.
+        tell();
+        void navigate(
+          disc.kind === "album"
+            ? { to: "/albums/$album", params: { album: disc.id } }
+            : { to: "/artists/$artist", params: { artist: disc.id } },
+        );
+      }
+    },
+    [bring, tell, navigate],
+  );
+
+  function onKeyDown(event: KeyboardEvent) {
+    const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    const index = frontNow.current + step;
+    if (step === 0 || index < 0 || index >= total) return;
+    event.preventDefault();
+    touched.current = true;
+    bring(index, false);
+    row.current?.children[index]
+      ?.querySelector<HTMLElement>(".standing-record")
+      ?.focus({ preventScroll: true });
+  }
+
+  const shown = discs[Math.min(front, total - 1)];
   return (
-    <section
-      ref={section}
-      id={sectionId(letter)}
-      data-letter={letter}
-
-      className="letter-shelf"
-    >
+    <section ref={section} id={sectionId(letter)} data-letter={letter} className="letter-shelf">
       <h2 className="letter-shelf-name">
         {title ?? (letter === "0" ? "0-9" : letter)} <small>{discs.length}</small>
       </h2>
@@ -223,41 +254,42 @@ export const LetterShelf = memo(function LetterShelf({
       )}
       <ul
         ref={row}
-        onScroll={draw}
+        onScroll={follow}
+        onPointerDown={hold}
+        onWheel={hold}
+        onKeyDown={onKeyDown}
         className="shelf-row"
         aria-label={title ?? `Dischi con ${letter}`}
       >
         {filled &&
-          discs.slice(0, drawn).map((disc) => {
-            const isOpen = disc.id === open;
-            const isPlaying = playing && playingDisc === disc.id;
+          discs.slice(0, total).map((disc, i) => {
+            const away = Math.abs(i - front);
+            // Places without a record keep the length of the shelf, whatever is drawn.
             return (
-              <li key={disc.id} className="shelf-slot" data-open={isOpen}>
-                <Standing
-                  disc={disc}
-                  open={isOpen}
-                  current={playingDisc === disc.id}
-                  onTurn={turn}
-                />
-                {(isOpen || disc.id === closing) && (
-                  <Sleeve disc={disc} open={isOpen} playing={isPlaying} onPick={onPick} />
+              <li
+                key={disc.id}
+                className="shelf-slot"
+                data-side={i < front ? "left" : i > front ? "right" : "front"}
+                style={{ zIndex: WIDE + 1 - Math.min(away, WIDE) }}
+              >
+                {away <= around && (
+                  <Standing
+                    disc={disc}
+                    index={i}
+                    front={i === front}
+                    current={playingDisc === disc.id}
+                    onTouch={touch}
+                  />
                 )}
               </li>
             );
           })}
-        {rest > 0 && (
-          <li
-            aria-hidden
-            className="shelf-rest"
-            style={{ "--rest": filled ? rest : 0 } as CSSProperties}
-          />
-        )}
       </ul>
       <div aria-hidden className="shelf-board" />
       {shown && (
-        <p className="shelf-caption" aria-live="polite">
-          <span className="block truncate font-semibold">{shown.name}</span>
-          <span className="block truncate opacity-75">
+        <p aria-hidden className="shelf-plate" data-current={playingDisc === shown.id}>
+          <span className="block truncate font-bold">{shown.name}</span>
+          <span className="block truncate text-[10px]">
             {shown.kind === "album" ? `${shown.detail} · ${countLabel(shown.count)}` : shown.detail}
           </span>
         </p>

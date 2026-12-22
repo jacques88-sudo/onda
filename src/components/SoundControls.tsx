@@ -23,6 +23,53 @@ export function SoundControls() {
 
   return (
     <div className="grid gap-5">
+      <div className="grid gap-3 border-b border-border pb-5">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+          <div className="min-w-0">
+            <Label htmlFor="overlap-on" className="text-base font-semibold">
+              Sovrapponi i brani
+            </Label>
+            <p className="text-sm text-muted-foreground">
+              Il brano nuovo entra mentre il precedente finisce.
+            </p>
+          </div>
+          <Switch
+            id="overlap-on"
+            checked={playback.overlap}
+            onCheckedChange={(overlap) => void savePlayback({ ...playback, overlap })}
+          />
+        </div>
+        <div
+          role="group"
+          aria-label="Secondi di sovrapposizione"
+          className={cn("flex flex-wrap gap-2", !playback.overlap && "opacity-50")}
+        >
+          {FADE_CHOICES.map((seconds) => (
+            <button
+              key={seconds}
+              type="button"
+              disabled={!playback.overlap}
+              aria-pressed={playback.fade === seconds}
+              onClick={() => void savePlayback({ ...playback, fade: seconds })}
+              className={cn(
+                "rounded-full border border-border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+                playback.fade === seconds
+                  ? "border-transparent bg-primary text-primary-foreground"
+                  : "bg-secondary text-foreground hover:bg-accent",
+              )}
+            >
+              {seconds} secondi
+            </button>
+          ))}
+        </div>
+        {apple && (
+          <p className="text-sm text-muted-foreground">
+            Su iPhone e iPad il volume lo decide il telefono: lì i due brani si sovrappongono senza
+            sfumare.
+          </p>
+        )}
+      </div>
+
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <div className="min-w-0">
           <Label htmlFor="eq-on" className="text-base font-semibold">
@@ -100,42 +147,6 @@ export function SoundControls() {
           checked={sound.normalize}
           onCheckedChange={(normalize) => void save({ ...sound, normalize })}
         />
-      </div>
-
-      <div className="grid gap-3 border-t border-border pt-4">
-        <div>
-          <p id="fade-label" className="text-base font-semibold">
-            Passaggio tra i brani
-          </p>
-          <p className="text-sm text-muted-foreground">
-            La fine di un brano si sovrappone all’inizio del successivo. Con “No” i brani si seguono
-            uno dopo l’altro, senza pause.
-          </p>
-        </div>
-        <div role="group" aria-labelledby="fade-label" className="flex flex-wrap gap-2">
-          {FADE_CHOICES.map((seconds) => (
-            <button
-              key={seconds}
-              type="button"
-              aria-pressed={playback.fade === seconds}
-              onClick={() => void savePlayback({ fade: seconds })}
-              className={cn(
-                "rounded-full border border-border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
-                playback.fade === seconds
-                  ? "border-transparent bg-primary text-primary-foreground"
-                  : "bg-secondary text-foreground hover:bg-accent",
-              )}
-            >
-              {seconds === 0 ? "No" : `${seconds} secondi`}
-            </button>
-          ))}
-        </div>
-        {apple && (
-          <p className="text-sm text-muted-foreground">
-            Su iPhone e iPad il volume lo decide il telefono: lì i due brani si sovrappongono senza
-            sfumare.
-          </p>
-        )}
       </div>
 
       {apple && (

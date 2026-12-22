@@ -180,12 +180,7 @@ function ShelfPage() {
       ) : found ? (
         <FoundShelves found={found} title={title} search={search} setSearch={setSearch} />
       ) : (
-        <LetterShelves
-          key={view}
-          letters={letters}
-          playingDisc={playing}
-          playing={player.playing}
-        />
+        <LetterShelves key={view} letters={letters} playingDisc={playing} />
       )}
     </Page>
   );

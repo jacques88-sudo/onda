@@ -19,27 +19,20 @@ import { sectionId, type Disc } from "@/lib/shelf";
 export function LetterShelves({
   letters,
   playingDisc,
-  playing,
 }: {
   letters: Map<string, Disc[]>;
   playingDisc: string | null;
-  playing: boolean;
 }) {
   const { disc } = useSearch({ from: "/albums/" });
   const navigate = useNavigate({ from: "/albums/" });
   const [open, setOpen] = useState<string | null>(disc ?? null);
-  // The record just put back keeps its cover while it goes back among the others.
-  const [closing, setClosing] = useState<string | null>(null);
-  const openNow = useRef(open);
 
   const turn = useCallback(
-    (id: string | null) => {
-      setClosing(openNow.current);
-      openNow.current = id;
+    (id: string) => {
       setOpen(id);
       void navigate({
         to: ".",
-        search: id ? { disc: id } : {},
+        search: { disc: id },
         replace: true,
         resetScroll: false,
       });
@@ -58,12 +51,7 @@ export function LetterShelves({
 
   return (
     <>
-      <div
-        className="beside-rail"
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && open) turn(null);
-        }}
-      >
+      <div className="beside-rail">
         {LETTERS.map((letter) => {
           const discs = letters.get(letter);
           if (!discs) return null;
@@ -74,9 +62,7 @@ export function LetterShelves({
               letter={letter}
               discs={discs}
               open={has(open) ? open : null}
-              closing={has(closing) ? closing : null}
               playingDisc={has(playingDisc) ? playingDisc : null}
-              playing={has(playingDisc) && playing}
               onTurn={turn}
             />
           );

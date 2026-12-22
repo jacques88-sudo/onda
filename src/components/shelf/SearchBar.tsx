@@ -269,10 +269,8 @@ export function FilterList({
             title={title}
             discs={discs}
             open={discs.find((disc) => disc.id === open)?.id ?? null}
-            closing={null}
             playingDisc={null}
-            playing={false}
-            onTurn={(turned) => setSearch({ disc: turned ?? undefined })}
+            onTurn={(turned) => setSearch({ disc: turned })}
             onPick={pick}
           />
         ))

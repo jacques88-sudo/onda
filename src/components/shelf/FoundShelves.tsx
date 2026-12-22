@@ -75,7 +75,6 @@ export function FoundShelves({
         shelves={IDS.map((id) => ({ id, title: FOLDERS[id], discs: discs[id] }))}
         found={found}
         disc={search.disc}
-        openFirst
         setSearch={setSearch}
       />
     );
@@ -123,27 +122,22 @@ function folderCount(id: Folder, count: number): string {
   return count === 1 ? "1 artista" : `${count} artisti`;
 }
 
-/** Shelves of single records: turn one to see it, touch it again to open or play it. */
+/** Shelves of single records: the one in front opens or plays. */
 function Records({
   shelves,
   found,
   disc,
-  openFirst = false,
   setSearch,
 }: {
   shelves: { id: Folder | "named"; title: string; discs: Disc[] }[];
   found: SearchResults;
   disc: string | undefined;
-  /** Shows the first cover right away, before any record is touched. */
-  openFirst?: boolean;
   setSearch: SetSearch;
 }) {
   const player = usePlayer();
   const { playTracks, current } = player;
   // An artist and their album can share a name: the kind tells the records apart.
   const keyOf = (record: Disc) => `${record.kind}:${record.id}`;
-  const first = openFirst ? shelves.find((shelf) => shelf.discs.length > 0)?.discs[0] : undefined;
-  const open = disc ?? (first && keyOf(first));
   const play = useCallback(
     (id: string) =>
       playTracks(
@@ -163,7 +157,7 @@ function Records({
 
   return shelves.map(({ id, title, discs }) => {
     if (discs.length === 0) return null;
-    const turned = discs.find((record) => keyOf(record) === open);
+    const turned = discs.find((record) => keyOf(record) === disc);
     return (
       <LetterShelf
         key={id}
@@ -171,12 +165,10 @@ function Records({
         title={title}
         discs={discs}
         open={turned?.id ?? null}
-        closing={null}
         playingDisc={discs.find(isPlaying)?.id ?? null}
-        playing={player.playing}
         onTurn={(turnedId) => {
           const record = discs.find((r) => r.id === turnedId);
-          // Turned to be looked at: by the second tap the song is ready to start.
+          // Brought to the front: by the time it is touched the song is ready to start.
           const song = record?.kind === "track" && found.tracks.find((t) => t.id === record.id);
           if (song) player.warm(song);
           setSearch({ disc: record && keyOf(record) });

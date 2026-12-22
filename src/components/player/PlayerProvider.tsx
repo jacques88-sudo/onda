@@ -134,8 +134,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [sound] = useSound();
   const [playback] = usePlayback();
-  const fadeRef = useRef(playback.fade);
-  fadeRef.current = playback.fade;
+  const fadeRef = useRef(0);
+  fadeRef.current = playback.overlap ? playback.fade : 0;
   /** Grows with every change of track, so a slow file never talks over a later choice. */
   const turn = useRef(0);
   /** When a finger last opened a track that may never be chosen. */

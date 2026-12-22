@@ -52,17 +52,21 @@ export function normalizeSound(value: unknown): SoundSettings {
   };
 }
 
-/** Seconds the end of a track overlaps the start of the next; 0 plays them one after the other. */
-export const FADE_CHOICES = [0, 2, 4, 6, 8] as const;
+export const FADE_CHOICES = [2, 4, 6, 8] as const;
 export interface PlaybackSettings {
+  /** Whether the end of a track goes over the start of the next. */
+  overlap: boolean;
+  /** For how many seconds; kept while it is off. */
   fade: number;
 }
-export const DEFAULT_PLAYBACK: PlaybackSettings = { fade: 4 };
+export const DEFAULT_PLAYBACK: PlaybackSettings = { overlap: true, fade: 4 };
 
 export function normalizePlayback(value: unknown): PlaybackSettings {
   if (!isRecord(value)) return DEFAULT_PLAYBACK;
   const fade = value["fade"];
   return {
+    // Earlier versions turned it off with 0 seconds.
+    overlap: value["overlap"] !== false && fade !== 0,
     fade:
       typeof fade === "number" && (FADE_CHOICES as readonly number[]).includes(fade)
         ? fade
