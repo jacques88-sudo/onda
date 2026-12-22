@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Bookmark,
   BookmarkCheck,
@@ -6,16 +6,14 @@ import {
   ExternalLink,
   Loader2,
   MoreVertical,
-  Pause,
-  Play,
   RefreshCw,
   ThumbsDown,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "sonner";
 
+import { PreviewCover, usePreview, type Preview } from "@/components/discover/preview";
+import { Releases } from "@/components/discover/Releases";
 import { EmptyState, ListSkeleton, Page, PageTitle } from "@/components/PageParts";
-import { usePlayer } from "@/components/player/PlayerProvider";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -35,8 +33,11 @@ import {
   type DiscoverState,
   type Suggestion,
 } from "@/lib/discover";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/discover")({
+  validateSearch: (search: Record<string, unknown>): { tab?: "news" } =>
+    search["tab"] === "news" ? { tab: "news" } : {},
   head: () => ({ meta: [{ title: "Scopri — Onda" }] }),
   component: Discover,
 });
@@ -47,64 +48,51 @@ let making = false;
 const keyOf = (song: Suggestion) => songKey(song.artist, song.title);
 const searchText = (song: Suggestion) => encodeURIComponent(`${song.artist} ${song.title}`);
 
-/** Plays the 30 second taste of one song at a time, with the listener's own music paused. */
-function usePreview() {
-  const player = usePlayer();
-  const audio = useRef<HTMLAudioElement | null>(null);
-  const [state, setState] = useState<{ id: number; loading: boolean } | null>(null);
-  const wanted = useRef<number | null>(null);
-
-  const stop = useCallback(() => {
-    wanted.current = null;
-    audio.current?.pause();
-    setState(null);
-  }, []);
-  useEffect(() => stop, [stop]);
-  // The listener's own music has started again.
-  useEffect(() => {
-    if (player.playing) stop();
-  }, [player.playing, stop]);
-
-  async function toggle(id: number) {
-    if (wanted.current === id) {
-      stop();
-      return;
-    }
-    audio.current?.pause();
-    if (player.playing) player.toggle();
-    wanted.current = id;
-    setState({ id, loading: true });
-    try {
-      const url = await previewUrl(id);
-      if (wanted.current !== id) return;
-      if (!url) {
-        stop();
-        toast.info(
-          "Per questo brano non c'è un assaggio: provalo su YouTube o Spotify dal menu ⋮.",
-        );
-        return;
-      }
-      const sound = (audio.current ??= new Audio());
-      sound.onended = stop;
-      sound.src = url;
-      await sound.play();
-      if (wanted.current === id) setState({ id, loading: false });
-      else sound.pause();
-    } catch {
-      if (wanted.current !== id) return;
-      stop();
-      toast.error("Non riesco a far partire l'assaggio. Controlla la connessione e riprova.");
-    }
-  }
-
-  return { state, toggle };
-}
+const TABS = { songs: "Brani per te", news: "Novità" } as const;
 
 function Discover() {
+  const { tab } = Route.useSearch();
+  const preview = usePreview();
+  const { stop } = preview;
+  useEffect(() => stop, [tab, stop]);
+  return (
+    <Page>
+      <PageTitle
+        title="Scopri"
+        subtitle={
+          tab === "news"
+            ? "Dischi nuovi dei tuoi artisti"
+            : "Brani che non hai, scelti dalla tua libreria"
+        }
+      />
+      <nav aria-label="Scopri" className="mb-5 grid grid-cols-2 rounded-full bg-muted p-1">
+        {(["songs", "news"] as const).map((id) => (
+          <Link
+            key={id}
+            to="/discover"
+            search={id === "news" ? { tab: id } : {}}
+            replace
+            aria-current={(tab ?? "songs") === id ? "page" : undefined}
+            className={cn(
+              "flex min-h-10 items-center justify-center rounded-full text-sm font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+              (tab ?? "songs") === id
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted-foreground",
+            )}
+          >
+            {TABS[id]}
+          </Link>
+        ))}
+      </nav>
+      {tab === "news" ? <Releases preview={preview} /> : <SongsForYou preview={preview} />}
+    </Page>
+  );
+}
+
+function SongsForYou({ preview }: { preview: Preview }) {
   const { tracks, isLoading } = useTracks();
   const online = useOnline();
   const [discover, save, ready] = useDiscover();
-  const preview = usePreview();
   const [found, setFound] = useState<number | null>(making ? 0 : null);
   const [failed, setFailed] = useState(false);
   const latest = useRef(discover);
@@ -148,39 +136,19 @@ function Discover() {
     change({ songs: latest.current.songs.filter((s) => s.id !== song.id) });
 
   const row = (song: Suggestion, kept: boolean) => {
-    const active = preview.state?.id === song.id;
     const isSaved = discover.saved.some((s) => s.id === song.id);
     return (
       <li
         key={song.id}
         className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl p-2 hover:bg-accent/60"
       >
-        <button
-          type="button"
-          onClick={() => void preview.toggle(song.id)}
-          aria-label={`${active ? "Ferma" : "Ascolta un assaggio di"} ${song.title}`}
-          className="relative size-14 overflow-hidden rounded-xl bg-muted"
-        >
-          {song.cover && (
-            <img
-              src={song.cover}
-              alt=""
-              loading="lazy"
-              width={56}
-              height={56}
-              className="size-full object-cover"
-            />
-          )}
-          <span className="absolute inset-0 m-auto flex size-8 items-center justify-center rounded-full bg-black/60 text-white [&_svg]:size-4">
-            {active && preview.state?.loading ? (
-              <Loader2 className="animate-spin" />
-            ) : active ? (
-              <Pause className="fill-current" />
-            ) : (
-              <Play className="fill-current" />
-            )}
-          </span>
-        </button>
+        <PreviewCover
+          preview={preview}
+          id={`song-${song.id}`}
+          find={() => previewUrl(song.id)}
+          cover={song.cover}
+          title={song.title}
+        />
         <div className="min-w-0">
           <p className="truncate font-medium">{song.title}</p>
           <p className="truncate text-sm text-muted-foreground">{song.artist}</p>
@@ -243,27 +211,7 @@ function Discover() {
   };
 
   return (
-    <Page>
-      <PageTitle
-        title="Scopri"
-        subtitle="Brani che non hai, scelti dalla tua libreria"
-        {...(songs.length > 0
-          ? {
-              action: (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  className="rounded-full"
-                  disabled={found !== null || !online}
-                  onClick={() => void make()}
-                >
-                  <RefreshCw /> Altri brani
-                </Button>
-              ),
-            }
-          : {})}
-      />
+    <>
       {found !== null && (
         <p
           role="status"
@@ -283,9 +231,21 @@ function Discover() {
         />
       ) : songs.length > 0 ? (
         <>
-          <p className="mb-3 text-sm text-muted-foreground">
-            Ogni lunedì trovi una lista nuova. Tocca la copertina per un assaggio di 30 secondi.
-          </p>
+          <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+            <p className="text-sm text-muted-foreground">
+              Ogni lunedì trovi una lista nuova. Tocca la copertina per un assaggio di 30 secondi.
+            </p>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="rounded-full"
+              disabled={found !== null || !online}
+              onClick={() => void make()}
+            >
+              <RefreshCw /> Altri brani
+            </Button>
+          </div>
           <ul className="grid gap-1">{songs.map((song) => row(song, false))}</ul>
         </>
       ) : found !== null ? (
@@ -325,6 +285,6 @@ function Discover() {
           <ul className="grid gap-1">{saved.map((song) => row(song, true))}</ul>
         </section>
       )}
-    </Page>
+    </>
   );
 }

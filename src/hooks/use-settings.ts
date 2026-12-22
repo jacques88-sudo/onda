@@ -3,6 +3,7 @@ import { useCallback, useMemo } from "react";
 
 import { getSetting, setSetting } from "@/lib/db";
 import { normalizeDiscover, type DiscoverState } from "@/lib/discover";
+import { normalizeReleases, type ReleasesState } from "@/lib/releases";
 import {
   normalizeHome,
   normalizePlayback,
@@ -57,4 +58,10 @@ export function usePlayback(): [PlaybackSettings, (value: PlaybackSettings) => P
 export function useOnlineLyrics(): [boolean, (value: boolean) => Promise<void>] {
   const [raw, save] = useSetting("online-lyrics");
   return [raw !== false, save];
+}
+
+/** Records lately out by the artists of the library, with what has been looked at so far. */
+export function useReleases(): [ReleasesState, (value: ReleasesState) => Promise<void>, boolean] {
+  const [raw, save, ready] = useSetting("releases");
+  return [useMemo(() => normalizeReleases(raw), [raw]), save, ready];
 }

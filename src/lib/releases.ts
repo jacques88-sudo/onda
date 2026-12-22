@@ -1,0 +1,188 @@
+import { deezer } from "@/lib/catalogue";
+import { norm, rows, str } from "@/lib/lookup";
+import { matchesGenre, type Track } from "@/lib/music";
+
+/** "Novità": records that came out lately by the artists of the library. */
+export interface Release {
+  /** Deezer id of the record. */
+  id: number;
+  title: string;
+  artist: string;
+  cover: string;
+  /** Day it came out, as 2026-12-18. */
+  date: string;
+  kind: "album" | "ep" | "single";
+}
+
+export interface ReleasesState {
+  items: Release[];
+  /** Deezer id of each artist by name; 0 when the catalogue does not know it. */
+  ids: Record<string, number>;
+  /** When each artist was last looked at. */
+  checked: Record<string, number>;
+}
+
+export const EMPTY_RELEASES: ReleasesState = { items: [], ids: {}, checked: {} };
+export const RELEASE_DAYS = 120;
+const DAY = 86_400_000;
+/** An artist is looked at again after a week. */
+const AGAIN = 7 * DAY;
+const NOT_ARTISTS = new Set(["", "various artists", "artisti vari", "artista sconosciuto", "vari"]);
+const LEFT_OUT = ["Natale", "Disney", "Bambini"];
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const numbers = (value: unknown): Record<string, number> =>
+  isRecord(value)
+    ? Object.fromEntries(
+        Object.entries(value).filter((e): e is [string, number] => typeof e[1] === "number"),
+      )
+    : {};
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function normalizeReleases(value: unknown): ReleasesState {
+  if (!isRecord(value)) return EMPTY_RELEASES;
+  const items = Array.isArray(value["items"]) ? (value["items"] as unknown[]) : [];
+  return {
+    items: items.filter(
+      (v): v is Release =>
+        isRecord(v) &&
+        typeof v["id"] === "number" &&
+        typeof v["title"] === "string" &&
+        typeof v["artist"] === "string" &&
+        typeof v["cover"] === "string" &&
+        DATE.test(str(v["date"])),
+    ),
+    ids: numbers(value["ids"]),
+    checked: numbers(value["checked"]),
+  };
+}
+
+/** Artists still to be looked at this week, those with more songs in the library first. */
+export function dueArtists(
+  tracks: readonly Track[],
+  state: ReleasesState,
+  now: number = Date.now(),
+): string[] {
+  const counts = new Map<string, { name: string; count: number }>();
+  for (const track of tracks) {
+    const key = norm(track.artist);
+    if (NOT_ARTISTS.has(key) || LEFT_OUT.some((genre) => matchesGenre(track, genre))) continue;
+    const entry = counts.get(key) ?? { name: track.artist.trim(), count: 0 };
+    entry.count++;
+    counts.set(key, entry);
+  }
+  return [...counts.entries()]
+    .filter(([key]) => now - (state.checked[key] ?? 0) > AGAIN)
+    .sort((a, b) => b[1].count - a[1].count)
+    .map(([, { name }]) => name);
+}
+
+/** What to show: recent, still by artists of the library, not owned, one entry for each record. */
+export function shownReleases(
+  items: readonly Release[],
+  tracks: readonly Track[],
+  now: number = Date.now(),
+): Release[] {
+  const artists = new Set(tracks.map((t) => norm(t.artist)));
+  const owned = new Set(
+    tracks.flatMap((t) => [
+      `${norm(t.artist)}|${norm(t.album)}`,
+      `${norm(t.artist)}|${norm(t.title)}`,
+    ]),
+  );
+  const seen = new Set<string>();
+  return [...items]
+    .sort((a, b) => b.date.localeCompare(a.date) || a.artist.localeCompare(b.artist))
+    .filter((item) => {
+      const artist = norm(item.artist);
+      const key = `${artist}|${norm(item.title) || item.id}`;
+      const age = now - Date.parse(item.date);
+      if (!artists.has(artist) || owned.has(key) || seen.has(key)) return false;
+      if (age > RELEASE_DAYS * DAY || age < -DAY) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
+async function releasesOf(
+  name: string,
+  known: number | undefined,
+  ask: (path: string) => Promise<unknown>,
+  now: number,
+): Promise<{ id: number; items: Release[] }> {
+  let id = known;
+  if (id === undefined) {
+    const same = rows(
+      await ask(`search/artist?limit=10&q=${encodeURIComponent(name)}`),
+      "data",
+    ).filter((r) => norm(str(r["name"])) === norm(name));
+    // Among namesakes, the one people follow.
+    same.sort((a, b) => Number(b["nb_fan"] ?? 0) - Number(a["nb_fan"] ?? 0));
+    id = typeof same[0]?.["id"] === "number" ? same[0]["id"] : 0;
+  }
+  if (id === 0) return { id, items: [] };
+  const albums = rows(await ask(`artist/${id}/albums?limit=100`), "data");
+  const items = albums.flatMap((r): Release[] => {
+    const date = str(r["release_date"]);
+    const kind = str(r["record_type"]);
+    if (typeof r["id"] !== "number" || !DATE.test(date)) return [];
+    if (kind !== "album" && kind !== "ep" && kind !== "single") return [];
+    if (now - Date.parse(date) > RELEASE_DAYS * DAY) return [];
+    const cover = str(r["cover_medium"]);
+    return [
+      {
+        id: r["id"],
+        title: str(r["title"]),
+        artist: name,
+        cover: cover.startsWith("https://") ? cover : "",
+        date,
+        kind,
+      },
+    ];
+  });
+  return { id, items };
+}
+
+export class ReleasesError extends Error {}
+
+/**
+ * Looks at every artist whose turn it is, one at a time, and reports now and then: what was
+ * found is kept even when the listener closes the app halfway.
+ */
+export async function findReleases(
+  artists: readonly string[],
+  start: ReleasesState,
+  onStep: (state: ReleasesState, done: number) => Promise<void> | void,
+  ask: (path: string) => Promise<unknown> = deezer,
+  now: number = Date.now(),
+): Promise<ReleasesState> {
+  let state = start;
+  let failures = 0;
+  for (const [i, name] of artists.entries()) {
+    const key = norm(name);
+    try {
+      const found = await releasesOf(name, state.ids[key], ask, now);
+      failures = 0;
+      state = {
+        ids: { ...state.ids, [key]: found.id },
+        checked: { ...state.checked, [key]: now },
+        items: [...state.items.filter((item) => norm(item.artist) !== key), ...found.items],
+      };
+    } catch {
+      if (++failures >= 5) {
+        await onStep(state, i);
+        throw new ReleasesError("catalogue unavailable");
+      }
+    }
+    if ((i + 1) % 8 === 0) await onStep(state, i + 1);
+  }
+  await onStep(state, artists.length);
+  return state;
+}
+
+/** A 30 second taste of a record: its first song that has one. */
+export async function releasePreview(id: number): Promise<string | null> {
+  const songs = rows(await deezer(`album/${id}/tracks?limit=5`), "data");
+  return songs.map((s) => str(s["preview"])).find((url) => url.startsWith("https://")) ?? null;
+}
