@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useTracks } from "@/hooks/use-library";
-import { useHomeLayout } from "@/hooks/use-settings";
+import { useHomeLayout, useOnlineLyrics } from "@/hooks/use-settings";
 import {
   BackupError,
   backupFileName,
@@ -349,6 +349,26 @@ function HomeCard() {
   );
 }
 
+function LyricsCard() {
+  const [online, setOnline] = useOnlineLyrics();
+  return (
+    <Card title="Testi delle canzoni" text="Li trovi nel lettore, con il pulsante Testo.">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+        <div>
+          <Label htmlFor="online-lyrics" className="text-base font-semibold">
+            Cerca i testi online
+          </Label>
+          <p className="mt-1 text-sm text-pretty text-muted-foreground">
+            Li prende da LRCLIB, un archivio gratuito, solo quando apri il testo. Dal telefono escono
+            titolo, artista, album e durata del brano, mai i file. I testi trovati restano salvati qui.
+          </p>
+        </div>
+        <Switch id="online-lyrics" checked={online} onCheckedChange={(value) => void setOnline(value)} />
+      </div>
+    </Card>
+  );
+}
+
 function SettingsPage() {
   return (
     <Page>
@@ -381,6 +401,7 @@ function SettingsPage() {
       <Card title="Suono" text="Equalizzatore, volume uniforme e passaggio tra i brani.">
         <SoundControls />
       </Card>
+      <LyricsCard />
       <HomeCard />
     </Page>
   );

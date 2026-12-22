@@ -52,3 +52,9 @@ export function usePlayback(): [PlaybackSettings, (value: PlaybackSettings) => P
   const [raw, save] = useSetting("playback");
   return [useMemo(() => normalizePlayback(raw), [raw]), save];
 }
+
+/** Whether the words missing from a file are looked for in the online archive. */
+export function useOnlineLyrics(): [boolean, (value: boolean) => Promise<void>] {
+  const [raw, save] = useSetting("online-lyrics");
+  return [raw !== false, save];
+}

@@ -22,6 +22,7 @@ import {
   Heart,
   ListMusic,
   Loader2,
+  MicVocal,
   Moon,
   Pause,
   Play,
@@ -37,6 +38,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Cover, Equalizer, VinylRecord } from "@/components/Cover";
 import { DiscStrip } from "@/components/player/DiscStrip";
+import { LyricsPanel } from "@/components/player/LyricsPanel";
 import { usePlayer, useProgress } from "@/components/player/PlayerProvider";
 import type { PlayerSheet } from "@/components/player/sheet";
 import { SoundControls } from "@/components/SoundControls";
@@ -501,7 +503,9 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
   const { open, shown, setOpen } = sheet;
   const player = usePlayer();
   const actions = useLibraryActions();
-  const [showQueue, setShowQueue] = useState(false);
+  /** What stands in the middle of the player. */
+  const [view, setView] = useState<"disc" | "queue" | "lyrics">("disc");
+  const showQueue = view === "queue";
   const [soundOpen, setSoundOpen] = useState(false);
   const { current } = player;
   const tint = useCoverColor(current?.cover_id);
@@ -604,14 +608,20 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
             size="icon-lg"
             aria-label={showQueue ? "Nascondi la coda" : "Mostra la coda"}
             aria-pressed={showQueue}
-            onClick={() => setShowQueue((v) => !v)}
+            onClick={() => setView(showQueue ? "disc" : "queue")}
             className={cn("-mr-2 rounded-full", showQueue && "text-primary")}
           >
             <ListMusic className="size-5!" />
           </Button>
         </div>
 
-        {showQueue && shown ? <QueueList /> : <DiscStrip sheet={sheet} />}
+        {showQueue && shown ? (
+          <QueueList />
+        ) : view === "lyrics" && shown ? (
+          <LyricsPanel />
+        ) : (
+          <DiscStrip sheet={sheet} />
+        )}
 
         <div className="grid gap-4 pt-4 pb-6">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
@@ -670,6 +680,19 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
           </div>
 
           <div className="flex items-center justify-center gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-pressed={view === "lyrics"}
+              onClick={() => setView(view === "lyrics" ? "disc" : "lyrics")}
+              className={cn(
+                "rounded-full",
+                view === "lyrics" ? "bg-accent text-primary" : "text-muted-foreground",
+              )}
+            >
+              <MicVocal /> Testo
+            </Button>
             <SleepTimerButton />
             <Button
               type="button"

@@ -426,6 +426,8 @@
 .thin-progress { transform-origin: left; transition: transform 260ms linear; }
 .player-sheet { visibility: hidden; transform: translate3d(0, 100%, 0); will-change: transform; contain: strict; }
 .player-tint { position: absolute; inset: 0; background-size: 100% 100%; opacity: 0.8; }
+.lyrics-view { scrollbar-width: none; mask-image: linear-gradient(transparent, black 32px calc(100% - 48px), transparent); }
+.lyrics-line { transition: opacity 250ms ease; }
 .disc-stage { display: flex; flex: 1; min-height: 0; margin-inline: -24px; overflow: hidden; touch-action: none; user-select: none; cursor: grab; }
 .disc-strip { position: relative; flex: 1; }
 .disc-place { position: absolute; inset-block: 0; width: 100%; padding: 12px 24px; display: grid; place-items: center; container-type: size; }
