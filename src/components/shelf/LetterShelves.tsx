@@ -28,7 +28,7 @@ export function LetterShelves({
   const { disc } = useSearch({ from: "/albums/" });
   const navigate = useNavigate({ from: "/albums/" });
   const [open, setOpen] = useState<string | null>(disc ?? null);
-  // The record just put back keeps its cover while it turns to its spine again.
+  // The record just put back keeps its cover while it goes back among the others.
   const [closing, setClosing] = useState<string | null>(null);
   const openNow = useRef(open);
 
@@ -59,7 +59,7 @@ export function LetterShelves({
   return (
     <>
       <div
-        className="pr-3 md:pr-6"
+        className="beside-rail"
         onKeyDown={(event) => {
           if (event.key === "Escape" && open) turn(null);
         }}

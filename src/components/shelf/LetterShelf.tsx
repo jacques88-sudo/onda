@@ -1,51 +1,68 @@
 import { Link } from "@tanstack/react-router";
 import { Play } from "lucide-react";
-import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
-import { Cover, hueOf, VinylRecord } from "@/components/Cover";
-import { useCoverColor } from "@/hooks/use-cover-color";
+import { hueOf, VinylRecord } from "@/components/Cover";
+import { useCoverThumb } from "@/hooks/use-cover-thumb";
+import { useCoverUrl } from "@/hooks/use-library";
 import { countLabel } from "@/lib/music";
 import { sectionId, type Disc } from "@/lib/shelf";
-import { cn } from "@/lib/utils";
 
 /** A one-letter search can find a thousand songs: the rest are behind "Vedi tutti". */
 const MOST = 150;
+/** Records drawn beyond the edge of the screen. */
+const AHEAD = 5;
 
-function Spine({
+/** The front of a sleeve; without a picture, a plain one with the name printed on it. */
+function SleeveArt({ disc }: { disc: Disc }) {
+  const thumb = useCoverThumb(disc.coverId);
+  const known = useCoverUrl(disc.coverId) !== undefined;
+  if (known)
+    return (
+      <span className="sleeve-art">
+        {thumb && <img src={thumb} alt="" decoding="async" className="size-full object-cover" />}
+      </span>
+    );
+  return (
+    <span
+      className="sleeve-art sleeve-plain"
+      style={{ "--hue": hueOf(disc.name) } as CSSProperties}
+    >
+      <span>{disc.name}</span>
+    </span>
+  );
+}
+
+/** A record facing the room, a little turned, with its name on the edge of the shelf. */
+const Standing = memo(function Standing({
   disc,
   open,
-  playing,
   current,
   onTurn,
 }: {
   disc: Disc;
   open: boolean;
-  playing: boolean;
   current: boolean;
-  onTurn: () => void;
+  onTurn: (id: string) => void;
 }) {
-  const color = useCoverColor(disc.coverId);
   return (
     <button
       type="button"
-      aria-label={`${disc.name} — ${disc.detail}`}
+      aria-label={`${disc.name}, ${disc.detail}`}
       aria-expanded={open}
       tabIndex={open ? -1 : 0}
-      className="record-spine"
-      style={
-        {
-          [color ? "--spine" : "--hue"]: color ? color.background : hueOf(disc.name),
-        } as CSSProperties
-      }
-      data-ink={color?.light ? "dark" : "light"}
-      data-playing={playing}
-      onClick={onTurn}
+      className="standing-record"
+      data-current={current}
+      onClick={() => onTurn(disc.id)}
     >
-      <span className="spine-title">{disc.name}</span>
-      {current && <span aria-hidden className="spine-playing" />}
+      <span aria-hidden className="standing-vinyl" />
+      <SleeveArt disc={disc} />
+      <span className="shelf-tag">
+        <span>{disc.name}</span>
+      </span>
     </button>
   );
-}
+});
 
 function Sleeve({
   disc,
@@ -64,7 +81,7 @@ function Sleeve({
         <VinylRecord coverId={disc.coverId} seed={disc.name} playing={playing} />
       </span>
       <span className="shelf-cover-art">
-        <Cover coverId={disc.coverId} seed={disc.name} priority className="w-full rounded-none" />
+        <SleeveArt disc={disc} />
       </span>
     </>
   );
@@ -101,7 +118,7 @@ function Sleeve({
   );
 }
 
-/** A shelf of records: tap a spine and the sleeve turns, tap the sleeve to open it. */
+/** A shelf of records: tap one and it comes forward, tap it again to open it. */
 export const LetterShelf = memo(function LetterShelf({
   letter,
   title,
@@ -113,7 +130,6 @@ export const LetterShelf = memo(function LetterShelf({
   onTurn,
   onPick,
   onAll,
-  wide = false,
 }: {
   letter: string;
   /** Written on the shelf instead of its letter. */
@@ -128,8 +144,6 @@ export const LetterShelf = memo(function LetterShelf({
   onPick?: (id: string) => void;
   /** Opens everything found as a page. */
   onAll?: () => void;
-  /** Thicker spines, easier to read, for shelves with few records. */
-  wide?: boolean;
 }) {
   const section = useRef<HTMLElement>(null);
   const row = useRef<HTMLUListElement>(null);
@@ -172,36 +186,58 @@ export const LetterShelf = memo(function LetterShelf({
     return () => clearTimeout(timer);
   }, [open]);
 
+  // Only the records near the ones on screen are drawn: a shelf can hold a hundred covers.
+  const total = Math.min(discs.length, MOST);
+  const [reached, setReached] = useState(AHEAD * 2);
+  const drawn = Math.min(total, Math.max(reached, discs.findIndex((d) => d.id === open) + AHEAD));
+  const rest = total - drawn;
+  function draw() {
+    const list = row.current;
+    if (!list || rest <= 0) return;
+    const slot = parseFloat(getComputedStyle(list).getPropertyValue("--slot")) || 74;
+    const needed = Math.ceil((list.scrollLeft + list.clientWidth) / slot) + AHEAD;
+    if (needed > drawn) setReached(needed + AHEAD);
+  }
+  const latest = useRef(onTurn);
+  useEffect(() => {
+    latest.current = onTurn;
+  }, [onTurn]);
+  const turn = useCallback((id: string) => latest.current(id), []);
+
   const shown = discs.find((disc) => disc.id === open);
   return (
     <section
       ref={section}
       id={sectionId(letter)}
       data-letter={letter}
-      data-wide={wide}
+
       className="letter-shelf"
     >
       <h2 className="letter-shelf-name">
         {title ?? (letter === "0" ? "0-9" : letter)} <small>{discs.length}</small>
-        {onAll && (
-          <button type="button" className="letter-shelf-all" onClick={onAll}>
-            Vedi tutti
-          </button>
-        )}
       </h2>
-      <ul ref={row} className="shelf-row" aria-label={title ?? `Dischi con ${letter}`}>
+      {onAll && (
+        <button type="button" className="letter-shelf-all" onClick={onAll}>
+          Vedi tutti
+        </button>
+      )}
+      <ul
+        ref={row}
+        onScroll={draw}
+        className="shelf-row"
+        aria-label={title ?? `Dischi con ${letter}`}
+      >
         {filled &&
-          discs.slice(0, MOST).map((disc) => {
+          discs.slice(0, drawn).map((disc) => {
             const isOpen = disc.id === open;
             const isPlaying = playing && playingDisc === disc.id;
             return (
               <li key={disc.id} className="shelf-slot" data-open={isOpen}>
-                <Spine
+                <Standing
                   disc={disc}
                   open={isOpen}
-                  playing={isPlaying}
                   current={playingDisc === disc.id}
-                  onTurn={() => onTurn(disc.id)}
+                  onTurn={turn}
                 />
                 {(isOpen || disc.id === closing) && (
                   <Sleeve disc={disc} open={isOpen} playing={isPlaying} onPick={onPick} />
@@ -209,12 +245,19 @@ export const LetterShelf = memo(function LetterShelf({
               </li>
             );
           })}
+        {rest > 0 && (
+          <li
+            aria-hidden
+            className="shelf-rest"
+            style={{ "--rest": filled ? rest : 0 } as CSSProperties}
+          />
+        )}
       </ul>
       <div aria-hidden className="shelf-board" />
       {shown && (
-        <p className={cn("mt-2 text-sm", title ? "pl-2.5" : "text-center")} aria-live="polite">
+        <p className="shelf-caption" aria-live="polite">
           <span className="block truncate font-semibold">{shown.name}</span>
-          <span className="block truncate text-muted-foreground">
+          <span className="block truncate opacity-75">
             {shown.kind === "album" ? `${shown.detail} · ${countLabel(shown.count)}` : shown.detail}
           </span>
         </p>

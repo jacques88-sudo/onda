@@ -23,7 +23,7 @@ export default defineConfig({
       manifest: false,
       workbox: {
         navigateFallback: `${base}index.html`,
-        globPatterns: ["**/*.{html,js,css,svg,png,webmanifest,woff2}"],
+        globPatterns: ["**/*.{html,js,css,svg,png,jpg,webmanifest,woff2}"],
         globIgnores: ["404.html"],
         runtimeCaching: [
           {

@@ -2,17 +2,17 @@ import { useEffect, useState } from "react";
 
 import { useCoverUrl } from "@/hooks/use-library";
 
-export interface SpineColor {
+export interface CoverColor {
   /** Average colour of the cover, as a CSS colour. */
   background: string;
   /** Whether dark lettering reads better than light on it. */
   light: boolean;
 }
 
-const cache = new Map<string, SpineColor>();
+const cache = new Map<string, CoverColor>();
 
 /** Reads a tiny version of the picture, shrunk by the browser away from the page's own work. */
-async function sample(url: string): Promise<SpineColor | null> {
+async function sample(url: string): Promise<CoverColor | null> {
   const picture = await (await fetch(url)).blob();
   const bitmap = await createImageBitmap(picture, { resizeWidth: 8, resizeHeight: 8 });
   const canvas = document.createElement("canvas");
@@ -42,7 +42,7 @@ async function sample(url: string): Promise<SpineColor | null> {
 const AT_ONCE = 3;
 let working = 0;
 const waiting: (() => void)[] = [];
-async function sampleInTurn(url: string, wanted: () => boolean): Promise<SpineColor | null> {
+async function sampleInTurn(url: string, wanted: () => boolean): Promise<CoverColor | null> {
   if (working >= AT_ONCE) await new Promise<void>((go) => waiting.push(go));
   working++;
   try {
@@ -55,10 +55,10 @@ async function sampleInTurn(url: string, wanted: () => boolean): Promise<SpineCo
   }
 }
 
-/** The colour a record's spine takes from its cover; null until the cover is known. */
-export function useCoverColor(coverId: string | null | undefined): SpineColor | null {
+/** The main colour of a cover; null until the cover is known. */
+export function useCoverColor(coverId: string | null | undefined): CoverColor | null {
   const url = useCoverUrl(coverId);
-  const [color, setColor] = useState<SpineColor | null>(() =>
+  const [color, setColor] = useState<CoverColor | null>(() =>
     coverId ? (cache.get(coverId) ?? null) : null,
   );
 

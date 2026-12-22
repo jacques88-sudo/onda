@@ -35,7 +35,7 @@ function useScrolledAway() {
     const onScroll = () => {
       const now = window.scrollY;
       if (Math.abs(now - last) < 8) return;
-      setAway(now > last && now > 160);
+      setAway(now > last && now > 260);
       last = now;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -265,7 +265,6 @@ export function FilterList({
         shelves.map(({ id, title, discs }) => (
           <LetterShelf
             key={id}
-            wide
             letter={id}
             title={title}
             discs={discs}

@@ -117,14 +117,6 @@
   --shadow-glow: 0 12px 40px -12px color-mix(in oklab, var(--primary) 25%, transparent);
   --nav-h: 3.75rem;
   --player-h: 4.25rem;
-  --shelf: oklch(0.74 0.055 65);
-  --shelf-edge: oklch(0.61 0.055 65);
-  --sleeve-ink: oklch(0.28 0.03 260);
-  --sleeve-1: oklch(0.86 0.055 170);
-  --sleeve-2: oklch(0.86 0.065 55);
-  --sleeve-3: oklch(0.87 0.06 285);
-  --sleeve-4: oklch(0.9 0.07 90);
-  --sleeve-5: oklch(0.84 0.055 235);
   --home-wash: oklch(0.89 0.08 65);
   --genre-ink: oklch(0.99 0.005 85);
   --genre-1: oklch(0.42 0.105 155);
@@ -132,6 +124,18 @@
   --genre-3: oklch(0.42 0.13 285);
   --genre-4: oklch(0.46 0.11 225);
   --vinyl: oklch(0.2 0.008 260);
+  /* The record shop looks the same by day and by night. */
+  --paper: oklch(0.95 0.035 90);
+  --paper-edge: oklch(0.87 0.06 88);
+  --paper-ink: oklch(0.29 0.045 65);
+  --groove: oklch(0.2 0.004 270);
+  --groove-light: oklch(0.27 0.006 270);
+  --sleeve-blank: oklch(0.32 0.02 60);
+  --shade-deep: oklch(0 0 0 / 0.72);
+  --shade-soft: oklch(0 0 0 / 0.42);
+  --shade-faint: oklch(0 0 0 / 0.14);
+  --gleam: oklch(1 0 0 / 0.38);
+  --board-light: oklch(0.94 0.05 75 / 0.4);
   --vinyl-groove: oklch(0.33 0.008 260);
   --vinyl-shine: oklch(0.85 0 0 / 18%);
 }
@@ -257,72 +261,95 @@
   }
 }
 
-/* One light shelf for each letter: records seen edge-on, standing on a thin line of wood.
-   A tapped sleeve turns like a box to show its cover. */
-.letter-shelf { --disc: 124px; --spine-w: 15px; min-height: 184px; padding-bottom: 14px; scroll-margin-top: 72px; }
-/* Few records and names to choose from: thicker spines, bigger writing. */
-.letter-shelf[data-wide="true"] { --spine-w: 30px; }
-.letter-shelf[data-wide="true"] .spine-title { font-size: 13px; }
-.letter-shelf-name { display: flex; align-items: baseline; gap: 8px; height: 24px; font-size: 15px; font-weight: 700; color: var(--primary); }
-.letter-shelf-name small { font-size: 11px; font-weight: 500; color: var(--muted-foreground); }
-.letter-shelf-all { margin-left: auto; padding: 4px 2px; font-size: 13px; font-weight: 500; }
+/* A record shop: one wooden shelf for each letter, sleeves facing the room with the vinyl
+   sticking out, names on paper tags. A tapped record comes forward and straightens up.
+   Flat shapes only: 3D would give each of hundreds of records a layer of its own. */
+.letter-shelf {
+  --slot: 74px; --art: 100px; --disc: 116px; --niche: 168px; --board: 36px;
+  position: relative; margin-inline: -16px; scroll-margin-top: 60px; color: var(--paper);
+  content-visibility: auto; contain-intrinsic-size: auto calc(var(--niche) + var(--board));
+}
+.beside-rail .letter-shelf { margin-right: 12px; }
+.letter-shelf::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: var(--niche);
+  background:
+    linear-gradient(var(--shade-deep), var(--shade-faint) 40px, transparent 65%, var(--shade-soft)),
+    linear-gradient(90deg, var(--shade-soft), transparent 22px), url("./assets/wood-back.jpg");
+}
+.letter-shelf-name {
+  position: absolute; z-index: 2; top: 7px; left: 14px; display: flex; align-items: center; gap: 6px; height: 20px; padding-inline: 9px;
+  border-radius: 2px; font-size: 13px; font-weight: 700; color: var(--paper-ink); background: linear-gradient(var(--paper), var(--paper-edge));
+  box-shadow: 0 1px 3px var(--shade-deep);
+}
+.letter-shelf-name small { font-size: 10px; font-weight: 600; opacity: 0.7; }
+.letter-shelf-all { position: absolute; z-index: 2; top: 2px; right: 10px; padding: 6px; font-size: 13px; font-weight: 500; }
 .letter-shelf-all:focus-visible { outline: 2px solid var(--ring); border-radius: 6px; }
+/* The row reaches over the board, so the tags move with their records. */
 .shelf-row {
-  position: relative; display: flex; align-items: flex-end; gap: 2px; height: calc(var(--disc) + 22px); padding: 22px 4px 0;
-  overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: none;
+  position: relative; z-index: 1; display: flex; align-items: flex-end; height: calc(var(--niche) + var(--board));
+  margin-bottom: calc(var(--board) * -1); padding: 0 calc(var(--art) - var(--slot) + 14px) var(--board) 18px;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-inline: contain; scrollbar-width: none;
 }
 .shelf-row::-webkit-scrollbar { display: none; }
-.shelf-board { height: 3px; border-radius: 2px; background: linear-gradient(var(--shelf), var(--shelf-edge)); opacity: 0.75; }
-.shelf-slot {
-  position: relative; flex: none; width: var(--spine-w); height: var(--disc); perspective: 900px;
-  transition: width 360ms cubic-bezier(0.2, 0.8, 0.2, 1), margin 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+.shelf-board {
+  height: var(--board);
+  background:
+    linear-gradient(var(--board-light), transparent 4px, var(--shade-soft) 4px, transparent 7px, transparent 60%, var(--shade-soft)),
+    url("./assets/wood-board.jpg") 0 0 / 720px 100%;
 }
-.shelf-slot[data-open="true"] { width: var(--disc); margin-inline: 6px; }
-.record-spine {
-  --spine: oklch(0.46 0.08 var(--hue, 65));
-  --spine-ink: var(--genre-ink);
-  position: absolute; left: 0; bottom: 0; width: var(--spine-w); height: 100%; padding: 7px 0 6px;
-  display: flex; flex-direction: column; align-items: center; gap: 5px;
-  color: var(--spine-ink); background: var(--spine); border-radius: 2px; cursor: pointer;
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--spine-ink) 12%, transparent);
-  transform-origin: left center;
-  transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 240ms ease, background-color 300ms ease;
+.shelf-slot { position: relative; flex: none; width: var(--slot); height: var(--art); transition: width 300ms cubic-bezier(0.2, 0.8, 0.2, 1), margin 300ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.shelf-slot[data-open="true"] { width: var(--disc); margin-inline: 4px 12px; }
+.shelf-rest { flex: none; width: calc(var(--rest) * var(--slot)); height: 1px; }
+.standing-record { position: absolute; left: 0; bottom: 0; width: var(--slot); height: var(--art); text-align: left; cursor: pointer; }
+.standing-record > .sleeve-art { position: absolute; inset: 0 auto 0 0; width: var(--art); clip-path: polygon(0 0, 100% 3.5%, 100% 96.5%, 0 100%); }
+/* Light on the edge near you, shade towards the back. */
+.standing-record > .sleeve-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--gleam) 0 1px, transparent 2px, transparent 50%, var(--shade-soft)); }
+.standing-record::before { content: ""; position: absolute; inset: 2px 100% 0 -9px; background: linear-gradient(90deg, transparent, var(--shade-soft)); }
+.standing-vinyl {
+  position: absolute; left: 3px; top: -13px; width: calc(var(--art) - 8px); aspect-ratio: 1; border-radius: 50%;
+  background: repeating-radial-gradient(circle, var(--groove) 0 1.5px, var(--groove-light) 2px 3px); box-shadow: inset 0 2px 2px -1px var(--gleam);
+  transition: transform 300ms ease;
 }
-.record-spine[data-ink="dark"] { --spine-ink: var(--sleeve-ink); }
-/* Sleeves are never cut exactly alike: a few stand a hair shorter. */
-.shelf-slot:nth-child(5n+2) .record-spine { height: 96%; }
-.shelf-slot:nth-child(7n+4) .record-spine { height: 98%; }
-.shelf-slot:nth-child(11n+6) .record-spine { height: 94%; }
-.record-spine:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
-.record-spine[data-playing="true"] { box-shadow: 0 0 0 2px var(--primary); }
-.shelf-slot[data-open="true"] .record-spine { transform: rotateY(-90deg); opacity: 0; visibility: hidden; pointer-events: none; transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 240ms ease, visibility 0s 360ms; }
-.spine-title { writing-mode: vertical-rl; flex: 1; min-height: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; font-weight: 600; letter-spacing: 0.02em; line-height: var(--spine-w); }
-.spine-playing { width: 5px; height: 5px; flex: none; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 1px var(--spine-ink); }
+.standing-record[data-current="true"] .standing-vinyl { transform: translateY(-11px); }
+.shelf-tag {
+  position: absolute; left: 3px; top: calc(100% + 7px); display: grid; place-items: center; width: calc(var(--slot) - 6px); height: 26px; padding-inline: 3px;
+  border-radius: 1.5px; text-align: center; font-size: 10px; font-weight: 600; line-height: 11px; color: var(--paper-ink);
+  background: linear-gradient(var(--paper), var(--paper-edge)); box-shadow: 0 1px 2px var(--shade-deep);
+}
+.shelf-tag > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.standing-record[data-current="true"] .shelf-tag { color: var(--primary-foreground); background: var(--primary); }
+.standing-record:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.shelf-slot[data-open="true"] .standing-record { visibility: hidden; }
+.sleeve-art { display: block; overflow: hidden; background: var(--sleeve-blank); }
+.sleeve-plain { display: grid; place-items: center; padding: 8px; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.15; color: var(--genre-ink); background: linear-gradient(135deg, oklch(0.5 0.1 var(--hue)), oklch(0.32 0.07 var(--hue))); }
+.standing-record > .sleeve-plain { padding-right: calc(var(--art) - var(--slot) + 6px); font-size: 11px; }
+.sleeve-plain > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; }
 .shelf-cover {
-  position: absolute; left: 0; bottom: 0; width: var(--disc); height: var(--disc); display: block; border-radius: 6px;
-  transform-origin: left center; transform: rotateY(90deg); opacity: 0; visibility: hidden; pointer-events: none;
-  transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 220ms ease, visibility 0s 360ms;
+  position: absolute; z-index: 1; left: 0; bottom: 0; display: block; width: var(--disc); height: var(--disc);
+  transform-origin: left bottom; transform: scale(0.86); opacity: 0; pointer-events: none;
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 160ms ease;
 }
-.shelf-slot[data-open="true"] .shelf-cover {
-  transform: none; opacity: 1; visibility: visible; pointer-events: auto;
-  transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 220ms ease, visibility 0s;
-}
+.shelf-slot[data-open="true"] .shelf-cover { transform: none; opacity: 1; pointer-events: auto; }
 @starting-style {
-  .shelf-slot[data-open="true"] .shelf-cover { transform: rotateY(90deg); opacity: 0; }
+  .shelf-slot[data-open="true"] .shelf-cover { transform: scale(0.86); opacity: 0.4; }
 }
 .shelf-cover:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
-.shelf-cover-art { position: relative; display: block; border-radius: 6px; overflow: hidden; box-shadow: 0 6px 16px -8px color-mix(in oklab, var(--vinyl) 70%, transparent); }
+.shelf-cover-art { position: relative; display: block; border-radius: 2px; overflow: hidden; box-shadow: 0 4px 14px var(--shade-deep); }
+.shelf-cover-art .sleeve-art { aspect-ratio: 1; }
 .shelf-play { position: absolute; inset: 0; display: grid; place-items: center; }
 .shelf-play svg { width: 44px; height: 44px; padding: 12px; border-radius: 50%; fill: currentColor; color: var(--primary-foreground); background: var(--primary); }
-.shelf-vinyl { position: absolute; inset: 5%; transition: transform 360ms ease-out; }
-.shelf-slot[data-open="true"] .shelf-vinyl { transform: translateY(-20%); transition-delay: 260ms; }
+.shelf-vinyl { position: absolute; inset: 5%; transition: transform 300ms ease-out; }
+.shelf-slot[data-open="true"] .shelf-vinyl { transform: translateY(-18%); transition-delay: 160ms; }
 .shelf-vinyl .vinyl-record { width: 100%; }
+.shelf-caption { padding: 9px 18px 12px; font-size: 14px; text-align: center; background: linear-gradient(var(--shade-deep), var(--shade-soft)), url("./assets/wood-back.jpg"); }
 @media (min-width: 640px) {
-  .letter-shelf { --disc: 156px; --spine-w: 18px; min-height: 216px; }
-  .spine-title { font-size: 10.5px; }
+  .letter-shelf { --slot: 96px; --art: 130px; --disc: 150px; --niche: 212px; }
+  .letter-shelf { margin-inline: 0; }
+  .shelf-tag { font-size: 11px; }
+  .beside-rail .letter-shelf { margin-right: 24px; }
 }
 /* Everything of a genre: one folder a shelf, with a few of its sleeves sticking out. */
-.folder-row { display: flex; align-items: flex-end; height: 138px; padding-left: 6px; }
+.folder-row { position: relative; display: flex; align-items: flex-end; height: var(--niche); padding-left: 20px; }
 .shelf-folder { position: relative; display: block; width: 190px; height: 122px; text-align: left; }
 .shelf-folder:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: 6px; }
 .shelf-folder .folder-sleeve { position: absolute; bottom: 8px; left: calc(8px + var(--n) * 27px); width: 92px; height: 92px; border-radius: 5px; box-shadow: 0 2px 8px color-mix(in oklab, var(--vinyl) 60%, transparent); transform-origin: bottom center; }
@@ -399,7 +426,7 @@
 @keyframes record-turn { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   .vinyl-spin { animation: none; }
-  .shelf-slot, .record-spine, .shelf-cover, .shelf-vinyl, .shelf-slot[data-open="true"] .shelf-cover { transition: none; }
+  .shelf-slot, .standing-vinyl, .shelf-cover, .shelf-vinyl, .shelf-slot[data-open="true"] .shelf-cover { transition: none; }
 }
 
 /* Fildo-inspired local library: amber section labels and compact, clear rows. */
