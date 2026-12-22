@@ -10,6 +10,7 @@ import {
   MoreVertical,
   Pencil,
   Plus,
+  Radio,
   Trash2,
 } from "lucide-react";
 import { memo, useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
@@ -78,6 +79,7 @@ interface TrackListProps {
 interface RowActions {
   play: (track: Track, position: number) => void;
   warm: (track: Track) => void;
+  radio: (track: Track) => void;
   playNext: (track: Track) => void;
   addToQueue: (track: Track) => void;
   searchCover: (track: Track) => void;
@@ -189,6 +191,9 @@ const TrackRow = memo(function TrackRow({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-60">
+            <DropdownMenuItem onSelect={() => does.current.radio(track)}>
+              <Radio /> Radio da questo brano
+            </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => does.current.playNext(track)}>
               <ListStart /> Riproduci dopo
             </DropdownMenuItem>
@@ -295,6 +300,7 @@ export function TrackList({
       } else player.playTracks(tracks, i);
     },
     warm: player.warm,
+    radio: player.startRadio,
     playNext: player.playNext,
     addToQueue: player.addToQueue,
     searchCover: (track) => void actions.searchCover(track, library),

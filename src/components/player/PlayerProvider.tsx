@@ -27,6 +27,7 @@ import {
   shuffleKeepingFirst,
   type RepeatMode,
 } from "@/lib/queue";
+import { makeRadio, relatedArtists } from "@/lib/radio";
 
 interface QueueState {
   /** Tracks in the order they play. */
@@ -86,6 +87,8 @@ interface PlayerApi extends Omit<QueueState, "source" | "nonce"> {
   /** The two players; null until the page is mounted. */
   decks: Decks | null;
   playTracks: (tracks: Track[], startIndex?: number, options?: { shuffle?: boolean }) => void;
+  /** Goes on from a track with others of the library close to it. */
+  startRadio: (track: Track) => void;
   toggle: () => void;
   next: () => void;
   /** Back to the start of the track, or to the one before; `always` goes to the one before. */
@@ -126,6 +129,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const { tracks, isLoading: libraryLoading } = useTracks();
+  const tracksRef = useRef(tracks);
+  tracksRef.current = tracks;
   const queryClient = useQueryClient();
   const [sound] = useSound();
   const [playback] = usePlayback();
@@ -183,6 +188,40 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [update],
   );
 
+  const resume = useCallback(() => {
+    void decksRef.current?.play().catch(() => setPlaying(false));
+  }, []);
+
+  const startRadio = useCallback(
+    (from: Track) => {
+      const put = (list: Track[]) => ({ source: list, queue: list, index: 0, shuffle: false });
+      const list = [from, ...makeRadio(from, tracksRef.current)];
+      if (list.length === 1) {
+        toast.info("Non trovo brani simili a questo nella tua libreria.");
+        return;
+      }
+      autoplayRef.current = true;
+      const s = stateRef.current;
+      // A song already being heard goes on: only what follows it changes.
+      const same = s.queue[s.index]?.id === from.id;
+      update({ ...put(list), ...(same ? {} : { nonce: s.nonce + 1 }) });
+      if (same && !decksRef.current?.wanted) {
+        setPlaying(true);
+        resume();
+      }
+      toast.success(`Radio da “${from.title}”`, {
+        description: "Brani simili della tua libreria.",
+      });
+      if (!navigator.onLine) return;
+      void relatedArtists(from.artist).then((related) => {
+        // Only while the radio is still at its first song, as it was made.
+        if (related.size === 0 || stateRef.current.queue !== list || stateRef.current.index) return;
+        update(put([from, ...makeRadio(from, tracksRef.current, related)]));
+      });
+    },
+    [resume, update],
+  );
+
   const goTo = useCallback(
     (index: number, overlap = 0) => {
       autoplayRef.current = true;
@@ -222,10 +261,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const prevRef = useRef(prev);
   nextRef.current = next;
   prevRef.current = prev;
-
-  const resume = useCallback(() => {
-    void decksRef.current?.play().catch(() => setPlaying(false));
-  }, []);
 
   const toggle = useCallback(() => {
     const player = decksRef.current;
@@ -739,6 +774,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       loading,
       decks,
       playTracks,
+      startRadio,
       toggle,
       next,
       prev,
@@ -761,6 +797,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       loading,
       decks,
       playTracks,
+      startRadio,
       toggle,
       next,
       prev,

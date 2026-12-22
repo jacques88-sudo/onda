@@ -26,6 +26,7 @@ import {
   Moon,
   Pause,
   Play,
+  Radio,
   Repeat,
   Repeat1,
   Shuffle,
@@ -679,7 +680,7 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
             {modes.repeat}
           </div>
 
-          <div className="flex items-center justify-center gap-2">
+          <div className="-mx-2 flex items-center justify-center gap-1">
             <Button
               type="button"
               variant="ghost"
@@ -702,6 +703,16 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
               className="rounded-full text-muted-foreground"
             >
               <SlidersHorizontal /> Suono
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-label="Radio da questo brano"
+              onClick={() => player.startRadio(current)}
+              className="rounded-full text-muted-foreground"
+            >
+              <Radio /> Radio
             </Button>
           </div>
         </div>
