@@ -576,3 +576,24 @@ button.album-tile { width: 100%; text-align: start; transition: opacity 0.2s; }
 .home-screen .library-page { padding-top: 4px; }
 .player-tint { transform: scale(1.15); filter: blur(24px) saturate(1.5) brightness(1.2); }
 @media (prefers-color-scheme: light) { .player-tint { filter: saturate(1.3); } }
+
+/* PROVA: i colori delle immagini scelte da Jacques */
+:root { --viola: oklch(0.66 0.16 312); --magenta: oklch(0.64 0.23 5); --rosso: oklch(0.65 0.21 27); --arancio: oklch(0.76 0.16 53); --giallo: oklch(0.82 0.14 82); --verde: oklch(0.73 0.16 137); --turchese: oklch(0.75 0.11 197); }
+@media (prefers-color-scheme: dark) { :root {
+  --background: oklch(0.165 0.012 305); --card: oklch(0.225 0.016 305); --popover: oklch(0.255 0.018 305); --secondary: oklch(0.275 0.018 305);
+  --muted: oklch(0.25 0.016 305); --surface: oklch(0.23 0.016 305); --muted-foreground: oklch(0.75 0.018 305); --accent: oklch(0.3 0.03 305);
+  --primary: var(--arancio); --primary-glow: var(--rosso);
+} }
+.home-screen { background: linear-gradient(transparent 110px, var(--background) 215px), url("./assets/onde.svg") 0 26px / 100% auto no-repeat, var(--background); }
+.home-screen .library-page { padding-top: 132px; }
+[data-orientation="horizontal"] > .bg-brand, .thin-progress { background-image: linear-gradient(90deg, var(--magenta), var(--rosso), var(--arancio), var(--giallo)); }
+.library-nav li:nth-child(1) { --qui: var(--magenta); } .library-nav li:nth-child(2) { --qui: var(--arancio); }
+.library-nav li:nth-child(3) { --qui: var(--turchese); } .library-nav li:nth-child(4) { --qui: var(--verde); }
+.library-nav a[data-status="active"] { color: var(--qui) !important; }
+.library-nav a[data-status="active"] svg { color: var(--qui); fill: color-mix(in oklab, var(--qui) 25%, transparent); }
+.quick-art { background: var(--viola); color: var(--vinyl); }
+.quick-favorites { background: var(--magenta); color: var(--vinyl); }
+.library-page a.bg-card .shadow-glow { background: var(--magenta); color: var(--vinyl); }
+.library-page a.bg-card .size-12.bg-secondary { background: var(--tinta); color: var(--vinyl); }
+.library-page li:nth-child(4n+1) { --tinta: var(--turchese); } .library-page li:nth-child(4n+2) { --tinta: var(--arancio); }
+.library-page li:nth-child(4n+3) { --tinta: var(--verde); } .library-page li:nth-child(4n) { --tinta: var(--viola); }

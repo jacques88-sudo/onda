@@ -24,6 +24,7 @@ import { countLabel, sizeLabel } from "@/lib/music";
 import { useWantedInbox } from "@/hooks/use-wanted";
 import { registerOffline } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
+import logo from "@/assets/logo-onda.svg";
 
 const NAV = [
   { to: "/", label: "Home", icon: House, exact: true },
@@ -35,10 +36,7 @@ const NAV = [
 export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <svg viewBox="0 60 512 400" aria-hidden className="h-7 w-9 text-primary">
-        <path d="M-10 416C62 416 92 372 92 262A164 164 0 0 1 420 262A123 123 0 0 1 174 262A82 82 0 0 1 338 262" fill="none" stroke="currentColor" strokeWidth="46" strokeLinecap="round" />
-        <circle cx="256" cy="262" r="27" fill="currentColor" />
-      </svg>
+      <img src={logo} alt="" width={36} height={41} className="h-10 w-auto" />
       <span className="font-display text-2xl font-bold tracking-tight">Onda</span>
     </span>
   );
