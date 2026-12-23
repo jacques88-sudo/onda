@@ -1,5 +1,6 @@
 package io.github.jacques88sudo.onda;
 
+import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -113,6 +114,7 @@ public final class PlaybackService extends Service {
     }
 
     /** Asking again for the foreground from out of sight could lose it: only the card changes. */
+    @SuppressLint("NotificationPermission") // Not needed for the card of a player.
     private void update() {
         Playback playback = Playback.current;
         getSystemService(NotificationManager.class).notify(ID, picture(playback));

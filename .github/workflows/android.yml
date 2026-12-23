@@ -73,6 +73,7 @@ jobs:
         part: [first, again, long, car, starts, offline, published]
         api: [35]
         include:
+          - { part: speaker, api: 36 }
           # Android takes ten minutes to forget who was playing.
           - { part: pocket, api: 36, minutes: 28 }
           - { part: return, api: 36, minutes: 28 }

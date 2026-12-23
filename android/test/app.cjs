@@ -295,6 +295,77 @@ async function pocket(page, tracks) {
   log(sh("dumpsys audio | grep -iE 'harden|DENIED' | tail -20 || true").trim());
 }
 
+/** Short pauses with the screen off, as with a loudspeaker: Onda must be heard every time. */
+async function speaker(page, tracks, start) {
+  await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
+  for (let i = 0; i < 90 && (await tracks(page)).length < 40; i++) await wait(1000);
+  // From Android 17 on, whoever is out of sight and not in the foreground is not heard.
+  log("hardening", sh("cmd audio set-enable-hardening enable 2>&1 || true").trim().slice(0, 100));
+  const front = () => /isForeground=true/.test(sh(`dumpsys activity services ${APP}`));
+  const button = (name) =>
+    page.getByRole("button", { name, exact: true }).filter({ visible: true }).first();
+  const steady = async (name, seconds = 8) => {
+    let after = 0;
+    while (after < 20 && !playing()) {
+      await wait(1000);
+      after++;
+    }
+    const heard = [];
+    for (let i = 0; i < seconds; i++) {
+      heard.push(playing());
+      await wait(1000);
+    }
+    check(name, heard.every(Boolean), `after ${after} s, in the foreground: ${front()}`);
+  };
+  const pretend = (what) => page.evaluate((w) => window.OndaNative.pretend(w, "Cassa"), what);
+  await page.evaluate(() => {
+    history.pushState({}, "", "/onda/playlists/auto/added");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await button("Riproduci").click();
+  await wait(3000);
+  sh("cmd media_session dispatch pause");
+  await wait(2000);
+
+  // Opened again, and put away without touching anything.
+  sh(`am force-stop ${APP}`);
+  page = await start();
+  await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
+  await wait(6000);
+  sh("input keyevent 3");
+  await wait(1000);
+  sh("input keyevent 223");
+  await wait(15000);
+  sh("cmd media_session dispatch play");
+  await steady("the button, before any song");
+  sh("cmd media_session dispatch pause");
+  await wait(20000);
+  sh("cmd media_session dispatch play");
+  await steady("the button, after a short pause");
+
+  await pretend("found");
+  await wait(2000);
+  await pretend("lost");
+  await pretend("unplugged");
+  await wait(20000);
+  check("quiet without the loudspeaker", !playing());
+  await pretend("found");
+  await steady("the loudspeaker is back");
+
+  // Started from the window, and the screen goes off soon after.
+  sh("cmd media_session dispatch pause");
+  sh("input keyevent 224");
+  sh("wm dismiss-keyguard");
+  sh(`am start -W -n ${APP}/.MainActivity`);
+  await wait(4000);
+  sh("cmd media_session dispatch play");
+  await wait(9000);
+  sh("input keyevent 223");
+  await steady("goes on when the screen goes off", 25);
+  log(await page.evaluate(() => localStorage.getItem("onda-diary")));
+  log(sh("dumpsys audio | grep -iE 'harden|DENIED' | tail -20 || true").trim());
+}
+
 /** The car goes away and comes back, also after Android has closed Onda. */
 async function car(page, tracks) {
   await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
@@ -498,6 +569,7 @@ async function published() {
   let page = await start();
   if (part === "long") return long(page, tracks);
   if (part === "car") return car(page, tracks);
+  if (part === "speaker") return speaker(page, tracks, start);
   if (part === "pocket" || part === "return") return pocket(page, tracks);
   if (part !== "first") {
     // The first time, left alone to read the music.
