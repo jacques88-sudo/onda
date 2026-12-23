@@ -1,8 +1,0 @@
-ls: /sdcard/Music: No such file or directory
-/tmp/Music/: 40 files pushed, 0 skipped. 3.3 MB/s (8358447 bytes in 2.449s)
-files 40
-All files should be loaded. Notifying the device.
-OK   published: asks for the music 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 42.4 MB/s (210591 bytes in 0.005s)
-OK   published: shows the library 
-ALL GOOD
