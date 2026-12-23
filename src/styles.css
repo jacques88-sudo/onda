@@ -124,7 +124,7 @@
   --magenta: oklch(0.54 0.21 5);
   --red: oklch(0.54 0.19 27);
   --orange: oklch(0.53 0.15 45);
-  --yellow: oklch(0.72 0.15 75);
+  --yellow: oklch(0.54 0.11 80);
   --green: oklch(0.48 0.12 140);
   --teal: oklch(0.49 0.085 205);
   --on-hue: oklch(0.99 0.005 85);
@@ -134,18 +134,13 @@
   --genre-3: oklch(0.42 0.13 285);
   --genre-4: oklch(0.46 0.11 225);
   --vinyl: oklch(0.2 0.008 260);
-  /* The record shop looks the same by day and by night. */
-  --paper: oklch(0.95 0.035 90);
-  --paper-edge: oklch(0.87 0.06 88);
-  --paper-ink: oklch(0.29 0.045 65);
-  --groove: oklch(0.2 0.004 270);
-  --groove-light: oklch(0.27 0.006 270);
+  /* The records look the same by day and by night. */
+  --groove: oklch(0.27 0.012 305);
+  --groove-light: oklch(0.36 0.014 305);
+  --groove-edge: oklch(0.45 0.016 305);
   --sleeve-blank: oklch(0.32 0.02 60);
   --shade-deep: oklch(0 0 0 / 0.72);
   --shade-soft: oklch(0 0 0 / 0.42);
-  --shade-faint: oklch(0 0 0 / 0.14);
-  --gleam: oklch(1 0 0 / 0.38);
-  --board-light: oklch(0.94 0.05 75 / 0.4);
   --vinyl-groove: oklch(0.33 0.008 260);
   --vinyl-shine: oklch(0.85 0 0 / 18%);
 }
@@ -272,27 +267,29 @@
   }
 }
 
-/* A record shop: one wooden shelf for each letter, sleeves facing the room with the vinyl
-   sticking out, names on paper tags. Leafing through one works as in Cover Flow. */
+/* A record shop: one shelf of light for each letter, sleeves facing the room with the vinyl
+   sticking out, names under them. Leafing through one works as in Cover Flow. */
 .letter-shelf {
-  --slot: 62px; --art: 132px; --push: 38px; --plate: 136px; --niche: 178px; --board: 40px;
-  position: relative; margin-inline: -16px; scroll-margin-top: 60px; color: var(--paper);
+  --slot: 62px; --art: 132px; --push: 38px; --plate: 136px; --niche: 178px; --board: 46px; --shelf: var(--magenta);
+  position: relative; margin-inline: -16px; scroll-margin-top: 60px;
   content-visibility: auto; contain-intrinsic-size: auto calc(var(--niche) + var(--board));
 }
+.letter-shelf:nth-of-type(6n + 2) { --shelf: var(--orange); }
+.letter-shelf:nth-of-type(6n + 3) { --shelf: var(--yellow); }
+.letter-shelf:nth-of-type(6n + 4) { --shelf: var(--green); }
+.letter-shelf:nth-of-type(6n + 5) { --shelf: var(--teal); }
+.letter-shelf:nth-of-type(6n) { --shelf: var(--violet); }
 .beside-rail .letter-shelf { margin-right: 12px; }
 .letter-shelf::before {
   content: ""; position: absolute; inset: 0 0 auto; height: var(--niche);
-  background:
-    linear-gradient(var(--shade-deep), var(--shade-faint) 40px, transparent 65%, var(--shade-soft)),
-    linear-gradient(90deg, var(--shade-soft), transparent 22px), url("./assets/wood-back.jpg");
+  background: radial-gradient(70% 62% at 50% 100%, color-mix(in oklab, var(--shelf) 24%, transparent), transparent);
 }
 .letter-shelf-name {
-  position: absolute; z-index: 2; top: 7px; left: 14px; display: flex; align-items: center; gap: 6px; height: 20px; padding-inline: 9px;
-  border-radius: 2px; font-size: 13px; font-weight: 700; color: var(--paper-ink); background: linear-gradient(var(--paper), var(--paper-edge));
-  box-shadow: 0 1px 3px var(--shade-deep);
+  position: absolute; z-index: 2; top: 6px; left: 16px; display: flex; align-items: baseline; gap: 7px;
+  font-size: 26px; font-weight: 700; line-height: 1; color: var(--shelf);
 }
-.letter-shelf-name small { font-size: 10px; font-weight: 600; opacity: 0.7; }
-.letter-shelf-all { position: absolute; z-index: 2; top: 2px; right: 10px; padding: 6px; font-size: 13px; font-weight: 500; }
+.letter-shelf-name small { font-family: var(--font-sans); font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--muted-foreground); }
+.letter-shelf-all { position: absolute; z-index: 2; top: 2px; right: 10px; padding: 6px; font-size: 13px; font-weight: 500; color: var(--primary); }
 .letter-shelf-all:focus-visible { outline: 2px solid var(--ring); border-radius: 6px; }
 /* The row reaches over the board, so the tags move with their records. */
 .shelf-row {
@@ -301,24 +298,19 @@
   overflow-x: auto; overflow-y: hidden; overscroll-behavior-inline: contain; scrollbar-width: none;
 }
 .shelf-row::-webkit-scrollbar { display: none; }
-.shelf-board {
-  height: var(--board);
-  background:
-    linear-gradient(var(--board-light), transparent 4px, var(--shade-soft) 4px, transparent 7px, transparent 60%, var(--shade-soft)),
-    url("./assets/wood-board.jpg") 0 0 / 720px 100%;
-}
+.shelf-board { height: var(--board); background: linear-gradient(90deg, transparent, var(--shelf) 22% 78%, transparent) 0 0 / 100% 2px no-repeat; }
 .shelf-slot {
   position: relative; flex: none; width: var(--slot); height: var(--art); scroll-snap-align: center;
 }
 .standing-record { position: absolute; inset: 0; text-align: left; cursor: pointer; -webkit-user-drag: none; }
 .record-turn { position: absolute; bottom: 0; left: calc((var(--slot) - var(--art)) / 2); width: var(--art); height: var(--art); transform-origin: 50% 100%; }
-.standing-record .sleeve-art { position: absolute; inset: 0; border-radius: 1px; box-shadow: 0 0 0 0.5px var(--shade-deep); }
+.standing-record .sleeve-art { position: absolute; inset: 0; border-radius: 6px; box-shadow: 0 0 0 0.5px var(--shade-deep); }
 /* Shade on the ones turned away. */
-.record-turn::after { content: ""; position: absolute; inset: 0; background: var(--shade-soft); transition: opacity 200ms ease; }
+.record-turn::after { content: ""; position: absolute; inset: 0; border-radius: 6px; background: var(--shade-soft); transition: opacity 200ms ease; }
 .shelf-slot[data-side="front"] .record-turn::after { opacity: 0; }
 .standing-vinyl {
   position: absolute; left: 5px; top: -17px; width: calc(var(--art) - 10px); aspect-ratio: 1; border-radius: 50%;
-  background: repeating-radial-gradient(circle, var(--groove) 0 1.5px, var(--groove-light) 2px 3px); box-shadow: inset 0 2px 2px -1px var(--gleam);
+  background: repeating-radial-gradient(circle, var(--groove) 0 1.5px, var(--groove-light) 2px 3px); box-shadow: 0 0 0 1px var(--groove-edge);
 }
 .standing-record[data-current="true"] .standing-vinyl { top: -27px; }
 .shelf-slot[data-side="right"] .standing-record { transform: translateX(var(--push)); }
@@ -349,20 +341,18 @@
   66.67%, 100% { transform: perspective(420px) rotateY(56deg) scale(0.8); }
 }
 .shelf-tag {
-  position: absolute; left: 2px; top: calc(100% + 9px); display: grid; place-items: center; width: calc(var(--slot) - 4px); height: 26px; padding-inline: 3px;
-  border-radius: 1.5px; text-align: center; font-size: 9.5px; font-weight: 600; line-height: 11px; color: var(--paper-ink);
-  background: linear-gradient(var(--paper), var(--paper-edge)); box-shadow: 0 1px 2px var(--shade-deep);
+  position: absolute; left: 0; top: calc(100% + 12px); display: grid; place-items: center; width: var(--slot); height: 26px; padding-inline: 1px;
+  text-align: center; font-size: 10px; font-weight: 500; line-height: 12px; color: var(--muted-foreground);
 }
-.shelf-tag > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-.standing-record[data-current="true"] .shelf-tag { color: var(--primary-foreground); background: var(--primary); }
+.shelf-tag > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 100%; overflow: hidden; overflow-wrap: break-word; hyphens: auto; }
+.standing-record[data-current="true"] .shelf-tag { color: var(--primary); }
 .standing-record:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-/* The name of the record in front, on a bigger card that stays in the middle of the board. */
+/* The name of the record in front, larger; it stays in the middle and covers the small ones going by. */
 .shelf-plate {
-  position: absolute; z-index: 2; left: 50%; top: calc(var(--niche) + 5px); width: var(--plate); height: 34px; margin-left: calc(var(--plate) / -2); padding: 3px 7px;
-  border-radius: 2px; text-align: center; font-size: 12px; line-height: 14px; color: var(--paper-ink); pointer-events: none;
-  background: linear-gradient(var(--paper), var(--paper-edge)); box-shadow: 0 1px 4px var(--shade-deep);
+  position: absolute; z-index: 2; left: 50%; top: calc(var(--niche) + 9px); width: var(--plate); height: 36px; margin-left: calc(var(--plate) / -2); padding-inline: 4px;
+  text-align: center; font-size: 14.5px; line-height: 17px; pointer-events: none; background: var(--background); box-shadow: 0 0 8px 5px var(--background);
 }
-.shelf-plate[data-current="true"] { color: var(--primary-foreground); background: var(--primary); }
+.shelf-plate[data-current="true"] { color: var(--primary); }
 .sleeve-art { display: block; overflow: hidden; background: var(--sleeve-blank); }
 .sleeve-plain { display: grid; place-items: center; padding: 8px; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.15; color: var(--genre-ink); background: linear-gradient(135deg, oklch(0.5 0.1 var(--hue)), oklch(0.32 0.07 var(--hue))); }
 .sleeve-plain > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; }
@@ -379,12 +369,12 @@
 .folder-row { position: relative; display: flex; align-items: flex-end; height: var(--niche); padding-left: 20px; }
 .shelf-folder { position: relative; display: block; width: 190px; height: 122px; text-align: left; }
 .shelf-folder:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: 6px; }
-.shelf-folder .folder-sleeve { position: absolute; bottom: 8px; left: calc(8px + var(--n) * 27px); width: 92px; height: 92px; border-radius: 5px; box-shadow: 0 2px 8px color-mix(in oklab, var(--vinyl) 60%, transparent); transform-origin: bottom center; }
+.shelf-folder .folder-sleeve { position: absolute; bottom: 8px; left: calc(8px + var(--n) * 27px); width: 92px; height: 92px; border-radius: 10px; box-shadow: 0 2px 8px color-mix(in oklab, var(--vinyl) 60%, transparent); transform-origin: bottom center; }
 .folder-sleeve:nth-child(1) { --n: 0; transform: rotate(-5deg) translateY(-14px); }
 .folder-sleeve:nth-child(2) { --n: 1; transform: rotate(-1deg) translateY(-20px); }
 .folder-sleeve:nth-child(3) { --n: 2; transform: rotate(3deg) translateY(-18px); }
 .folder-sleeve:nth-child(4) { --n: 3; transform: rotate(6deg) translateY(-12px); }
-.folder-front { position: absolute; inset: auto 0 0 0; height: 68px; padding: 13px 14px; border-radius: 6px 12px 4px 4px; color: var(--primary-foreground); background: linear-gradient(135deg, var(--primary), var(--primary-glow)); box-shadow: 0 -3px 10px color-mix(in oklab, var(--vinyl) 45%, transparent); }
+.folder-front { position: absolute; inset: auto 0 0 0; height: 68px; padding: 13px 14px; border-radius: 14px; color: var(--on-hue); background: var(--shelf); }
 /* The search bar stays at hand: it leaves while going down and comes back going up. */
 .shelf-search { position: sticky; top: 0; z-index: 15; margin: 0 -16px 10px; padding: calc(env(safe-area-inset-top) + 6px) 16px 6px; background: var(--background); transition: transform 200ms ease; }
 .shelf-search[data-away="true"] { transform: translateY(-110%); }
