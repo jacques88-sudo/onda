@@ -2,6 +2,7 @@ import { BookmarkPlus, FileUp, Loader2, Plus } from "lucide-react";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { ListenAllButton, ListenAllPanel, useListenAll } from "@/components/discover/ListenAll";
 import type { Preview } from "@/components/discover/preview";
 import { SongRow } from "@/components/discover/SongRow";
 import { ToSpotify } from "@/components/discover/ToSpotify";
@@ -30,6 +31,7 @@ const noteOf = (song: Suggestion) => (song.from ? FROM[song.from] : "Da Scopri")
 
 export function Wanted({ preview }: { preview: Preview }) {
   const { songs, ready, change, add } = useWanted();
+  const listening = useListenAll(preview);
   const [adding, setAdding] = useState(false);
   const [limit, setLimit] = useState(PAGE);
 
@@ -68,13 +70,15 @@ export function Wanted({ preview }: { preview: Preview }) {
         />
       ) : (
         <>
+          <ListenAllPanel listening={listening} />
           <div className="mb-3 flex items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
               {countLabel(songs.length)}. Quando li aggiungi alla libreria spariscono da soli.
             </p>
             {button}
           </div>
-          <div className="mb-3">
+          <div className="mb-3 flex flex-wrap gap-2">
+            <ListenAllButton listening={listening} songs={songs} />
             <ToSpotify songs={songs} />
           </div>
           <ul className="grid gap-1">

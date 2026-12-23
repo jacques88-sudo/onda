@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Compass, Loader2, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { ListenAllButton, ListenAllPanel, useListenAll } from "@/components/discover/ListenAll";
 import { usePreview, type Preview } from "@/components/discover/preview";
 import { Releases } from "@/components/discover/Releases";
 import { SongRow } from "@/components/discover/SongRow";
@@ -86,6 +87,7 @@ function Discover() {
 function SongsForYou({ preview }: { preview: Preview }) {
   const { tracks, isLoading } = useTracks();
   const online = useOnline();
+  const listening = useListenAll(preview);
   const [discover, save, ready] = useDiscover();
   const [found, setFound] = useState<number | null>(making ? 0 : null);
   const [failed, setFailed] = useState(false);
@@ -149,10 +151,12 @@ function SongsForYou({ preview }: { preview: Preview }) {
         />
       ) : songs.length > 0 ? (
         <>
+          <ListenAllPanel listening={listening} />
           <p className="mb-3 text-sm text-muted-foreground">
             Ogni lunedì trovi una lista nuova. Tocca la copertina per un assaggio di 30 secondi.
           </p>
           <div className="mb-3 flex flex-wrap gap-2">
+            <ListenAllButton listening={listening} songs={songs} />
             <ToSpotify songs={songs} />
             <Button
               type="button"

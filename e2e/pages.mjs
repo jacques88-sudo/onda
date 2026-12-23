@@ -50,6 +50,14 @@ const PAGES = [
   ["novita", "/discover", (page) => page.getByText("Novità", { exact: true }).click()],
   ["da-avere", "/discover?tab=wanted"],
   ["su-spotify", "/discover", tap(/^playlist su spotify/i)],
+  ["ascolta-tutti", "/discover", tap(/^ascolta tutti/i)],
+  [
+    "chiave-youtube",
+    "/discover",
+    tap(/^ascolta tutti/i),
+    tap(/vuoi i brani interi/i),
+    (page) => page.getByLabel("La tua chiave").waitFor(),
+  ],
   ["playlist-nuova", "/playlists", tap(/^nuova$/i)],
   ["playlist-regole", "/playlists", tap(/nuova playlist intelligente/i)],
   ["playlist-aggiungi", "/playlists/p1", tap(/aggiungi brani/i)],
@@ -91,9 +99,16 @@ async function phone({ colorScheme, width, full }) {
     reducedMotion: "reduce",
     serviceWorkers: "block",
   });
-  await context.route("**/*", (route) =>
-    route.request().url().startsWith(base) ? route.continue() : route.abort(),
-  );
+  await context.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (url.href.startsWith(base)) return route.continue();
+    // A song of the catalogue, which takes its time: enough to look at the list being listened to.
+    if (url.pathname.startsWith("/track/"))
+      return new Promise((done) => setTimeout(done, 5000)).then(() =>
+        route.abort().catch(() => undefined),
+      );
+    return route.abort();
+  });
   if (full) {
     const page = await context.newPage();
     await page.goto(base);
