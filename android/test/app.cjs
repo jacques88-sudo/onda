@@ -176,6 +176,8 @@ async function shazam(page, tracks) {
   card("e", "Christmas Time (Don'\\''t Let the Bells End)", "The Darkness");
   const bells = await until(async () => (await list(page)).some((n) => /Bells End/.test(n)));
   check("takes the song of the picture", bells, (await list(page)).join(" | "));
+  const strange = await page.evaluate(() => localStorage.getItem("onda-shazam-unread"));
+  check("understands every card", strange === null, strange ?? "");
   await wait(3000);
   shot("13-shazam");
   sh("input keyevent 3");

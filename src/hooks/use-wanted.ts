@@ -172,7 +172,7 @@ export function useWantedInbox(): void {
           if (!card) break;
           const song = await recognise(card);
           if (song) await addNow.current([song], "shazam", true);
-          else if (readings(card).length > 0 || !card.title) keepUnread(JSON.stringify(card));
+          else if (readings(card).length > 0) keepUnread(JSON.stringify(card));
           heardDone(1);
         }
       } catch {

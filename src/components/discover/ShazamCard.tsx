@@ -30,6 +30,13 @@ export function ShazamCard() {
     };
   }, []);
 
+  useEffect(() => {
+    if (on || !tried) return;
+    // The phone may take a moment to put the switch into effect.
+    const timer = setInterval(() => setOn(hearing()), 1500);
+    return () => clearInterval(timer);
+  }, [on, tried]);
+
   if (!canHear) return null;
 
   const connect = () => {
