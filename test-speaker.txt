@@ -1,5 +1,10 @@
 ls: /sdcard/Music: No such file or directory
-/tmp/Music/: 40 files pushed, 0 skipped. 0.3 MB/s (8358447 bytes in 26.637s)
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 38.1 MB/s (8358447 bytes in 0.209s)
+adb: error: failed to read copy response: EOF
+not ready Command failed: adb push /tmp/Music /sdcard/
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
+/tmp/Music/: 40 files pushed, 0 skipped. 0.7 MB/s (8358447 bytes in 11.649s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)
@@ -9,9 +14,10 @@ OK   the button, after a short pause after 0 s, in the foreground: true
 OK   quiet without the loudspeaker 
 OK   the loudspeaker is back after 2 s, in the foreground: true
 OK   goes on when the screen goes off after 0 s, in the foreground: true
-["23/12/26, 22:11:27: cartella: 40 file, non letti 0, aggiunti: 40","23/12/26, 22:11:51: cartella: 40 file, non letti 0","23/12/26, 22:12:13: Onda torna in primo piano prima di suonare","23/12/26, 22:12:52: uscita audio scollegata, pausa","23/12/26, 22:13:14: stesso Bluetooth ricollegato, la musica riprende"]
+["23/12/26, 22:24:01: cartella: 40 file, non letti 0, aggiunti: 40","23/12/26, 22:24:19: cartella: 40 file, non letti 0","23/12/26, 22:24:42: Onda torna in primo piano prima di suonare","23/12/26, 22:25:22: uscita audio scollegata, pausa","23/12/26, 22:25:44: stesso Bluetooth ricollegato, la musica riprende"]
 mHardeningOverride=0
 ## Hardening enforcement
+12-23 22:24:31:422 AudioHardening background playback muted for io.github.jacques88sudo.onda (10234), level: partial, reason: 6, usage: USAGE_MEDIA
 	android.media.audio.autoPublicVolumeApiHardening:true
 	android.media.audio.Flags.registerVolumeCallbackApiHardening:true
 ALL GOOD
