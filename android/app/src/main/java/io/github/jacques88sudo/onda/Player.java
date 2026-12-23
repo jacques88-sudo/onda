@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Base64;
+import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.ContextThemeWrapper;
 import android.view.View;
@@ -129,7 +130,17 @@ final class Player {
         web.setWebViewClient(new Pages());
         web.addJavascriptInterface(new Bridge(), "OndaNative");
         if (activity != null) join();
+        else size();
         web.loadUrl(BuildConfig.SITE);
+    }
+
+    /** Without a window the page would be drawn for no room at all, and partly stay so. */
+    private void size() {
+        DisplayMetrics phone = app.getResources().getDisplayMetrics();
+        web.measure(
+                View.MeasureSpec.makeMeasureSpec(phone.widthPixels, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(phone.heightPixels, View.MeasureSpec.EXACTLY));
+        web.layout(0, 0, phone.widthPixels, phone.heightPixels);
     }
 
     /* ---------- the window ---------- */
