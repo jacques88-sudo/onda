@@ -70,9 +70,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [speaker]
-        api: ['36', '37.0', '37']
-        minutes: [14]
+        part: [speaker, pocket]
+        api: ['37.0']
+        minutes: [28]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v6

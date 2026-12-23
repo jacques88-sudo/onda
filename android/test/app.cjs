@@ -133,6 +133,22 @@ async function again(page, tracks) {
   check("plays", playing());
   shot(`9-${part}`);
   sh("cmd media_session dispatch pause");
+
+  // A song arrives from the computer while Onda is open.
+  sh("input keyevent 3");
+  await wait(30000);
+  const from = sh("find /sdcard/Music -name '*.mp3' | grep -i natale | head -1").trim();
+  // Put where Android does not notice it by itself, as may happen by cable.
+  const real = from.replace("/sdcard", "/data/media/0");
+  const added = real.replace(/[^/]*$/, "Nuovo.mp3");
+  sh(`su 0 cp "${real}" "${added}" && su 0 chown media_rw:media_rw "${added}"`);
+  sh(`am start -W -n ${APP}/.MainActivity`);
+  let now = 0;
+  for (let i = 0; i < 30 && now !== 41; i++) {
+    await wait(1000);
+    now = (await tracks(page)).length;
+  }
+  check("notices a new song when seen again", now === 41, `${now} ${from}`);
 }
 
 /** Many songs with the screen off, then everything that can stop them on a journey. */
@@ -296,7 +312,7 @@ async function pocket(page, tracks) {
 }
 
 /** Short pauses with the screen off, as with a loudspeaker: Onda must be heard every time. */
-async function speaker(page, tracks, start) {
+async function speaker(page, tracks, reopen) {
   await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
   for (let i = 0; i < 90 && (await tracks(page)).length < 40; i++) await wait(1000);
   // From Android 17 on, whoever is out of sight and not in the foreground is not heard.
@@ -328,8 +344,7 @@ async function speaker(page, tracks, start) {
   await wait(2000);
 
   // Opened again, and put away without touching anything.
-  sh(`am force-stop ${APP}`);
-  page = await start();
+  page = await reopen();
   await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
   await wait(6000);
   sh("input keyevent 3");
@@ -565,11 +580,17 @@ async function published() {
         }),
     );
 
+  const reopen = async () => {
+    sh(`am force-stop ${APP}`);
+    await device.close().catch(() => undefined);
+    [device] = await _android.devices();
+    return start();
+  };
   if (part === "starts") return starts();
   let page = await start();
   if (part === "long") return long(page, tracks);
   if (part === "car") return car(page, tracks);
-  if (part === "speaker") return speaker(page, tracks, start);
+  if (part === "speaker") return speaker(page, tracks, reopen);
   if (part === "pocket" || part === "return") return pocket(page, tracks);
   if (part !== "first") {
     // The first time, left alone to read the music.
