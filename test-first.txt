@@ -4,48 +4,48 @@ adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Bran
 adb: error: failed to read copy response: EOF
 not ready Command failed: adb push /tmp/Music /sdcard/
 adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
-/tmp/Music/: 40 files pushed, 0 skipped. 0.7 MB/s (8358447 bytes in 12.189s)
+/tmp/Music/: 40 files pushed, 0 skipped. 2.9 MB/s (8358447 bytes in 2.753s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 79.6 MB/s (168814 bytes in 0.002s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 44.3 MB/s (182265 bytes in 0.004s)
 OK   asks for the music by itself 
 OK   asks nothing else 
 OK   reads every song 40
-OK   reads the tags {"title":"Brano 3.5 #100% & più","artist":"Artista 3","album":"Album è 3","genres":["Pop"],"duration_seconds":25,"track_no":5,"year":1983,"mime_type":"audio/flac","size_bytes":313330,"cover_id":"168e84c03cd999d40a3074705b5da6a4ccf0a2633db5ec5c2909e0f19462c42a","id":"089ee487-ba5c-4362-a4f8-c5dd9930a195","cover_checked":true,"liked":false,"created_at":1798041667000,"path":"Stranieri/A/Artista 3/Album è 3_/05 Brano 3.5 #100% & più.flac","file_modified":1798041667000}
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 4.7 MB/s (210790 bytes in 0.043s)
+OK   reads the tags {"title":"Brano 3.5 #100% & più","artist":"Artista 3","album":"Album è 3","genres":["Pop"],"duration_seconds":25,"track_no":5,"year":1983,"mime_type":"audio/flac","size_bytes":313330,"cover_id":"168e84c03cd999d40a3074705b5da6a4ccf0a2633db5ec5c2909e0f19462c42a","id":"103c89eb-4e61-428e-9c7e-50ecfa59c715","cover_checked":true,"liked":false,"created_at":1798042516000,"path":"Stranieri/A/Artista 3/Album è 3_/05 Brano 3.5 #100% & più.flac","file_modified":1798042516000}
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 130.9 MB/s (211160 bytes in 0.002s)
 CONSOLE Failed to load resource: the server responded with a status of 403 (Forbidden)
 OK   serves files {"whole":313330,"size":313330,"part":true,"range":true,"got":4000,"at":311,"told":"bytes 1000-4999/313330","length":"4000","status":206,"out":403}
-OK   plays 2101 ms [{"at":0.182443,"of":22.047347,"src":"02 Brano 1.2 #100% & più.mp3"}]
-OK   tells Android {"state":"PLAYING","about":"Brano 1.2 #100% & più, Artista 1, Album è 1"}
+OK   plays 1389 ms [{"at":0.020828,"of":23.04,"src":"03 Brano 1.3 #100% & più.mp3"}]
+OK   tells Android {"state":"PLAYING","about":"Brano 1.3 #100% & più, Artista 1, Album è 1"}
 OK   stays in the foreground isForeground=true foregroundId=1 types=0x00000002 foregroundNoti=Notification(channel=music shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE|NO_DISMISS color=0x00000000 category=transport actions=3 vis=PUBLIC)
 focus Audio Focus stack entries (last is top of stack):
-  source:android.os.BinderProxy@568812e -- pack: io.github.jacques88sudo.onda -- client: android.media.AudioManager@78ac5d6org.chromium.content.browser.AudioFocusDelegate@7e1a057 -- gain: GAIN -- flags:  -- loss: none -- notified: true -- limbofalse -- uid: 10209 -- attr: AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null -- sdk:36
+  source:android.os.BinderProxy@485ddef -- pack: io.github.jacques88sudo.onda -- client: android.media.AudioManager@2b103edorg.chromium.content.browser.AudioFocusDelegate@adf1222 -- gain: GAIN -- flags:  -- loss: none -- notified: true -- limbofalse -- uid: 10209 -- attr: AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null -- sdk:36
 
 
 No external focus policy
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 50.8 MB/s (231350 bytes in 0.004s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 25.7 MB/s (232524 bytes in 0.009s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 102.4 MB/s (230404 bytes in 0.002s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 34.2 MB/s (231326 bytes in 0.006s)
 screen mWakefulness=Asleep
-OK   plays on with the screen off Brano 1.2 #100% & più, Artista 1, Album è 1 -> Brano 1.5 #100% & più, Artista 1, Album è 1
+OK   plays on with the screen off Brano 1.3 #100% & più, Artista 1, Album è 1 -> Brano 1.2 #100% & più, Artista 1, Album è 1
 buttons go to Media button session is io.github.jacques88sudo.onda/Onda/7 (userId=0)
 press next 
-OK   next from the car Brano 1.3 #100% & più, Artista 1, Album è 1
+OK   next from the car Brano 1.5 #100% & più, Artista 1, Album è 1
 press pause 
 OK   pause from the car PAUSED
 press play 
-OK   play from the car, screen off {"state":"PLAYING","about":"Brano 1.3 #100% & più, Artista 1, Album è 1"}
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 4.7 MB/s (244413 bytes in 0.049s)
-OK   seeks 16.286816
+OK   play from the car, screen off {"state":"PLAYING","about":"Brano 1.5 #100% & più, Artista 1, Album è 1"}
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 178.1 MB/s (245574 bytes in 0.001s)
+OK   seeks 16.23371
 OK   plays behind other apps 
 Warning: Activity not started, its current task has been brought to the front
 OK   receives a shared song http://localhost:8123/onda/discover?tab=wanted
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 34.6 MB/s (166213 bytes in 0.005s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 109.1 MB/s (165621 bytes in 0.001s)
 press pause 
 OK   saves the backup among the downloads total 44
--rwxrwx--- 1 u0_a190 media_rw 36923 2026-12-23 16:06 onda-informazioni-2026-12-23.zip
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 46.8 MB/s (84250 bytes in 0.002s)
+-rwxrwx--- 1 u0_a202 media_rw 36923 2026-12-23 16:20 onda-informazioni-2026-12-23.zip
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 64.8 MB/s (83971 bytes in 0.001s)
 OK   chooses a file 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 74.0 MB/s (284461 bytes in 0.004s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 123.5 MB/s (282109 bytes in 0.002s)
 OK   brings the backup back 
 ALL GOOD
