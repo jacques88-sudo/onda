@@ -14,6 +14,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import logo from "@/assets/logo.svg";
+import logoLight from "@/assets/logo-light.svg";
 import { FolderSync } from "@/components/FolderSync";
 import { ImportButton } from "@/components/ImportButton";
 import { NowPlaying, PlayerBar } from "@/components/player/PlayerUI";
@@ -36,7 +37,10 @@ const NAV = [
 export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <img src={logo} alt="" width={41} height={36} className="h-9 w-auto" />
+      <picture>
+        <source srcSet={logoLight} media="(prefers-color-scheme: light)" />
+        <img src={logo} alt="" width={43} height={36} className="h-9 w-auto" />
+      </picture>
       <span className="font-display text-2xl font-bold tracking-tight">Onda</span>
     </span>
   );
