@@ -1,10 +1,14 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 1.9 MB/s (8358447 bytes in 4.195s)
-files 40
-webview Current WebView Update Service state
-  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
-OK   keeps the site on the phone workbox-precache-v2-http://localhost:8123/onda/ 112
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 119.5 MB/s (207580 bytes in 0.002s)
-OK   opens again without asking 40
-OK   plays 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 2.8 MB/s (230978 bytes in 0.080s)
-ALL GOOD
+/tmp/Music/: 40 files pushed, 0 skipped. 1.1 MB/s (8358447 bytes in 7.103s)
+STOPPED Error: spawnSync adb ETIMEDOUT
+    at Object.spawnSync (node:internal/child_process:1191:20)
+    at spawnSync (node:child_process:996:24)
+    at execFileSync (node:child_process:1039:15)
+    at sh (/home/runner/work/onda/onda/android/test/app.cjs:16:25)
+    at fill (/home/runner/work/onda/onda/android/test/app.cjs:133:3)
+    at /home/runner/work/onda/onda/android/test/app.cjs:158:9
+    at Object.<anonymous> (/home/runner/work/onda/onda/android/test/app.cjs:393:3)
+    at Module._compile (node:internal/modules/cjs/loader:1941:14)
+    at Object..js (node:internal/modules/cjs/loader:2072:10)
+    at Module.load (node:internal/modules/cjs/loader:1663:32)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 140.8 MB/s (1379534 bytes in 0.009s)
+1 FAILED

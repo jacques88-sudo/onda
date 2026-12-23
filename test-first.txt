@@ -1,45 +1,17 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 1.4 MB/s (8358447 bytes in 5.603s)
+/tmp/Music/: 40 files pushed, 0 skipped. 2.0 MB/s (8358447 bytes in 4.084s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 11.1 MB/s (182579 bytes in 0.016s)
-OK   asks for the music by itself 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 100.5 MB/s (180621 bytes in 0.002s)
+FAIL asks for the music by itself 
 OK   asks nothing else 
-OK   reads every song 40
-OK   reads the tags {"title":"Brano 3.5 #100% & più","artist":"Artista 3","album":"Album è 3","genres":["Pop"],"duration_seconds":25,"track_no":5,"year":1983,"mime_type":"audio/flac","size_bytes":313330,"cover_id":"168e84c03cd999d40a3074705b5da6a4ccf0a2633db5ec5c2909e0f19462c42a","id":"e3639812-afce-4638-9863-5ae67d7713e5","cover_checked":true,"liked":false,"created_at":1798018952000,"path":"Stranieri/A/Artista 3/Album è 3_/05 Brano 3.5 #100% & più.flac","file_modified":1798018952000}
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 52.7 MB/s (212755 bytes in 0.004s)
-CONSOLE Failed to load resource: the server responded with a status of 403 (Forbidden)
-OK   serves files {"whole":313330,"size":313330,"part":true,"range":true,"got":4000,"at":311,"told":"bytes 1000-4999/313330","length":"4000","status":206,"out":403}
-OK   plays 1573 ms [{"at":0.078647,"of":24.032653,"src":"04 Brano 1.4 #100% & più.mp3"}]
-OK   tells Android {"state":"PLAYING","about":"Brano 1.4 #100% & più, Artista 1, Album è 1"}
-OK   stays in the foreground isForeground=true foregroundId=1 types=0x00000002 foregroundNoti=Notification(channel=music shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE|NO_DISMISS color=0x00000000 category=transport actions=3 vis=PUBLIC)
-focus Audio Focus stack entries (last is top of stack):
-  source:android.os.BinderProxy@8d873f0 -- pack: io.github.jacques88sudo.onda -- client: android.media.AudioManager@3f2ef2borg.chromium.content.browser.AudioFocusDelegate@9911f88 -- gain: GAIN -- flags:  -- loss: none -- notified: true -- limbofalse -- uid: 10209 -- attr: AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null -- sdk:36
-
-
-No external focus policy
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 68.3 MB/s (231409 bytes in 0.003s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 70.5 MB/s (233328 bytes in 0.003s)
-screen mWakefulness=Asleep
-OK   plays on with the screen off Brano 1.4 #100% & più, Artista 1, Album è 1 -> Brano 1.2 #100% & più, Artista 1, Album è 1
-buttons go to Media button session is io.github.jacques88sudo.onda/Onda/7 (userId=0)
-press next 
-OK   next from the car Brano 1.5 #100% & più, Artista 1, Album è 1
-press pause 
-OK   pause from the car PAUSED
-press play 
-OK   play from the car, screen off {"state":"PLAYING","about":"Brano 1.5 #100% & più, Artista 1, Album è 1"}
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 8.0 MB/s (246446 bytes in 0.030s)
-OK   seeks 16.23384
-OK   plays behind other apps 
-Warning: Activity not started, its current task has been brought to the front
-OK   receives a shared song http://localhost:8123/onda/discover?tab=wanted
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 51.1 MB/s (182205 bytes in 0.003s)
-press pause 
-OK   saves the backup among the downloads total 44
--rwxrwx--- 1 u0_a203 media_rw 36923 2026-12-23 09:47 onda-informazioni-2026-12-23.zip
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 13.8 MB/s (84158 bytes in 0.006s)
-OK   chooses a file 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 155.3 MB/s (281725 bytes in 0.002s)
-OK   brings the backup back 
-ALL GOOD
+FAIL reads every song 0
+FAIL reads the tags 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 153.5 MB/s (178894 bytes in 0.001s)
+STOPPED page.evaluate: TypeError: Cannot read properties of undefined (reading 'path')
+    at eval (eval at evaluate (:290:30), <anonymous>:2:43)
+    at UtilityScript.evaluate (<anonymous>:292:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /home/runner/work/onda/onda/android/test/app.cjs:242:28
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 131.5 MB/s (178894 bytes in 0.001s)
+4 FAILED
