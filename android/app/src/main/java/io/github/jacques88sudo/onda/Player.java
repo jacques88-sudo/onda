@@ -1,0 +1,459 @@
+package io.github.jacques88sudo.onda;
+
+import android.Manifest;
+import android.content.ActivityNotFoundException;
+import android.content.Context;
+import android.content.Intent;
+import android.content.MutableContextWrapper;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Base64;
+import android.util.Log;
+import android.view.ContextThemeWrapper;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ServiceWorkerClient;
+import android.webkit.ServiceWorkerController;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * The site of Onda, with what only an app can lend it. It does not need the window: the car and
+ * the headphones can open it with the phone in a pocket, and the window joins it later.
+ */
+final class Player {
+    static final String CAR = Manifest.permission.BLUETOOTH_CONNECT;
+    private static final Uri SITE = Uri.parse(BuildConfig.SITE);
+
+    /** The only one, if there is any. */
+    static Player current;
+
+    final Library library;
+    final Playback playback;
+    private final Context app;
+    private final Context plain;
+    private final MutableContextWrapper around;
+    private final Downloads downloads;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    /** Written down as soon as the site can. */
+    private final List<String> notes = new ArrayList<>();
+
+    private WebView web;
+    private MainActivity activity;
+    private ViewGroup frame;
+    /** Sent by another app, until the site takes it. */
+    private String shared = "";
+    /** The site has the last song in its hands, and answers the buttons. */
+    private boolean ready;
+    /** Play was asked before the site was ready. */
+    private boolean wanted;
+    /** Tells a press from the ones before it. */
+    private int presses;
+
+    static Player get(Context context) {
+        if (current == null) current = new Player(context.getApplicationContext());
+        return current;
+    }
+
+    /** Only the site of Onda is shown here, and only it can reach the phone. */
+    static boolean ours(Uri url) {
+        return SITE.getScheme().equals(url.getScheme())
+                && SITE.getEncodedAuthority().equals(url.getEncodedAuthority())
+                && url.getPath() != null
+                && url.getPath().startsWith(SITE.getPath());
+    }
+
+    private Player(Context app) {
+        this.app = app;
+        plain = new ContextThemeWrapper(app, R.style.Onda);
+        around = new MutableContextWrapper(plain);
+        library = new Library(app);
+        downloads = new Downloads(app.getContentResolver());
+        playback =
+                new Playback(
+                        app,
+                        new Playback.Remote() {
+                            @Override
+                            public void press(String action, double value) {
+                                Player.this.press(action, value);
+                            }
+
+                            @Override
+                            public void note(String what) {
+                                Player.this.note(what);
+                            }
+                        });
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+        ServiceWorkerController.getInstance()
+                .setServiceWorkerClient(
+                        new ServiceWorkerClient() {
+                            @Override
+                            public WebResourceResponse shouldInterceptRequest(
+                                    WebResourceRequest request) {
+                                return library.answer(request);
+                            }
+                        });
+        load();
+    }
+
+    private void load() {
+        web = new WebView(around);
+        web.setBackgroundColor(plain.getColor(R.color.ground));
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        WebSettings settings = web.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(true);
+        settings.setTextZoom(100);
+        web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+        web.setWebViewClient(new Pages());
+        web.addJavascriptInterface(new Bridge(), "OndaNative");
+        if (activity != null) join();
+        web.loadUrl(BuildConfig.SITE);
+    }
+
+    /* ---------- the window ---------- */
+
+    void show(MainActivity activity, ViewGroup frame) {
+        this.activity = activity;
+        this.frame = frame;
+        around.setBaseContext(activity);
+        join();
+    }
+
+    private void join() {
+        if (web.getParent() instanceof ViewGroup old) old.removeView(web);
+        web.setWebChromeClient(activity.new Files());
+        frame.addView(web);
+        // Born without a window, it may not know yet whether the phone is dark.
+        web.dispatchConfigurationChanged(activity.getResources().getConfiguration());
+    }
+
+    /** The window goes away; the music does not need it. */
+    void leave(MainActivity gone) {
+        if (activity != gone) return;
+        frame.removeView(web);
+        web.setWebChromeClient(null);
+        around.setBaseContext(plain);
+        activity = null;
+        frame = null;
+    }
+
+    boolean back() {
+        if (!web.canGoBack()) return false;
+        web.goBack();
+        return true;
+    }
+
+    /** Keeps what "Condividi" of another app sends, and tells the site. */
+    void receive(String text) {
+        synchronized (this) {
+            shared = text.length() > 20000 ? text.substring(0, 20000) : text;
+        }
+        run("window.dispatchEvent(new Event('onda:shared'))");
+    }
+
+    private synchronized String takeShared() {
+        String text = shared;
+        shared = "";
+        return text;
+    }
+
+    void allowed(boolean yes) {
+        run("window.dispatchEvent(new CustomEvent('onda:allowed', {detail: " + yes + "}))");
+    }
+
+    boolean meetsCar() {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+                || app.checkSelfPermission(CAR) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    void close() {
+        main.removeCallbacksAndMessages(null);
+        if (frame != null) frame.removeView(web);
+        playback.release();
+        web.destroy();
+        web = null;
+        if (current == this) current = null;
+    }
+
+    /** Woken up for the music: if none comes, nobody wants to see Onda among the controls. */
+    void closeIfUseless() {
+        main.postDelayed(
+                () -> {
+                    if (activity == null && !playback.playing && !playback.heard) close();
+                },
+                90_000);
+    }
+
+    /* ---------- buttons ---------- */
+
+    private void run(String script) {
+        main.post(
+                () -> {
+                    if (web != null) web.evaluateJavascript(script, null);
+                });
+    }
+
+    private void note(String what) {
+        synchronized (this) {
+            if (!ready) {
+                notes.add(what);
+                return;
+            }
+        }
+        run("window.ondaNote?.(" + JSONObject.quote(what) + ")");
+    }
+
+    /** The site is about to go on with the last song: true if it has to be heard at once. */
+    private synchronized boolean arrived() {
+        ready = true;
+        for (String what : notes) run("window.ondaNote?.(" + JSONObject.quote(what) + ")");
+        notes.clear();
+        boolean play = wanted;
+        wanted = false;
+        return play;
+    }
+
+    /** Hands a button pressed outside the app over to the site. */
+    private void press(String action, double value) {
+        if (BuildConfig.DEBUG) Log.d("Onda", "press " + action);
+        boolean play = action.equals("play");
+        synchronized (this) {
+            if (!ready) {
+                if (play) wanted = true;
+                else if (action.equals("pause") || action.equals("stop")) wanted = false;
+                return;
+            }
+        }
+        int mine = ++presses;
+        boolean[] answered = {false};
+        String script =
+                String.format(Locale.ROOT, "window.ondaMedia?.('%s', %f)", action, value);
+        web.evaluateJavascript(script, nothing -> answered[0] = true);
+        if (!play) return;
+        // After hours in the background the page may be asleep, or have missed the button.
+        main.postDelayed(
+                () -> {
+                    if (mine != presses || playback.playing) return;
+                    if (!answered[0]) {
+                        note("la pagina non risponde, la riapro");
+                        reopen(true);
+                    } else {
+                        note("play senza effetto, riprovo");
+                        web.evaluateJavascript(script, null);
+                    }
+                },
+                6000);
+    }
+
+    /** Starts the page over, with the music going on if it was. */
+    private void reopen(boolean play) {
+        if (frame != null) frame.removeView(web);
+        web.destroy();
+        synchronized (this) {
+            ready = false;
+            wanted = play;
+        }
+        if (play) playback.stayAwake();
+        playback.state("none", 0, 0, 1);
+        load();
+    }
+
+    /* ---------- pages ---------- */
+
+    private final class Pages extends WebViewClient {
+        @Override
+        public WebResourceResponse shouldInterceptRequest(
+                WebView view, WebResourceRequest request) {
+            return library.answer(request);
+        }
+
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            Uri url = request.getUrl();
+            if (ours(url)) return false;
+            // Anything else opens in the browser, never next to the music.
+            if ("https".equals(url.getScheme()) || "http".equals(url.getScheme())) {
+                try {
+                    app.startActivity(
+                            new Intent(Intent.ACTION_VIEW, url)
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (ActivityNotFoundException missing) {
+                    // No browser on this phone.
+                }
+            }
+            return true;
+        }
+
+        @Override
+        public void onReceivedError(
+                WebView view, WebResourceRequest request, WebResourceError error) {
+            if (!request.isForMainFrame()) return;
+            view.loadDataWithBaseURL(
+                    null,
+                    "<meta name=viewport content='width=device-width'>"
+                            + "<meta name=color-scheme content='light dark'>"
+                            + "<body style='font:17px sans-serif;text-align:center;padding:35vh 24px'>"
+                            + "<p>La prima volta Onda ha bisogno di Internet.</p>"
+                            + "<p><a href='"
+                            + BuildConfig.SITE
+                            + "'>Riprova</a></p>",
+                    "text/html",
+                    "utf-8",
+                    null);
+        }
+
+        @Override
+        public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+            // The page ran out of memory: open it again instead of closing the app.
+            if (view == web) reopen(playback.playing);
+            return true;
+        }
+    }
+
+    /** A cover no bigger than the lock screen needs: some are huge, and memory is not. */
+    private static Bitmap small(byte[] data) {
+        BitmapFactory.Options how = new BitmapFactory.Options();
+        how.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(data, 0, data.length, how);
+        how.inJustDecodeBounds = false;
+        how.inSampleSize = 1;
+        while (Math.min(how.outWidth, how.outHeight) / how.inSampleSize >= 1024) {
+            how.inSampleSize *= 2;
+        }
+        return BitmapFactory.decodeByteArray(data, 0, data.length, how);
+    }
+
+    /** What the site can ask of the phone. */
+    private final class Bridge {
+        @JavascriptInterface
+        public boolean canRead() {
+            return library.allowed();
+        }
+
+        @JavascriptInterface
+        public void askToRead() {
+            main.post(
+                    () -> {
+                        if (activity != null) activity.askForMusic();
+                        else allowed(library.allowed());
+                    });
+        }
+
+        @JavascriptInterface
+        public String shared() {
+            return takeShared();
+        }
+
+        /** For the tests only: a car that comes and goes, which the simulated phone has not. */
+        @JavascriptInterface
+        public void pretend(String what, String name) {
+            if (!BuildConfig.DEBUG) return;
+            main.post(
+                    () -> {
+                        switch (what) {
+                            case "found" -> playback.found(name);
+                            case "pause" -> playback.pausedByCar();
+                            case "lost" -> playback.lost(name);
+                            default -> playback.unplugged();
+                        }
+                    });
+        }
+
+        @JavascriptInterface
+        public boolean wasPlaying() {
+            return arrived();
+        }
+
+        /** Whether the car can wake Onda up when it comes back. */
+        @JavascriptInterface
+        public boolean meetsCar() {
+            return Player.this.meetsCar();
+        }
+
+        @JavascriptInterface
+        public void askForCar() {
+            main.post(
+                    () -> {
+                        if (activity != null) activity.askForCar();
+                    });
+        }
+
+        @JavascriptInterface
+        public void stopped() {
+            main.post(playback::stopped);
+        }
+
+        @JavascriptInterface
+        public void track(String json) {
+            String title = "";
+            String artist = "";
+            String album = "";
+            try {
+                if (!json.isEmpty()) {
+                    JSONObject about = new JSONObject(json);
+                    title = about.optString("title");
+                    artist = about.optString("artist");
+                    album = about.optString("album");
+                }
+            } catch (JSONException broken) {
+                // Shown without a name.
+            }
+            String[] names = {title, artist, album};
+            main.post(() -> playback.track(names[0], names[1], names[2]));
+        }
+
+        @JavascriptInterface
+        public void artwork(String base64) {
+            byte[] data = Base64.decode(base64, Base64.DEFAULT);
+            Bitmap picture = data.length == 0 ? null : small(data);
+            main.post(() -> playback.artwork(picture));
+        }
+
+        @JavascriptInterface
+        public void state(String state, double position, double duration, double rate) {
+            main.post(
+                    () -> {
+                        playback.state(state, position, duration, rate);
+                        // Chosen by hand before there was anything to go on with.
+                        if (playback.playing) arrived();
+                    });
+        }
+
+        @JavascriptInterface
+        public boolean saveOpen(String name, String type) {
+            return downloads.open(name, type);
+        }
+
+        @JavascriptInterface
+        public boolean saveWrite(String base64) {
+            return downloads.write(base64);
+        }
+
+        @JavascriptInterface
+        public boolean saveClose(boolean whole) {
+            return downloads.close(whole);
+        }
+    }
+}

@@ -18,7 +18,9 @@ import android.util.Log;
 public final class PlaybackService extends Service {
     private static final String CHANNEL = "music";
     private static final int ID = 1;
-    private static final String PRESS = "press";
+    static final String PRESS = "press";
+    /** Not a button: the car is back, and the music may go on. */
+    static final String CAR = "car";
 
     static PlaybackService running;
     private PowerManager.WakeLock awake;
@@ -27,6 +29,16 @@ public final class PlaybackService extends Service {
         Intent intent =
                 new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** Opens Onda without its window, for a button or a car. */
+    static void wake(Context context, String press) {
+        try {
+            context.startForegroundService(
+                    new Intent(context, PlaybackService.class).putExtra(PRESS, press));
+        } catch (IllegalStateException refused) {
+            Log.w("Onda", "wake refused", refused);
+        }
     }
 
     /** Brings what is shown up to date. */
@@ -51,12 +63,21 @@ public final class PlaybackService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        show();
         String press = intent == null ? null : intent.getStringExtra(PRESS);
+        boolean closed = Player.current == null;
+        // Before anything slow: Android gives a new service only a few seconds for this.
+        show();
+        if (closed && (CAR.equals(press) || "play".equals(press))) {
+            Player player = Player.get(this);
+            player.playback.stayAwake();
+            player.closeIfUseless();
+            player.playback.woken(press);
+            show();
+        }
         Playback playback = Playback.current;
         if (playback == null) {
             stopSelf();
-        } else if (press != null) {
+        } else if (press != null && !press.equals(CAR)) {
             MediaController.TransportControls keys =
                     playback.session.getController().getTransportControls();
             switch (press) {
@@ -92,7 +113,7 @@ public final class PlaybackService extends Service {
                         .setOnlyAlertOnce(true)
                         .setShowWhen(false);
         if (playback == null) return card.build();
-        return card.setContentTitle(playback.title)
+        return card.setContentTitle(playback.title.isEmpty() ? "Onda" : playback.title)
                 .setContentText(playback.artist)
                 .setLargeIcon(playback.artwork)
                 .setOngoing(playback.playing)

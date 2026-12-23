@@ -16,6 +16,9 @@ interface NativeBridge {
   wasPlaying?(): boolean;
   /** The music stopped without anybody asking. Missing in the first versions. */
   stopped?(): void;
+  /** Whether the car can wake Onda up when it comes back. Missing in the first versions. */
+  meetsCar?(): boolean;
+  askForCar?(): void;
   /** What the lock screen and the car show. */
   track(json: string): void;
   artwork(base64: string): void;
@@ -253,6 +256,10 @@ export async function readSongPage(url: string): Promise<string> {
 export const wasPlaying = () => bridge?.wasPlaying?.() ?? false;
 /** Asks the app to start the music again if the phone turns out to be silent. */
 export const tellStopped = () => bridge?.stopped?.();
+
+/** Undefined where Onda cannot be woken up by the car: in a browser, or in an old app. */
+export const meetsCar = () => bridge?.meetsCar?.();
+export const askForCar = () => bridge?.askForCar?.();
 
 async function toBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {

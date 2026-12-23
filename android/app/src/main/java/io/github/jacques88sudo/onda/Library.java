@@ -51,7 +51,7 @@ final class Library {
     WebResourceResponse answer(WebResourceRequest request) {
         Uri url = request.getUrl();
         String path = url.getPath();
-        if (path == null || !path.startsWith(PLACE) || !MainActivity.ours(url)) return null;
+        if (path == null || !path.startsWith(PLACE) || !Player.ours(url)) return null;
         String asked = path.substring(PLACE.length());
         try {
             if (asked.equals("page")) return SongPage.read(url.getQueryParameter("url"));

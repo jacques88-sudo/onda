@@ -230,6 +230,107 @@ async function long(page, tracks) {
   shot("11-after");
 }
 
+/** The car goes away and comes back, also after Android has closed Onda. */
+async function car(page, tracks) {
+  await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
+  for (let i = 0; i < 90 && (await tracks(page)).length < 40; i++) await wait(1000);
+  const until = async (test, seconds) => {
+    for (let i = 0; i < seconds; i++) {
+      if (test()) return `${i} s`;
+      await wait(1000);
+    }
+    return "";
+  };
+  const go = (to) =>
+    page.evaluate((where) => {
+      history.pushState({}, "", where);
+      dispatchEvent(new PopStateEvent("popstate"));
+    }, to);
+  await go("/onda/settings");
+  await page.getByRole("button", { name: "Attiva", exact: true }).click();
+  check("asks to meet the car", await tap(/permission_allow_button"/));
+  const active = page.getByText("Attivo", { exact: true });
+  check(
+    "knows it can",
+    await active.waitFor({ timeout: 10000 }).then(
+      () => true,
+      () => false,
+    ),
+  );
+  shot("12-car");
+  await go("/onda/playlists/auto/added");
+  await page
+    .getByRole("button", { name: "Riproduci", exact: true })
+    .filter({ visible: true })
+    .first()
+    .click();
+  await wait(4000);
+  const pretend = (what) => page.evaluate((w) => window.OndaNative.pretend(w, "Auto"), what);
+  await pretend("found");
+  await wait(3000);
+  // Some cars press pause, and only then go away.
+  await pretend("pause");
+  await wait(3000);
+  check("the car pauses", !playing());
+  await pretend("lost");
+  await wait(3000);
+  await pretend("found");
+  check("goes on after the pause of the car", await until(playing, 15));
+
+  const pid = () => sh(`pidof ${APP} || true`).trim();
+  const kill = async () => {
+    sh("input keyevent 3");
+    await wait(2000);
+    sh("input keyevent 223");
+    await wait(2000);
+    const before = pid();
+    sh(`run-as ${APP} kill -9 ${before}`);
+    await wait(4000);
+    check("is closed", pid() === "", `${before} -> ${pid()}`);
+  };
+  await wait(7000);
+  await pretend("lost");
+  await pretend("unplugged");
+  await wait(3000);
+  const song = session().about;
+  await kill();
+  // What Android grants to who hears of a Bluetooth device.
+  sh(`cmd deviceidle tempwhitelist -d 30000 ${APP}`);
+  const near = `am broadcast -n ${APP}/.CarReceiver -a pretend --es pretend Auto`;
+  sh(near);
+  check("the car opens Onda", await until(() => pid() !== "", 10));
+  await wait(3000);
+  check("quiet until the sound is there", !playing());
+  sh(near);
+  const back = await until(playing, 45);
+  check("goes on by itself after being closed", back, `${song} -> ${session().about}`);
+  check("with the same song", session().about === song);
+  await wait(4000);
+  check("and keeps going", playing());
+  const service = sh(`dumpsys activity services ${APP}`);
+  check("stays in the foreground", /isForeground=true/.test(service));
+
+  sh("cmd media_session dispatch pause");
+  await wait(3000);
+  check("pauses", !playing());
+  await kill();
+  sh("cmd media_session dispatch play");
+  check("the play button opens Onda", await until(playing, 45), session().about);
+  await wait(3000);
+
+  sh("input keyevent 224");
+  sh("wm dismiss-keyguard");
+  const audible = [];
+  sh(`am start -W -n ${APP}/.MainActivity`);
+  for (let i = 0; i < 6; i++) {
+    audible.push(playing());
+    await wait(1000);
+  }
+  check("the window joins the music", audible.every(Boolean), audible.join(" "));
+  check("and shows Onda", /Scaffale/.test(screen()));
+  shot("13-joined");
+}
+
 /** Opened for the first time, over and over: it must always answer at once. */
 async function starts() {
   const times = [];
@@ -322,6 +423,7 @@ async function published() {
   if (part === "starts") return starts();
   let page = await start();
   if (part === "long") return long(page, tracks);
+  if (part === "car") return car(page, tracks);
   if (part !== "first") {
     // The first time, left alone to read the music.
     await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });

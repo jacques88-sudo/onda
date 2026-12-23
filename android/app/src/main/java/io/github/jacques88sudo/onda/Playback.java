@@ -1,9 +1,11 @@
 package io.github.jacques88sudo.onda;
 
 import android.content.BroadcastReceiver;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.media.AudioDeviceCallback;
 import android.media.AudioDeviceInfo;
@@ -11,6 +13,7 @@ import android.media.AudioManager;
 import android.media.MediaMetadata;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
@@ -32,6 +35,7 @@ final class Playback {
     static Playback current;
 
     private static final long NEAR = 10_000;
+    private static final String LEFT = "left";
 
     final MediaSession session;
     private final Context context;
@@ -60,8 +64,12 @@ final class Playback {
     /** Grows when an old wait for silence no longer counts. */
     private int wait;
 
-    /** Set when Android closes the page in the middle of a song, for the page that follows. */
-    private static long cutAt;
+    /** Some music was heard since Onda was opened. */
+    boolean heard;
+    /** Some cars press pause just before they switch off. */
+    private long pausedByCarAt = -NEAR;
+    /** Where the name of the car is kept, for when Android has closed Onda in the meantime. */
+    private final SharedPreferences memory;
 
     private final AudioDeviceCallback devices =
             new AudioDeviceCallback() {
@@ -93,6 +101,8 @@ final class Playback {
         this.context = context;
         this.remote = remote;
         audio = context.getSystemService(AudioManager.class);
+        memory = memory(context);
+        left = memory.getString(LEFT, "");
         awake =
                 context.getSystemService(PowerManager.class)
                         .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "onda:button");
@@ -108,7 +118,9 @@ final class Playback {
 
                     @Override
                     public void onPause() {
-                        ask("pause");
+                        String who = session.getCurrentControllerInfo().getPackageName();
+                        if (who.contains("bluetooth")) pausedByCar();
+                        else ask("pause");
                     }
 
                     @Override
@@ -141,7 +153,46 @@ final class Playback {
                         ask("stop");
                     }
                 });
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Once Onda is closed, Android still knows whom to give the play button to.
+            session.setMediaButtonBroadcastReceiver(
+                    new ComponentName(context, ButtonReceiver.class));
+        }
         current = this;
+        // Stopped by a car and then closed: that car may be back already.
+        if (!left.isEmpty()) later.postDelayed(this::watch, 1000);
+    }
+
+    private static SharedPreferences memory(Context context) {
+        return context.getSharedPreferences("car", Context.MODE_PRIVATE);
+    }
+
+    /** The car or headphones whose loss stopped the music, if it is still waiting for them. */
+    static String waitingFor(Context context) {
+        return memory(context).getString(LEFT, "");
+    }
+
+    private void leave(String name) {
+        if (name.equals(left)) return;
+        left = name;
+        memory.edit().putString(LEFT, name).apply();
+    }
+
+    private void watch() {
+        if (watching) return;
+        watching = true;
+        audio.registerAudioDeviceCallback(devices, later);
+    }
+
+    /** Opened without its window. */
+    void woken(String by) {
+        boolean car = by.equals(PlaybackService.CAR);
+        remote.note(car ? "Onda riaperta dal Bluetooth" : "Onda riaperta dal tasto play");
+    }
+
+    void pausedByCar() {
+        if (playing) pausedByCarAt = SystemClock.elapsedRealtime();
+        ask("pause");
     }
 
     private void ask(String action) {
@@ -166,14 +217,14 @@ final class Playback {
     /** The car is back: if its switching off had stopped the music, the music goes on. */
     void found(String name) {
         connected = name;
-        if (!name.equals(left)) return;
-        left = "";
+        if (name.isEmpty() || !name.equals(left)) return;
+        leave("");
         if (playing) return;
-        awake.acquire(15_000);
+        awake.acquire(60_000);
         // The sound needs a moment to move over to the car.
         later.postDelayed(
                 () -> {
-                    if (playing || !connected.equals(name)) return;
+                    if (playing || !connected.equals(name) || audio.isMusicActive()) return;
                     remote.note("stesso Bluetooth ricollegato, la musica riprende");
                     ask("play");
                 },
@@ -185,13 +236,17 @@ final class Playback {
         if (name.equals(connected)) connected = "";
         gone = name;
         goneAt = now;
-        if (now - unpluggedAt < NEAR) left = name;
+        if (now - unpluggedAt < NEAR) leave(name);
+        else if (now - pausedByCarAt < 2 * NEAR) {
+            remote.note("pausa dell'auto e poi scollegata");
+            leave(name);
+        }
     }
 
     void unplugged() {
         long now = SystemClock.elapsedRealtime();
         unpluggedAt = now;
-        left = now - goneAt < NEAR ? gone : connected;
+        leave(now - goneAt < NEAR ? gone : connected);
         remote.note("uscita audio scollegata, pausa");
         ask("pause");
     }
@@ -233,17 +288,9 @@ final class Playback {
         return !music && audio.getMode() == AudioManager.MODE_NORMAL;
     }
 
-    /** The page is gone; a new one follows and has to know whether to go on. */
-    void cut() {
-        if (!playing) return;
-        cutAt = SystemClock.elapsedRealtime();
+    /** Long enough for the site to open again and start. */
+    void stayAwake() {
         awake.acquire(60_000);
-    }
-
-    static boolean wasCut() {
-        boolean yes = cutAt > 0 && SystemClock.elapsedRealtime() - cutAt < 60_000;
-        cutAt = 0;
-        return yes;
     }
 
     void track(String title, String artist, String album) {
@@ -274,11 +321,11 @@ final class Playback {
         boolean now = state.equals("playing");
         boolean changed = now != playing;
         playing = now;
-        if (now) left = "";
-        if (now && !watching) {
+        if (now) {
+            heard = true;
+            leave("");
             // Only from the first song on: opening the app must not wait for this.
-            watching = true;
-            audio.registerAudioDeviceCallback(devices, later);
+            watch();
         }
         long length = Math.round(seconds * 1000);
         if (length != duration) {

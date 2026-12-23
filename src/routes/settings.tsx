@@ -1,7 +1,7 @@
-import { isNative } from "@/lib/native";
+import { askForCar, isNative, meetsCar } from "@/lib/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArchiveRestore, BarChart3, ChevronDown, ChevronRight, ChevronUp, Copy, FileArchive, FolderSearch, HardDriveDownload, Sparkles } from "lucide-react";
+import { ArchiveRestore, BarChart3, Car, Check, ChevronDown, ChevronRight, ChevronUp, Copy, FileArchive, FolderSearch, HardDriveDownload, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -374,6 +374,39 @@ function LyricsCard() {
   );
 }
 
+function CarCard() {
+  const [ready, setReady] = useState(meetsCar);
+  useEffect(() => {
+    // The answer is given in a window of Android, which does not tell when it closes.
+    if (ready !== false) return;
+    const timer = setInterval(() => setReady(meetsCar()), 1000);
+    return () => clearInterval(timer);
+  }, [ready]);
+  if (ready === undefined) return null;
+  return (
+    <Card
+      title="In macchina"
+      text="Quando la macchina si ricollega, la musica riparte dal punto in cui si era fermata, anche se il telefono nel frattempo ha chiuso Onda."
+    >
+      {ready ? (
+        <p className="flex items-center gap-2 font-semibold">
+          <Check className="size-5 text-primary" /> Attivo
+        </p>
+      ) : (
+        <>
+          <p className="text-sm text-pretty text-muted-foreground">
+            Il telefono ti chiederà il permesso per i dispositivi vicini. Serve solo a riconoscere la
+            tua macchina.
+          </p>
+          <Button className="justify-self-start" onClick={askForCar}>
+            <Car /> Attiva
+          </Button>
+        </>
+      )}
+    </Card>
+  );
+}
+
 function DiaryCard() {
   async function copy() {
     const lines = readDiary();
@@ -433,6 +466,7 @@ function SettingsPage() {
         <SoundControls />
       </Card>
       <LyricsCard />
+      <CarCard />
       <DiaryCard />
       <HomeCard />
     </Page>
