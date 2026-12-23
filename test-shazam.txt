@@ -1,0 +1,17 @@
+/tmp/Music/: 40 files pushed, 0 skipped. 1.3 MB/s (8358447 bytes in 5.943s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+OK   offers to connect Shazam 
+OK   reads nothing without access []
+Failed to write while dumping service activity: Broken pipe
+OK   opens the setting topResumedActivity=ActivityRecord{fa9b99a u0 com.android.settings/.Settings$NotificationAccessDetailsActivity t8}
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 17.5 MB/s (168032 bytes in 0.009s)
+OK   connects 
+OK   takes the song of Shazam Creep
+OK   takes the song of the picture Christmas Time (Don't Let the Bells End) | Creep
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 70.8 MB/s (329012 bytes in 0.004s)
+closed 3997
+OK   takes a song heard while closed Cloudbusting | Christmas Time (Don't Let the Bells End) | Creep
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 146.1 MB/s (363660 bytes in 0.002s)
+ALL GOOD

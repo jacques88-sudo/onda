@@ -1,6 +1,11 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 1.0 MB/s (8358447 bytes in 8.285s)
+ls: /sdcard/Music: No such file or directory
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
+[  1%] /sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac: 42%
+not ready Command failed: adb push /tmp/Music /sdcard/
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
+/tmp/Music/: 40 files pushed, 0 skipped. 1.4 MB/s (8358447 bytes in 5.554s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
-OK   opens many times 2968 4034 2623 3569 2821 2905 2240 2499 3048 2519 2163 2496 2049 2853 2824
+OK   opens many times 2620 3397 2238 2559 2660 3505 2303 1970 3475 2523 2620 2431 2320 2340 2308
 ALL GOOD
