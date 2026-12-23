@@ -1,4 +1,4 @@
-import { appVersion, askForCar, isNative, meetsCar } from "@/lib/native";
+import { appVersion, askForCar, isNative, meetsCar, phoneName } from "@/lib/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -447,7 +447,8 @@ function DiaryCard() {
       return;
     }
     try {
-      await navigator.clipboard.writeText(lines.join("\n"));
+      const about = `Onda ${appVersion() || "senza versione"}, ${phoneName() || "telefono sconosciuto"}`;
+      await navigator.clipboard.writeText([about, ...lines].join("\n"));
       toast.success("Diario copiato", { description: "Ora puoi incollarlo dove vuoi." });
     } catch {
       toast.error("Non riesco a copiare il diario.");

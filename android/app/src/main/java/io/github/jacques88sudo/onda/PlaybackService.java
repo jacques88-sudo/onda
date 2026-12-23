@@ -21,6 +21,8 @@ public final class PlaybackService extends Service {
     static final String PRESS = "press";
     /** Not a button: the car is back, and the music may go on. */
     static final String CAR = "car";
+    /** Only to be in the foreground. */
+    static final String FRONT = "front";
 
     static PlaybackService running;
     private PowerManager.WakeLock awake;
@@ -31,19 +33,26 @@ public final class PlaybackService extends Service {
         return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE);
     }
 
-    /** Opens Onda without its window, for a button or a car. */
-    static void wake(Context context, String press) {
+    /** Brings the service to the foreground, opening Onda without its window if it was closed. */
+    static boolean wake(Context context, String press) {
         try {
             context.startForegroundService(
                     new Intent(context, PlaybackService.class).putExtra(PRESS, press));
+            return true;
         } catch (IllegalStateException refused) {
             Log.w("Onda", "wake refused", refused);
+            return false;
         }
     }
 
     /** Brings what is shown up to date. */
     static void refresh() {
-        if (running != null) running.show();
+        if (running != null) running.update();
+    }
+
+    /** Android may have taken it away from there without saying so. */
+    boolean inFront() {
+        return getForegroundServiceType() != ServiceInfo.FOREGROUND_SERVICE_TYPE_NONE;
     }
 
     @Override
@@ -78,7 +87,7 @@ public final class PlaybackService extends Service {
         Playback playback = Playback.current;
         if (playback == null) {
             stopSelf();
-        } else if (press != null && !press.equals(CAR)) {
+        } else if (press != null && !press.equals(CAR) && !press.equals(FRONT)) {
             MediaController.TransportControls keys =
                     playback.session.getController().getTransportControls();
             switch (press) {
@@ -100,6 +109,17 @@ public final class PlaybackService extends Service {
             // Android may refuse while the app is out of sight: the music must not stop for this.
             Log.w("Onda", "foreground refused", refused);
         }
+        stayAwake(playback);
+    }
+
+    /** Asking again for the foreground from out of sight could lose it: only the card changes. */
+    private void update() {
+        Playback playback = Playback.current;
+        getSystemService(NotificationManager.class).notify(ID, picture(playback));
+        stayAwake(playback);
+    }
+
+    private void stayAwake(Playback playback) {
         if (playback != null && playback.playing) awake.acquire();
         else if (awake.isHeld()) awake.release();
     }

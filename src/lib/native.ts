@@ -18,6 +18,7 @@ interface NativeBridge {
   stopped?(): void;
   /** Missing in the first versions. */
   version?(): string;
+  phone?(): string;
   /** Whether the car can wake Onda up when it comes back. Missing in the first versions. */
   meetsCar?(): boolean;
   askForCar?(): void;
@@ -48,6 +49,8 @@ export const isNative = bridge !== undefined;
 
 /** Version of the Android app, or nothing in those that could not tell yet. */
 export const appVersion = () => bridge?.version?.() ?? "";
+/** Model and version of Android, for the diary. */
+export const phoneName = () => bridge?.phone?.() ?? "";
 
 const base = `${import.meta.env.BASE_URL}__onda/`;
 

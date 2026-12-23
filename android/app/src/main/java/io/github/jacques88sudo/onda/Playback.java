@@ -20,8 +20,6 @@ import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
 
-import java.util.Locale;
-
 /** What the phone, the headphones and the car know about the music, and what they ask of it. */
 final class Playback {
     interface Remote {
@@ -203,7 +201,32 @@ final class Playback {
         // Whoever presses a button decides, whatever was about to happen.
         wait++;
         awake.acquire(15_000);
-        remote.press(action, value);
+        if (!action.equals("play") || playing || !toFront()) {
+            remote.press(action, value);
+            return;
+        }
+        // Being in the foreground counts only once Android has taken note of it.
+        int mine = wait;
+        later.postDelayed(
+                () -> {
+                    if (mine == wait) remote.press(action, value);
+                },
+                300);
+    }
+
+    /**
+     * Ten minutes after a pause Android takes the service away from the foreground, and from
+     * then on refuses the sound to whoever is out of sight: it has to go back there first.
+     * False if it was there already.
+     */
+    boolean toFront() {
+        PlaybackService service = PlaybackService.running;
+        if (service != null && service.inFront()) return false;
+        remote.note("Onda torna in primo piano prima di suonare");
+        if (!PlaybackService.wake(context, PlaybackService.FRONT)) {
+            remote.note("Android non lascia tornare Onda in primo piano");
+        }
+        return true;
     }
 
     private static boolean wireless(AudioDeviceInfo device) {
@@ -365,13 +388,10 @@ final class Playback {
                         .build());
         session.setActive(!none);
         listen(now);
-        if (now && PlaybackService.running == null) {
-            try {
-                context.startForegroundService(new Intent(context, PlaybackService.class));
-            } catch (IllegalStateException refused) {
-                // Android may refuse while the app is out of sight: the music still starts.
-                Log.w("Onda", String.format(Locale.ROOT, "service refused: %s", refused));
-            }
+        PlaybackService service = PlaybackService.running;
+        // Android may refuse while the app is out of sight: the music still starts.
+        if (changed && now && (service == null || !service.inFront())) {
+            PlaybackService.wake(context, PlaybackService.FRONT);
         } else if (changed) {
             PlaybackService.refresh();
         }

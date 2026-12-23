@@ -278,7 +278,14 @@ final class Player {
                         reopen(true);
                     } else {
                         note("play senza effetto, riprovo");
-                        web.evaluateJavascript(script, null);
+                        playback.toFront();
+                        main.postDelayed(
+                                () -> {
+                                    if (mine == presses && web != null && !playback.playing) {
+                                        web.evaluateJavascript(script, null);
+                                    }
+                                },
+                                300);
                     }
                 },
                 6000);
@@ -414,6 +421,11 @@ final class Player {
         @JavascriptInterface
         public String version() {
             return BuildConfig.VERSION_NAME;
+        }
+
+        @JavascriptInterface
+        public String phone() {
+            return Build.MODEL + ", Android " + Build.VERSION.RELEASE;
         }
 
         /** Whether the car can wake Onda up when it comes back. */
