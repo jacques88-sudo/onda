@@ -1,21 +1,5 @@
-
-FAILURE: Build failed with an exception.
-
-* Where:
-Build file '/home/runner/work/onda/onda/android/app/build.gradle' line: 2
-
-* What went wrong:
-An exception occurred applying plugin request [id: 'com.android.application']
-> Failed to apply plugin 'com.android.internal.application'.
-   > Failed to create service 'com.android.build.gradle.internal.errors.AndroidProblemReporterProvider_ca5e2df5-f4c6-497e-bb2b-806896547ebd'.
-      > Could not create an instance of type com.android.build.gradle.internal.errors.AndroidProblemReporterProvider.
-         > Could not create service of type InternalProblems using ProblemsBuildTreeServices.createInternalProblems().
-            > Plugin 'com.android.internal.application' relies on 'org.gradle.api.problems.internal.InternalProblems', a Gradle internal API that was removed in Gradle 9.6.0. Update the plugin to a version that no longer uses Gradle internal APIs, or use Gradle 9.5. For more information, please refer to https://docs.gradle.org/9.9.4/userguide/upgrading_version_9.html#agp_8x_incompatible in the Gradle documentation.
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
-
-BUILD FAILED in 37s
+Note: /home/runner/work/onda/onda/android/app/src/main/java/io/github/jacques88sudo/onda/MainActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: /home/runner/work/onda/onda/android/app/src/main/java/io/github/jacques88sudo/onda/MainActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Wrote HTML report to file:///home/runner/work/onda/onda/android/app/build/reports/lint-results-release.html
