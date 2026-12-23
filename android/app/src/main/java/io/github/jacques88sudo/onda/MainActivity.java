@@ -13,6 +13,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Base64;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -135,6 +136,7 @@ public final class MainActivity extends Activity {
 
     /** Hands a button pressed outside the app over to the site. */
     private void press(String action, double value) {
+        if (BuildConfig.DEBUG) Log.d("Onda", "press " + action);
         run(String.format(Locale.ROOT, "window.ondaMedia?.('%s', %f)", action, value));
     }
 

@@ -169,16 +169,17 @@ const playing = () => /PLAYING|^3$/.test(session().state);
   log("screen", sh("dumpsys power | grep mWakefulness=").trim());
   check("plays on with the screen off", playing() && session().about !== before, `${before} -> ${session().about}`);
   const press = async (code) => {
-    sh(`input keyevent ${code}`);
+    log("press", code, sh(`cmd media_session dispatch ${code}`).trim());
     await wait(2500);
   };
+  log("buttons go to", sh("dumpsys media_session | grep -i 'button session'").trim());
   const third = session().about;
-  await press(87);
+  await press("next");
   check("next from the car", playing() && session().about !== third, session().about);
-  await press(127);
+  await press("pause");
   check("pause from the car", !playing(), session().state);
   await wait(20000);
-  await press(126);
+  await press("play");
   check("play from the car, screen off", playing(), JSON.stringify(session()));
   sh("input keyevent 224");
   sh("wm dismiss-keyguard");
@@ -193,7 +194,6 @@ const playing = () => /PLAYING|^3$/.test(session().state);
     return a.currentTime;
   });
   check("seeks", seek > 15 && seek < 18, String(seek));
-  sh("am broadcast -a android.media.AUDIO_BECOMING_NOISY || true");
   sh("input keyevent 4");
   await wait(1000);
   sh("input keyevent 3");
@@ -202,7 +202,7 @@ const playing = () => /PLAYING|^3$/.test(session().state);
 
   // Taking the playlists along.
   page = await start();
-  await press(127);
+  await press("pause");
   await page.evaluate(() => {
     location.href = "/onda/settings";
   });
@@ -239,7 +239,7 @@ const playing = () => /PLAYING|^3$/.test(session().state);
   await page.getByRole("button", { name: "Riproduci", exact: true }).filter({ visible: true }).first().click();
   await wait(3000);
   check("plays without a connection", playing());
-  await press(127);
+  await press("pause");
 })()
   .catch((error) => {
     failed++;

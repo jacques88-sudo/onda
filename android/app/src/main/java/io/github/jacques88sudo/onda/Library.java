@@ -133,12 +133,14 @@ final class Library {
         if (range == null || !range.startsWith("bytes=")) {
             return new WebResourceResponse(type, null, 200, "OK", headers, stream);
         }
-        // The web view itself skips to the start of the range: the stream is always whole.
+        // The web view itself skips to the start of the range, but reads on to the end.
         String[] ends = range.substring(6).split("-", 2);
         long start = ends[0].isEmpty() ? 0 : Long.parseLong(ends[0]);
         long end = ends.length < 2 || ends[1].isEmpty() ? size - 1 : Long.parseLong(ends[1]);
-        headers.put("Content-Range", "bytes " + start + "-" + Math.min(end, size - 1) + "/" + size);
-        return new WebResourceResponse(type, null, 206, "Partial Content", headers, stream);
+        end = Math.min(end, size - 1);
+        headers.put("Content-Range", "bytes " + start + "-" + end + "/" + size);
+        return new WebResourceResponse(
+                type, null, 206, "Partial Content", headers, new Piece(stream, end + 1));
     }
 
     private static Map<String, String> headers() {
