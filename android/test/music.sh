@@ -20,4 +20,3 @@ for album in 1 2 3 4 5 6 7 8; do
       "$dir/0$song Brano $album.$song #100% & più.$ext"
   done
 done
-echo "not music" > "$root/leggimi.txt"

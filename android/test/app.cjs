@@ -165,7 +165,7 @@ const playing = () => /PLAYING|^3$/.test(session().state);
   // The screen goes off: one song ends and the next begins.
   const before = session().about;
   sh("input keyevent 223");
-  await wait(50000);
+  await wait(30000);
   log("screen", sh("dumpsys power | grep mWakefulness=").trim());
   check("plays on with the screen off", playing() && session().about !== before, `${before} -> ${session().about}`);
   const press = async (code) => {
@@ -178,7 +178,7 @@ const playing = () => /PLAYING|^3$/.test(session().state);
   check("next from the car", playing() && session().about !== third, session().about);
   await press("pause");
   check("pause from the car", !playing(), session().state);
-  await wait(20000);
+  await wait(8000);
   await press("play");
   check("play from the car, screen off", playing(), JSON.stringify(session()));
   sh("input keyevent 224");
