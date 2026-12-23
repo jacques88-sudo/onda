@@ -1,6 +1,7 @@
 /**
- * Drives the app on an emulated phone, as the listener would. Three parts, each in a process of
- * its own: "first" installs and listens, "again" and "offline" open the app a second time.
+ * Drives the app on an emulated phone, as the listener would. Each part starts from an empty
+ * phone: "first" installs and listens, "again" and "offline" open the app a second time,
+ * "published" tries the app as it is given out.
  */
 const { _android } = require("playwright-core");
 const { execFileSync } = require("node:child_process");
@@ -11,8 +12,9 @@ const path = require("node:path");
 const [part, music, out] = process.argv.slice(2);
 const APP = "io.github.jacques88sudo.onda";
 const site = path.resolve("dist");
-const sh = (command) => execFileSync("adb", ["shell", command], { encoding: "utf8" });
-const adb = (...args) => execFileSync("adb", args, { encoding: "utf8" });
+const run = { encoding: "utf8", timeout: 60000 };
+const sh = (command) => execFileSync("adb", ["shell", command], run);
+const adb = (...args) => execFileSync("adb", args, run);
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const log = (...parts) => console.log(...parts);
 
@@ -113,10 +115,27 @@ async function again(page, tracks) {
   sh("cmd media_session dispatch pause");
 }
 
+/** Copies the music on the phone, as from a computer. */
+async function fill() {
+  // Just after starting, the phone is not always ready to take files.
+  for (let tries = 0; ; tries++) {
+    try {
+      adb("push", music, "/sdcard/");
+      break;
+    } catch (error) {
+      if (tries === 10) throw error;
+      await wait(5000);
+    }
+  }
+  sh("content call --uri content://media --method scan_volume --arg external_primary");
+  await wait(3000);
+  log("files", sh("find /sdcard/Music -name '*.mp3' -o -name '*.flac' | wc -l").trim());
+}
+
 /** The app as it is given out, with the published site. */
 async function published() {
-  adb("uninstall", APP);
-  adb("install", "/tmp/release.apk");
+  await fill();
+  adb("install", "android/app/build/outputs/apk/release/try.apk");
   sh(`am start -W -n ${APP}/.MainActivity`);
   check("published: asks for the music", await tap(/permission_allow_button"/, 25));
   await wait(12000);
@@ -125,31 +144,23 @@ async function published() {
 }
 
 (async () => {
-  if (part === "published") return published();
   fs.mkdirSync(out, { recursive: true });
+  if (part === "published") return published();
   server.listen(8123);
-  if (part === "offline") adb("reverse", "--remove-all");
-  else adb("reverse", "tcp:8123", "tcp:8123");
-  if (part === "first") {
-    // Just after starting, the phone is not always ready to take files.
-    for (let tries = 0; ; tries++) {
-      try {
-        adb("push", music, "/sdcard/");
-        break;
-      } catch (error) {
-        if (tries === 10) throw error;
-        await wait(5000);
-      }
-    }
-    sh("content call --uri content://media --method scan_volume --arg external_primary");
-    await wait(3000);
-    log("files", sh("find /sdcard/Music -name '*.mp3' -o -name '*.flac' | wc -l").trim());
-    adb("install", "-r", "android/app/build/outputs/apk/debug/app-debug.apk");
-    adb("logcat", "-c");
-  } else {
+  adb("reverse", "tcp:8123", "tcp:8123");
+  await fill();
+  adb("install", "-r", "android/app/build/outputs/apk/debug/app-debug.apk");
+  adb("logcat", "-c");
+  if (part !== "first") {
+    // The first time, left alone to read the music.
+    sh(`pm grant ${APP} android.permission.READ_MEDIA_AUDIO`);
+    sh(`am start -W -n ${APP}/.MainActivity`);
+    await wait(30000);
+    shot(`7-${part}`);
     sh(`am force-stop ${APP}`);
+    if (part === "offline") adb("reverse", "--remove-all");
   }
-  let [device] = await _android.devices();
+  const [device] = await _android.devices();
   log("webview", sh("dumpsys webviewupdate | grep -i 'current webview'").trim());
 
   const start = async () => {
