@@ -1,10 +1,16 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 1.2 MB/s (8358447 bytes in 6.928s)
+ls: /sdcard/Music: No such file or directory
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 14.7 MB/s (8358447 bytes in 0.544s)
+adb: error: failed to read copy response: EOF
+not ready Command failed: adb push /tmp/Music /sdcard/
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
+/tmp/Music/: 40 files pushed, 0 skipped. 1.4 MB/s (8358447 bytes in 5.522s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
 OK   keeps the site on the phone workbox-precache-v2-http://localhost:8123/onda/ 112
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 73.2 MB/s (206087 bytes in 0.003s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 4.1 MB/s (206525 bytes in 0.049s)
 OK   opens again without asking 40
 OK   plays 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 34.5 MB/s (230403 bytes in 0.006s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 3.2 MB/s (230200 bytes in 0.068s)
 ALL GOOD

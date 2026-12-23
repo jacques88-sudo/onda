@@ -1,45 +1,43 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 1.0 MB/s (8358447 bytes in 7.614s)
+ls: /sdcard/Music: No such file or directory
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
+[  0%] /sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac: 21%
+not ready Command failed: adb push /tmp/Music /sdcard/
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
+/tmp/Music/: 40 files pushed, 0 skipped. 2.5 MB/s (8358447 bytes in 3.135s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 23.9 MB/s (182689 bytes in 0.007s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 1.9 MB/s (143387 bytes in 0.072s)
 OK   asks for the music by itself 
 OK   asks nothing else 
 OK   reads every song 40
-OK   reads the tags {"title":"Brano 3.5 #100% & più","artist":"Artista 3","album":"Album è 3","genres":["Pop"],"duration_seconds":25,"track_no":5,"year":1983,"mime_type":"audio/flac","size_bytes":313330,"cover_id":"168e84c03cd999d40a3074705b5da6a4ccf0a2633db5ec5c2909e0f19462c42a","id":"342e763e-c871-4141-a9ab-eb6cec9a3fe3","cover_checked":true,"liked":false,"created_at":1798035782000,"path":"Stranieri/A/Artista 3/Album è 3_/05 Brano 3.5 #100% & più.flac","file_modified":1798035782000}
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 128.7 MB/s (211053 bytes in 0.002s)
+OK   reads the tags {"title":"Brano 3.5 #100% & più","artist":"Artista 3","album":"Album è 3","genres":["Pop"],"duration_seconds":25,"track_no":5,"year":1983,"mime_type":"audio/flac","size_bytes":313330,"cover_id":"168e84c03cd999d40a3074705b5da6a4ccf0a2633db5ec5c2909e0f19462c42a","id":"42cecfba-31d6-409c-bdbf-afd76b7dc94f","cover_checked":true,"liked":false,"created_at":1798040062000,"path":"Stranieri/A/Artista 3/Album è 3_/05 Brano 3.5 #100% & più.flac","file_modified":1798040062000}
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 102.7 MB/s (212466 bytes in 0.002s)
 CONSOLE Failed to load resource: the server responded with a status of 403 (Forbidden)
 OK   serves files {"whole":313330,"size":313330,"part":true,"range":true,"got":4000,"at":311,"told":"bytes 1000-4999/313330","length":"4000","status":206,"out":403}
-OK   plays 1322 ms [{"at":0.128411,"of":22.047347,"src":"02 Brano 1.2 #100% & più.mp3"}]
-OK   tells Android {"state":"PLAYING","about":"Brano 1.2 #100% & più, Artista 1, Album è 1"}
+OK   plays 1433 ms [{"at":0.134994,"of":23.04,"src":"03 Brano 1.3 #100% & più.mp3"}]
+OK   tells Android {"state":"PLAYING","about":"Brano 1.3 #100% & più, Artista 1, Album è 1"}
 OK   stays in the foreground isForeground=true foregroundId=1 types=0x00000002 foregroundNoti=Notification(channel=music shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE|NO_DISMISS color=0x00000000 category=transport actions=3 vis=PUBLIC)
 focus Audio Focus stack entries (last is top of stack):
-  source:android.os.BinderProxy@bb7ea23 -- pack: io.github.jacques88sudo.onda -- client: android.media.AudioManager@eaed293org.chromium.content.browser.AudioFocusDelegate@54aa2d0 -- gain: GAIN -- flags:  -- loss: none -- notified: true -- limbofalse -- uid: 10209 -- attr: AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null -- sdk:36
+  source:android.os.BinderProxy@71a31e9 -- pack: io.github.jacques88sudo.onda -- client: android.media.AudioManager@7b1365borg.chromium.content.browser.AudioFocusDelegate@a660ef8 -- gain: GAIN -- flags:  -- loss: none -- notified: true -- limbofalse -- uid: 10209 -- attr: AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null -- sdk:36
 
 
 No external focus policy
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 32.2 MB/s (230565 bytes in 0.007s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 12.9 MB/s (232690 bytes in 0.017s)
-screen mWakefulness=Asleep
-OK   plays on with the screen off Brano 1.2 #100% & più, Artista 1, Album è 1 -> Brano 1.5 #100% & più, Artista 1, Album è 1
-buttons go to Media button session is io.github.jacques88sudo.onda/Onda/7 (userId=0)
-press next 
-OK   next from the car Brano 1.3 #100% & più, Artista 1, Album è 1
-press pause 
-OK   pause from the car PAUSED
-press play 
-OK   play from the car, screen off {"state":"PLAYING","about":"Brano 1.3 #100% & più, Artista 1, Album è 1"}
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 163.7 MB/s (245904 bytes in 0.001s)
-OK   seeks 16.312385
-OK   plays behind other apps 
-Warning: Activity not started, its current task has been brought to the front
-OK   receives a shared song http://localhost:8123/onda/discover?tab=wanted
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 11.9 MB/s (181598 bytes in 0.015s)
-press pause 
-OK   saves the backup among the downloads total 44
--rwxrwx--- 1 u0_a191 media_rw 36923 2026-12-23 14:27 onda-informazioni-2026-12-23.zip
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 92.9 MB/s (83350 bytes in 0.001s)
-OK   chooses a file 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 41.3 MB/s (281914 bytes in 0.007s)
-OK   brings the backup back 
-ALL GOOD
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 34.1 MB/s (230609 bytes in 0.006s)
+no picture 4-controls Command failed: adb pull /data/local/tmp/s.png out/4-controls.png
+adb: device offline
+STOPPED Error: Command failed: adb shell cmd statusbar collapse
+adb: device offline
+
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at checkExecSyncError (node:child_process:1010:11)
+    at execFileSync (node:child_process:1046:15)
+    at sh (/home/runner/work/onda/onda/android/test/app.cjs:16:25)
+    at /home/runner/work/onda/onda/android/test/app.cjs:558:3
+adb: device offline
+no picture stopped-first Command failed: adb shell screencap -p /data/local/tmp/s.png
+adb: device offline
+
+- waiting for device -
+1 FAILED
