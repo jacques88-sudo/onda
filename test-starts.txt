@@ -1,7 +1,6 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 1.7 MB/s (8358447 bytes in 4.558s)
+/tmp/Music/: 40 files pushed, 0 skipped. 1.8 MB/s (8358447 bytes in 4.419s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
-FAIL answers after 1 times
-FAIL opens many times 2675
-2 FAILED
+OK   opens many times 3396 1751 2132 2218 1605 1468 1652 1629 1061 1640 1772 1453 1724 1223 1474 1776 1513
+ALL GOOD
