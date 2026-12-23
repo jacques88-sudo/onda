@@ -623,7 +623,7 @@ async function youtube(page, tracks) {
       .getByRole("region", { name: "Ascolto della lista" })
       .innerText({ timeout: 3000 })
       .catch((e) => `none ${e.message.slice(0, 80)}`);
-  await page.getByRole("button", { name: "Ascolta tutti" }).tap();
+  await page.getByRole("button", { name: "Ascolta tutti" }).click();
   for (let i = 0; i < 24; i++) {
     await wait(3000);
     const inside = [];
@@ -648,7 +648,7 @@ async function youtube(page, tracks) {
   await wait(3000);
   log("after home", (await at()).replace(/\s+/g, " "), await page.getByRole("button", { name: "Riprendi" }).count());
   shot("y-home");
-  await page.getByRole("button", { name: "Riprendi" }).tap().catch((e) => log(e.message.slice(0, 100)));
+  await page.getByRole("button", { name: "Riprendi" }).click().catch((e) => log(e.message.slice(0, 100)));
   await wait(5000);
   shot("y-again");
 }
