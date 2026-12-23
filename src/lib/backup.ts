@@ -5,6 +5,7 @@ import type { ArtistInfo, PlayEvent, Playlist, PlayStat, Track } from "@/lib/db"
 import { getTrackFile } from "@/lib/folder";
 import { duplicateIndex } from "@/lib/music";
 import { isNative, saveToDownloads } from "@/lib/native";
+import { normalizePlaylistCovers, PLAYLIST_COVERS } from "@/lib/playlist-covers";
 
 export const MANIFEST = "onda-backup.json";
 /** Without a "save as" window the backup is split into files a phone can hold in memory. */
@@ -112,6 +113,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
     smart,
     ready,
     lyrics,
+    playlistCovers,
     history,
   ] = await Promise.all([
     db.listTracks(),
@@ -126,6 +128,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
     db.getSetting("smart-playlists"),
     db.getSetting("ready-playlists"),
     db.getSetting("online-lyrics"),
+    db.getSetting(PLAYLIST_COVERS),
     db.listHistory(),
   ]);
   return {
@@ -145,6 +148,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
       ...(smart ? { "smart-playlists": smart } : {}),
       ...(ready ? { "ready-playlists": ready } : {}),
       ...(lyrics !== undefined ? { "online-lyrics": lyrics } : {}),
+      ...(playlistCovers ? { [PLAYLIST_COVERS]: playlistCovers } : {}),
       ...(sound ? { sound } : {}),
       ...(home ? { home } : {}),
       ...(playback ? { playback } : {}),
@@ -171,6 +175,8 @@ export async function exportBackup(
   const coverIds = new Set<string>();
   for (const track of manifest.tracks) if (track.cover_id) coverIds.add(track.cover_id);
   for (const artist of manifest.artists) if (artist.image_id) coverIds.add(artist.image_id);
+  const chosen = normalizePlaylistCovers(manifest.settings[PLAYLIST_COVERS]);
+  for (const id of Object.values(chosen)) coverIds.add(id);
 
   const items: Item[] = [...coverIds].map((id) => ({
     name: `covers/${id}`,
@@ -463,6 +469,11 @@ export async function restoreBackup(files: File[], onProgress: Progress): Promis
       "online-lyrics",
     ]) {
       if (manifest.settings[key] !== undefined) await db.setSetting(key, manifest.settings[key]);
+    }
+    const chosen = normalizePlaylistCovers(manifest.settings[PLAYLIST_COVERS]);
+    for (const [playlist, picture] of Object.entries(chosen)) {
+      const coverId = await ensureCover(picture);
+      if (coverId) await db.setPlaylistCover(playlist, coverId);
     }
     return result;
   } finally {

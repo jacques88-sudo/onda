@@ -1,5 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { toast } from "sonner";
 
 import * as db from "@/lib/db";
@@ -102,7 +110,10 @@ export function useLibraryActions() {
         }, "Non sono riuscito ad aggiornare i preferiti."),
       updateTrack: (
         id: string,
-        patch: Pick<Track, "title" | "artist" | "album"> & { genres?: string[]; year?: number | null },
+        patch: Pick<Track, "title" | "artist" | "album"> & {
+          genres?: string[];
+          year?: number | null;
+        },
       ) =>
         guard(async () => {
           await db.editTracks([id], patch);
@@ -110,7 +121,10 @@ export function useLibraryActions() {
           return true;
         }, "Non sono riuscito a salvare le modifiche."),
       /** Changes the same information on several tracks at once. */
-      updateTracks: (ids: string[], patch: Partial<Pick<Track, "artist" | "album" | "genres" | "year">>) =>
+      updateTracks: (
+        ids: string[],
+        patch: Partial<Pick<Track, "artist" | "album" | "genres" | "year">>,
+      ) =>
         guard(async () => {
           await db.editTracks(ids, patch);
           await refresh("tracks");
@@ -129,6 +143,25 @@ export function useLibraryActions() {
           await refresh("tracks", "covers");
           toast.success("Copertina cambiata");
           return true;
+        }, "Non sono riuscito a cambiare la copertina.");
+      },
+      /** The playlist is gone: its picture, if chosen, goes too. */
+      forgetPlaylistCover: async (id: string) => {
+        await db.setPlaylistCover(id, null).catch(() => undefined);
+        await refresh("settings", "covers");
+      },
+      /** A picture of the listener, one that is already here (by its key), or none. */
+      setPlaylistCover: async (id: string, picture: Blob | string | null) => {
+        const jpeg = picture instanceof Blob ? await toCoverJpeg(picture) : null;
+        if (picture instanceof Blob && !jpeg) {
+          toast.error("Non riesco a leggere questa immagine. Prova con una foto JPG o PNG.");
+          return;
+        }
+        await guard(async () => {
+          const coverId = jpeg ? await db.putCover(jpeg) : (picture as string | null);
+          await db.setPlaylistCover(id, coverId);
+          await refresh("settings", "covers");
+          toast.success("Copertina cambiata");
         }, "Non sono riuscito a cambiare la copertina.");
       },
       deleteTrack: (track: Track) =>
@@ -153,7 +186,8 @@ export function useLibraryActions() {
       deletePlaylist: (id: string) =>
         guard(async () => {
           await db.deletePlaylist(id);
-          await refresh("playlists");
+          await db.setPlaylistCover(id, null);
+          await refresh("playlists", "settings", "covers");
           return true;
         }, "Non sono riuscito a eliminare la playlist."),
       addToPlaylist: (playlist: Pick<Playlist, "id" | "name">, trackIds: string[]) =>
@@ -284,8 +318,5 @@ export function useArtistInfo(name: string) {
 
 export function useArtistImages(): Record<string, string | null> {
   const { data } = useQuery(artistInfoQueryOptions);
-  return useMemo(
-    () => Object.fromEntries((data ?? []).map((a) => [a.key, a.image_id])),
-    [data],
-  );
+  return useMemo(() => Object.fromEntries((data ?? []).map((a) => [a.key, a.image_id])), [data]);
 }

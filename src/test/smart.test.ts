@@ -1,3 +1,4 @@
+import { normalizePlaylistCovers } from "@/lib/playlist-covers";
 import { describe, expect, it } from "vitest";
 
 import type { Track } from "@/lib/music";
@@ -77,5 +78,13 @@ describe("playlist intelligenti", () => {
     const all = [ken, song("x", "Disney", 1994)];
     const mine = READY_MADE.find((p) => p.id === "pruzzifrugola");
     expect(mine && smartTracks(mine, all, [], now).map((t) => t.id)).toEqual(["x"]);
+  });
+});
+
+describe("copertine delle playlist", () => {
+  it("tiene solo le scelte leggibili", () => {
+    expect(normalizePlaylistCovers({ natale: "abc", rotta: 3 })).toEqual({ natale: "abc" });
+    expect(normalizePlaylistCovers(null)).toEqual({});
+    expect(normalizePlaylistCovers(["x"])).toEqual({});
   });
 });

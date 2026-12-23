@@ -1,5 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 
+import { normalizePlaylistCovers, PLAYLIST_COVERS } from "@/lib/playlist-covers";
+
 export interface Track {
   id: string;
   title: string;
@@ -316,12 +318,27 @@ async function dropCoverIfUnused(coverId: string): Promise<void> {
   const [tracks, artists] = await Promise.all([db.getAll("tracks"), db.getAll("artists")]);
   if (tracks.some((t) => t.cover_id === coverId)) return;
   if (artists.some((a) => a.image_id === coverId)) return;
+  const chosen = normalizePlaylistCovers(await db.get("settings", PLAYLIST_COVERS));
+  if (Object.values(chosen).includes(coverId)) return;
   await db.delete("covers", coverId);
   const url = coverUrls.get(coverId);
   if (url) {
     URL.revokeObjectURL(url);
     coverUrls.delete(coverId);
   }
+}
+
+/** Gives a playlist a picture, or takes back its own when there is none. */
+export async function setPlaylistCover(id: string, coverId: string | null): Promise<void> {
+  const db = await getDb();
+  const tx = db.transaction("settings", "readwrite");
+  const covers = normalizePlaylistCovers(await tx.store.get(PLAYLIST_COVERS));
+  const old = covers[id];
+  if (coverId) covers[id] = coverId;
+  else delete covers[id];
+  await tx.store.put(covers, PLAYLIST_COVERS);
+  await tx.done;
+  if (old && old !== coverId) await dropCoverIfUnused(old);
 }
 
 /** Links for every stored picture, keyed by cover key. A link stays the same once made. */

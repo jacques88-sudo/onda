@@ -1,5 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Clock, Flame, Heart, ListFilter, ListMusic, Plus, Sparkles, Wand2, Zap } from "lucide-react";
+import {
+  Clock,
+  Flame,
+  Heart,
+  ListFilter,
+  ListMusic,
+  Plus,
+  Sparkles,
+  Wand2,
+  Zap,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Cover } from "@/components/Cover";
@@ -8,7 +18,7 @@ import { ListSkeleton, Page, PageTitle } from "@/components/PageParts";
 import { SmartEditor } from "@/components/SmartEditor";
 import { Button } from "@/components/ui/button";
 import { useLibraryActions, usePlaylists, usePlays, useTracks } from "@/hooks/use-library";
-import { useSmartPlaylists } from "@/hooks/use-settings";
+import { usePlaylistCovers, useSmartPlaylists } from "@/hooks/use-settings";
 import { buildMixes } from "@/lib/mixes";
 import { AUTO_PLAYLISTS, countLabel, type AutoPlaylistKind } from "@/lib/music";
 import { describeSmart, smartTracks } from "@/lib/smart";
@@ -19,9 +29,15 @@ export const Route = createFileRoute("/playlists/")({
   head: () => ({
     meta: [
       { title: "Playlist — Onda" },
-      { name: "description", content: "Le tue playlist e i brani preferiti su Onda, salvati sul tuo dispositivo." },
+      {
+        name: "description",
+        content: "Le tue playlist e i brani preferiti su Onda, salvati sul tuo dispositivo.",
+      },
       { property: "og:title", content: "Playlist — Onda" },
-      { property: "og:description", content: "Crea playlist con i tuoi brani e ascoltale quando vuoi." },
+      {
+        property: "og:description",
+        content: "Crea playlist con i tuoi brani e ascoltale quando vuoi.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -40,6 +56,7 @@ function Playlists() {
   const byId = useMemo(() => new Map(tracks.map((t) => [t.id, t])), [tracks]);
   const liked = tracks.filter((t) => t.liked).length;
   const plays = usePlays();
+  const covers = usePlaylistCovers();
   const mixes = useMemo(() => buildMixes(tracks, plays), [tracks, plays]);
 
   return (
@@ -48,7 +65,12 @@ function Playlists() {
         title="Playlist"
         subtitle="Salvate su questo dispositivo"
         action={
-          <Button type="button" variant="secondary" className="rounded-full" onClick={() => setCreating(true)}>
+          <Button
+            type="button"
+            variant="secondary"
+            className="rounded-full"
+            onClick={() => setCreating(true)}
+          >
             <Plus /> Nuova
           </Button>
         }
@@ -83,7 +105,11 @@ function Playlists() {
                   params={{ playlistId: p.id }}
                   className="flex items-center gap-4 rounded-2xl bg-card p-3 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <Cover coverId={first?.cover_id} seed={p.name} className="size-16 rounded-xl" />
+                  <Cover
+                    coverId={covers[p.id] ?? first?.cover_id}
+                    seed={p.name}
+                    className="size-16 rounded-xl"
+                  />
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{p.name}</span>
                     <span className="block text-sm text-muted-foreground">
@@ -113,8 +139,8 @@ function Playlists() {
         </div>
         {smart.length === 0 ? (
           <p className="text-sm text-pretty text-muted-foreground">
-            Scegli tu le regole, per esempio rock anni Novanta che non ascolti da un mese. La playlist
-            si aggiorna da sola.
+            Scegli tu le regole, per esempio rock anni Novanta che non ascolti da un mese. La
+            playlist si aggiorna da sola.
           </p>
         ) : (
           <ul className="grid gap-2 sm:grid-cols-2">
@@ -125,9 +151,13 @@ function Playlists() {
                   params={{ smartId: p.id }}
                   className="flex items-center gap-4 rounded-2xl bg-card p-3 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
-                    <ListFilter className="size-6" />
-                  </span>
+                  {covers[p.id] ? (
+                    <Cover coverId={covers[p.id]} seed={p.name} className="size-12 rounded-xl" />
+                  ) : (
+                    <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
+                      <ListFilter className="size-6" />
+                    </span>
+                  )}
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{p.name}</span>
                     <span className="block truncate text-sm text-muted-foreground">
@@ -153,9 +183,17 @@ function Playlists() {
                 params={{ kind }}
                 className="flex items-center gap-4 rounded-2xl bg-card p-3 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
-                  <Icon className="size-6" />
-                </span>
+                {covers[kind] ? (
+                  <Cover
+                    coverId={covers[kind]}
+                    seed={AUTO_PLAYLISTS[kind].name}
+                    className="size-12 rounded-xl"
+                  />
+                ) : (
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
+                    <Icon className="size-6" />
+                  </span>
+                )}
                 <span className="min-w-0">
                   <span className="block truncate font-semibold">{AUTO_PLAYLISTS[kind].name}</span>
                   <span className="block truncate text-sm text-muted-foreground">
@@ -182,8 +220,12 @@ function Playlists() {
                   params={{ kind: mix.id }}
                   className="flex items-center gap-4 rounded-2xl bg-card p-3 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  {mix.tracks[0]?.cover_id ? (
-                    <Cover coverId={mix.tracks[0].cover_id} seed={mix.name} className="size-12 rounded-xl" />
+                  {(covers[mix.id] ?? mix.tracks[0]?.cover_id) ? (
+                    <Cover
+                      coverId={covers[mix.id] ?? mix.tracks[0]?.cover_id}
+                      seed={mix.name}
+                      className="size-12 rounded-xl"
+                    />
                   ) : (
                     <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
                       <Wand2 className="size-6" />

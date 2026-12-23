@@ -3,10 +3,10 @@ import { ListMusic, SlidersHorizontal, Trash2 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { Cover } from "@/components/Cover";
 import { BackLink, CollectionHeader, EmptyState, ListSkeleton, Page } from "@/components/PageParts";
 import { SmartEditor } from "@/components/SmartEditor";
-import { TrackList } from "@/components/TrackList";
+import { PlaylistCover } from "@/components/PlaylistCover";
+import { SearchableTracks } from "@/components/SearchableTracks";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,7 +18,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { usePlays, useTracks } from "@/hooks/use-library";
+import { useLibraryActions, usePlays, useTracks } from "@/hooks/use-library";
 import { useSmartPlaylists } from "@/hooks/use-settings";
 import type { Track } from "@/lib/music";
 import { songKey } from "@/lib/discover";
@@ -36,6 +36,7 @@ function SmartPage() {
   const navigate = Route.useNavigate();
   const { tracks, isLoading } = useTracks();
   const plays = usePlays();
+  const actions = useLibraryActions();
   const [playlists, save, ready] = useSmartPlaylists();
   const latest = useRef(playlists);
   latest.current = playlists;
@@ -66,14 +67,7 @@ function SmartPage() {
       ) : (
         <>
           <CollectionHeader
-            cover={
-              <Cover
-                coverId={list.find((t) => t.cover_id)?.cover_id}
-                seed={playlist.name}
-                priority
-                className="w-44 rounded-3xl shadow-2xl sm:w-52"
-              />
-            }
+            cover={<PlaylistCover id={playlist.id} name={playlist.name} tracks={list} />}
             eyebrow="Playlist intelligente"
             title={playlist.name}
             {...(playlist.name === describeSmart(playlist)
@@ -108,7 +102,7 @@ function SmartPage() {
               text="Nessun brano segue tutte le regole in questo momento. Cambiale, oppure torna più avanti."
             />
           ) : (
-            <TrackList
+            <SearchableTracks
               tracks={list}
               onExclude={(track) => {
                 const excluded = [...playlist.excluded, songKey(track.artist, track.title)];
@@ -149,6 +143,7 @@ function SmartPage() {
                   className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   onClick={async () => {
                     await save(playlists.filter((p) => p.id !== playlist.id));
+                    await actions.forgetPlaylistCover(playlist.id);
                     await navigate({ to: "/playlists" });
                   }}
                 >

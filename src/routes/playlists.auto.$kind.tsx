@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ListMusic } from "lucide-react";
 import { useMemo } from "react";
 
-import { Cover } from "@/components/Cover";
 import { BackLink, CollectionHeader, EmptyState, ListSkeleton, Page } from "@/components/PageParts";
-import { TrackList } from "@/components/TrackList";
+import { PlaylistCover } from "@/components/PlaylistCover";
+import { SearchableTracks } from "@/components/SearchableTracks";
 import { usePlays, useTracks } from "@/hooks/use-library";
 import { buildMixes } from "@/lib/mixes";
 import { AUTO_PLAYLISTS, autoPlaylistTracks, isAutoPlaylist } from "@/lib/music";
@@ -15,7 +15,10 @@ export const Route = createFileRoute("/playlists/auto/$kind")({
     return {
       meta: [
         { title: `${name} — Onda` },
-        { name: "description", content: `${name}: una playlist che Onda tiene aggiornata da sola con i tuoi ascolti.` },
+        {
+          name: "description",
+          content: `${name}: una playlist che Onda tiene aggiornata da sola con i tuoi ascolti.`,
+        },
         { property: "og:title", content: `${name} — Onda` },
         { property: "og:description", content: "Playlist automatica della tua libreria su Onda." },
         { property: "og:type", content: "music.playlist" },
@@ -57,14 +60,7 @@ function AutoPlaylistPage() {
       ) : (
         <>
           <CollectionHeader
-            cover={
-              <Cover
-                coverId={found.tracks[0]?.cover_id}
-                seed={found.name}
-                priority
-                className="w-48 rounded-3xl shadow-2xl sm:w-56"
-              />
-            }
+            cover={<PlaylistCover id={kind} name={found.name} tracks={found.tracks} />}
             eyebrow={found.eyebrow}
             title={found.name}
             subtitle={found.text}
@@ -77,7 +73,7 @@ function AutoPlaylistPage() {
               text="Questa playlist si riempie da sola man mano che ascolti la tua musica."
             />
           ) : (
-            <TrackList tracks={found.tracks} />
+            <SearchableTracks tracks={found.tracks} />
           )}
         </>
       )}

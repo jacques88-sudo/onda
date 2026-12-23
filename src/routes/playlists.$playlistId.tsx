@@ -5,7 +5,8 @@ import { useMemo, useState } from "react";
 import { Cover } from "@/components/Cover";
 import { NameDialog } from "@/components/NameDialog";
 import { BackLink, CollectionHeader, EmptyState, ListSkeleton, Page } from "@/components/PageParts";
-import { TrackList } from "@/components/TrackList";
+import { PlaylistCover } from "@/components/PlaylistCover";
+import { SearchableTracks } from "@/components/SearchableTracks";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,7 +35,10 @@ export const Route = createFileRoute("/playlists/$playlistId")({
   head: () => ({
     meta: [
       { title: "Playlist — Onda" },
-      { name: "description", content: "Una delle tue playlist su Onda, salvata sul tuo dispositivo." },
+      {
+        name: "description",
+        content: "Una delle tue playlist su Onda, salvata sul tuo dispositivo.",
+      },
       { property: "og:title", content: "Playlist — Onda" },
       { property: "og:description", content: "Ascolta la tua playlist su Onda." },
       { property: "og:type", content: "music.playlist" },
@@ -75,19 +79,18 @@ function PlaylistPage() {
       ) : (
         <>
           <CollectionHeader
-            cover={
-              <Cover
-                coverId={list.find((t) => t.cover_id)?.cover_id}
-                seed={playlist.name}
-                priority
-                className="w-44 rounded-3xl shadow-2xl sm:w-52"
-              />
-            }
+            cover={<PlaylistCover id={playlist.id} name={playlist.name} tracks={list} />}
             eyebrow="Playlist"
             title={playlist.name}
             tracks={list}
           >
-            <Button type="button" variant="secondary" size="lg" className="rounded-full px-5" onClick={() => setAdding(true)}>
+            <Button
+              type="button"
+              variant="secondary"
+              size="lg"
+              className="rounded-full px-5"
+              onClick={() => setAdding(true)}
+            >
               <Plus /> Aggiungi brani
             </Button>
             <Button
@@ -130,10 +133,15 @@ function PlaylistPage() {
               }
             />
           ) : (
-            <TrackList tracks={list} playlistId={playlist.id} />
+            <SearchableTracks tracks={list} playlistId={playlist.id} />
           )}
 
-          <AddTracksDialog open={adding} onOpenChange={setAdding} playlist={playlist} tracks={tracks} />
+          <AddTracksDialog
+            open={adding}
+            onOpenChange={setAdding}
+            playlist={playlist}
+            tracks={tracks}
+          />
 
           <NameDialog
             open={renaming}
@@ -158,7 +166,8 @@ function PlaylistPage() {
                 <AlertDialogAction
                   className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   onClick={async () => {
-                    if (await actions.deletePlaylist(playlist.id)) await navigate({ to: "/playlists" });
+                    if (await actions.deletePlaylist(playlist.id))
+                      await navigate({ to: "/playlists" });
                   }}
                 >
                   Elimina
@@ -220,7 +229,10 @@ function AddTracksDialog({
           <DialogDescription>Scegli i brani da mettere in "{playlist.name}".</DialogDescription>
         </DialogHeader>
         <div className="relative">
-          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          />
           <Input
             type="search"
             value={q}
@@ -250,7 +262,9 @@ function AddTracksDialog({
                   <Cover coverId={track.cover_id} seed={albumOf(track)} className="size-10" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{track.title}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{artistOf(track)}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {artistOf(track)}
+                    </span>
                   </span>
                   <span
                     aria-hidden

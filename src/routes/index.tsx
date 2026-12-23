@@ -7,7 +7,7 @@ import { ImportButton } from "@/components/ImportButton";
 import { ListSkeleton, Page } from "@/components/PageParts";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import { useArtistImages, usePlaylists, usePlays, useTracks } from "@/hooks/use-library";
-import { useHomeLayout } from "@/hooks/use-settings";
+import { useHomeLayout, usePlaylistCovers } from "@/hooks/use-settings";
 import { artistKey } from "@/lib/db";
 import { albumOf, artistOf, autoPlaylistTracks, countLabel, groupAlbums, groupArtists, type Track } from "@/lib/music";
 import { HOME_SECTIONS, type HomeSectionId } from "@/lib/settings";
@@ -62,6 +62,7 @@ function Home() {
   const [layout] = useHomeLayout();
   const { tracks, isLoading } = useTracks();
   const { playlists } = usePlaylists();
+  const covers = usePlaylistCovers();
   const images = useArtistImages();
   const albums = useMemo(() => groupAlbums(tracks).sort((a, b) =>
     Math.max(...b.tracks.map(t => t.created_at)) - Math.max(...a.tracks.map(t => t.created_at))), [tracks]);
@@ -84,7 +85,7 @@ function Home() {
         {playlists.slice(0, 4).map(playlist => {
           const first = playlist.trackIds.map(id => byId.get(id)).find(Boolean);
           return <Link key={playlist.id} to="/playlists/$playlistId" params={{ playlistId: playlist.id }} className="home-quick-card">
-            <Cover coverId={first?.cover_id} seed={playlist.name} className="size-14 rounded-none" /><span>{playlist.name}</span>
+            <Cover coverId={covers[playlist.id] ?? first?.cover_id} seed={playlist.name} className="size-14 rounded-none" /><span>{playlist.name}</span>
           </Link>;
         })}
         <Link to="/albums" className="home-quick-card"><span className="quick-art"><Disc3 /></span><span>Il tuo scaffale</span></Link>
@@ -127,7 +128,7 @@ function Home() {
             <li><Link to="/favorites" className="media-card"><span className="favorite-art"><Heart className="size-12 fill-current" /></span><p className="mt-3 font-semibold">Brani che ti piacciono</p><p className="text-sm text-muted-foreground">{countLabel(liked.length)}</p></Link></li>
             {playlists.map(playlist => {
               const first = playlist.trackIds.map(id => byId.get(id)).find(Boolean);
-              return <li key={playlist.id}><Link to="/playlists/$playlistId" params={{ playlistId: playlist.id }} className="media-card"><Cover coverId={first?.cover_id} seed={playlist.name} className="w-full" /><p className="mt-3 truncate font-semibold">{playlist.name}</p><p className="text-sm text-muted-foreground">{countLabel(playlist.trackIds.filter(id => byId.has(id)).length)}</p></Link></li>;
+              return <li key={playlist.id}><Link to="/playlists/$playlistId" params={{ playlistId: playlist.id }} className="media-card"><Cover coverId={covers[playlist.id] ?? first?.cover_id} seed={playlist.name} className="w-full" /><p className="mt-3 truncate font-semibold">{playlist.name}</p><p className="text-sm text-muted-foreground">{countLabel(playlist.trackIds.filter(id => byId.has(id)).length)}</p></Link></li>;
             })}
             {playlists.length === 0 && <li><Link to="/playlists" className="media-card"><span className="new-playlist-art"><Plus className="size-10" /></span><p className="mt-3 font-semibold">Crea una playlist</p><p className="text-sm text-muted-foreground">La musica, a modo tuo</p></Link></li>}
           </ul>

@@ -4,6 +4,11 @@ import { useCallback, useEffect, useMemo } from "react";
 import { getSetting, setSetting } from "@/lib/db";
 import type { Track } from "@/lib/music";
 import { normalizeDiscover, type DiscoverState } from "@/lib/discover";
+import {
+  normalizePlaylistCovers,
+  PLAYLIST_COVERS,
+  type PlaylistCovers,
+} from "@/lib/playlist-covers";
 import { normalizeSmart, readyToGive, type SmartPlaylist } from "@/lib/smart";
 import { normalizeReleases, type ReleasesState } from "@/lib/releases";
 import {
@@ -66,6 +71,12 @@ export function useOnlineLyrics(): [boolean, (value: boolean) => Promise<void>] 
 export function useReleases(): [ReleasesState, (value: ReleasesState) => Promise<void>, boolean] {
   const [raw, save, ready] = useSetting("releases");
   return [useMemo(() => normalizeReleases(raw), [raw]), save, ready];
+}
+
+/** Pictures the listener chose for the playlists. */
+export function usePlaylistCovers(): PlaylistCovers {
+  const [raw] = useSetting(PLAYLIST_COVERS);
+  return useMemo(() => normalizePlaylistCovers(raw), [raw]);
 }
 
 /** Playlists made of rules. */
