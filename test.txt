@@ -1,0 +1,61 @@
+== first
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 48.0 MB/s (8358447 bytes in 0.166s)
+adb: error: failed to read copy response: EOF
+STOPPED Error: Command failed: adb push /tmp/Music /sdcard/
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 48.0 MB/s (8358447 bytes in 0.166s)
+adb: error: failed to read copy response: EOF
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at adb (/home/runner/work/onda/onda/android/test/app.cjs:15:26)
+    at /home/runner/work/onda/onda/android/test/app.cjs:134:5
+    at Object.<anonymous> (/home/runner/work/onda/onda/android/test/app.cjs:329:3)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 10.9 MB/s (15580 bytes in 0.001s)
+1 FAILED
+== again
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+STOPPED Error: Command failed: adb shell am start -W -n io.github.jacques88sudo.onda/.MainActivity
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at sh (/home/runner/work/onda/onda/android/test/app.cjs:14:25)
+    at start (/home/runner/work/onda/onda/android/test/app.cjs:147:5)
+    at /home/runner/work/onda/onda/android/test/app.cjs:166:20
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 7.7 MB/s (15580 bytes in 0.002s)
+1 FAILED
+== offline
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+STOPPED Error: Command failed: adb shell am start -W -n io.github.jacques88sudo.onda/.MainActivity
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at sh (/home/runner/work/onda/onda/android/test/app.cjs:14:25)
+    at start (/home/runner/work/onda/onda/android/test/app.cjs:147:5)
+    at /home/runner/work/onda/onda/android/test/app.cjs:166:20
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 1.5 MB/s (15695 bytes in 0.010s)
+1 FAILED
+== published
+STOPPED Error: Command failed: adb uninstall io.github.jacques88sudo.onda
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at adb (/home/runner/work/onda/onda/android/test/app.cjs:15:26)
+    at published (/home/runner/work/onda/onda/android/test/app.cjs:118:3)
+    at /home/runner/work/onda/onda/android/test/app.cjs:128:36
+    at Object.<anonymous> (/home/runner/work/onda/onda/android/test/app.cjs:329:3)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 13.0 MB/s (15695 bytes in 0.001s)
+1 FAILED
