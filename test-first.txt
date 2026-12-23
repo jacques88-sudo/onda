@@ -1,0 +1,43 @@
+/tmp/Music/: 40 files pushed, 0 skipped. 3.0 MB/s (8358447 bytes in 2.618s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 25.6 MB/s (56432 bytes in 0.002s)
+OK   asks for the music by itself 
+OK   asks nothing else 
+OK   reads every song 40
+OK   reads the tags {"title":"Brano 3.5 #100% & più","artist":"Artista 3","album":"Album è 3","genres":["Pop"],"duration_seconds":25,"track_no":5,"year":1983,"mime_type":"audio/flac","size_bytes":313330,"cover_id":"168e84c03cd999d40a3074705b5da6a4ccf0a2633db5ec5c2909e0f19462c42a","id":"dd1e641c-b583-42e8-8929-b761aa74780b","cover_checked":true,"liked":false,"created_at":1797989152000,"path":"Stranieri/A/Artista 3/Album è 3_/05 Brano 3.5 #100% & più.flac","file_modified":1797989152000}
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 57.8 MB/s (209561 bytes in 0.003s)
+CONSOLE Failed to load resource: the server responded with a status of 403 (Forbidden)
+OK   serves files {"whole":313330,"size":313330,"part":true,"range":true,"got":4000,"at":311,"told":"bytes 1000-4999/313330","length":"4000","status":206,"out":403}
+STOPPED page.evaluate: Target page, context or browser has been closed
+    at audio (/home/runner/work/onda/onda/android/test/app.cjs:247:10)
+    at /home/runner/work/onda/onda/android/test/app.cjs:268:67
+adb: device offline
+- waiting for device -
+node:internal/child_process:1191
+    result.error = new ErrnoException(result.error, 'spawnSync ' + options.file);
+                   ^
+
+<ref *1> Error: spawnSync adb ETIMEDOUT
+    at Object.spawnSync (node:internal/child_process:1191:20)
+    at spawnSync (node:child_process:996:24)
+    at execFileSync (node:child_process:1039:15)
+    at adb (/home/runner/work/onda/onda/android/test/app.cjs:17:26)
+    at /home/runner/work/onda/onda/android/test/app.cjs:360:51
+    at <anonymous> {
+  errno: -110,
+  code: 'ETIMEDOUT',
+  syscall: 'spawnSync adb',
+  path: 'adb',
+  spawnargs: [ 'logcat', '-d', '-t', '3000' ],
+  error: [Circular *1],
+  status: null,
+  signal: 'SIGTERM',
+  output: [ null, '', '- waiting for device -\n' ],
+  pid: 5393,
+  stdout: '',
+  stderr: '- waiting for device -\n'
+}
+
+Node.js v24.24.0
