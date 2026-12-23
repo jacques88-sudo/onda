@@ -138,9 +138,13 @@ async function published() {
   adb("install", "android/app/build/outputs/apk/release/try.apk");
   sh(`am start -W -n ${APP}/.MainActivity`);
   check("published: asks for the music", await tap(/permission_allow_button"/, 25));
-  await wait(12000);
+  let shown = false;
+  for (let i = 0; i < 20 && !shown; i++) {
+    await wait(3000);
+    shown = /Artista \d/.test(screen());
+  }
   shot("10-published");
-  check("published: shows the library", /Artista \d/.test(screen()));
+  check("published: shows the library", shown);
 }
 
 (async () => {
@@ -151,16 +155,8 @@ async function published() {
   await fill();
   adb("install", "-r", "android/app/build/outputs/apk/debug/app-debug.apk");
   adb("logcat", "-c");
-  if (part !== "first") {
-    // The first time, left alone to read the music.
-    sh(`pm grant ${APP} android.permission.READ_MEDIA_AUDIO`);
-    sh(`am start -W -n ${APP}/.MainActivity`);
-    await wait(30000);
-    shot(`7-${part}`);
-    sh(`am force-stop ${APP}`);
-    if (part === "offline") adb("reverse", "--remove-all");
-  }
-  const [device] = await _android.devices();
+  if (part !== "first") sh(`pm grant ${APP} android.permission.READ_MEDIA_AUDIO`);
+  let [device] = await _android.devices();
   log("webview", sh("dumpsys webviewupdate | grep -i 'current webview'").trim());
 
   const start = async () => {
@@ -184,7 +180,32 @@ async function published() {
     );
 
   let page = await start();
-  if (part !== "first") return again(page, tracks);
+  if (part !== "first") {
+    // The first time, left alone to read the music.
+    for (let i = 0; i < 60 && (await tracks(page)).length < 40; i++) await wait(1000);
+    const saved = await page.evaluate(() =>
+      Promise.race([
+        navigator.serviceWorker.ready.then(async () => {
+          const names = await caches.keys();
+          const sizes = names.map(async (n) => (await (await caches.open(n)).keys()).length);
+          return `${names} ${await Promise.all(sizes)}`;
+        }),
+        new Promise((resolve) => setTimeout(resolve, 40000, "")),
+      ]),
+    );
+    check("keeps the site on the phone", saved !== "", saved);
+    await wait(3000);
+    sh(`am force-stop ${APP}`);
+    await device.close().catch(() => undefined);
+    if (part === "offline") {
+      server.close();
+      server.closeAllConnections();
+      adb("reverse", "--remove-all");
+    }
+    [device] = await _android.devices();
+    page = await start();
+    return again(page, tracks);
+  }
   await wait(5000);
   shot("1-permission");
   check("asks for the music by itself", await tap(/permission_allow_button"/));
