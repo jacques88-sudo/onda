@@ -84,7 +84,12 @@ export function SoundControls() {
         />
       </div>
 
-      <div className={cn("grid gap-4", !sound.eq && "opacity-50")}>
+      <div
+        role="group"
+        aria-label="Regolazioni dell'equalizzatore"
+        aria-disabled={!sound.eq}
+        className={cn("grid gap-4", !sound.eq && "opacity-50")}
+      >
         <div role="group" aria-label="Preset dell'equalizzatore" className="flex flex-wrap gap-2">
           {(Object.keys(EQ_PRESETS) as (keyof typeof EQ_PRESETS)[]).map((id) => (
             <button

@@ -99,7 +99,7 @@ function Playlists() {
           playlists.map((p) => {
             const first = p.trackIds.map((id) => byId.get(id)).find((t) => t?.cover_id);
             return (
-              <li key={p.id}>
+              <li key={p.id} className="min-w-0">
                 <Link
                   to="/playlists/$playlistId"
                   params={{ playlistId: p.id }}
@@ -177,7 +177,7 @@ function Playlists() {
         {(Object.keys(AUTO_PLAYLISTS) as AutoPlaylistKind[]).map((kind) => {
           const Icon = AUTO_ICONS[kind];
           return (
-            <li key={kind}>
+            <li key={kind} className="min-w-0">
               <Link
                 to="/playlists/auto/$kind"
                 params={{ kind }}
@@ -214,7 +214,7 @@ function Playlists() {
           </p>
           <ul className="grid gap-2 sm:grid-cols-2">
             {mixes.map((mix) => (
-              <li key={mix.id}>
+              <li key={mix.id} className="min-w-0">
                 <Link
                   to="/playlists/auto/$kind"
                   params={{ kind: mix.id }}

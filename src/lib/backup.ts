@@ -1,11 +1,13 @@
 import type { Entry } from "@zip.js/zip.js";
 
 import * as db from "@/lib/db";
-import type { ArtistInfo, PlayEvent, Playlist, PlayStat, Track } from "@/lib/db";
+import type { ArtistInfo, EditedField, PlayEvent, Playlist, PlayStat, Track } from "@/lib/db";
 import { getTrackFile } from "@/lib/folder";
 import { duplicateIndex } from "@/lib/music";
 import { isNative, saveToDownloads } from "@/lib/native";
+import { normalizeDiscover, songKey } from "@/lib/discover";
 import { normalizePlaylistCovers, PLAYLIST_COVERS } from "@/lib/playlist-covers";
+import { normalizeSmart } from "@/lib/smart";
 
 export const MANIFEST = "onda-backup.json";
 /** Without a "save as" window the backup is split into files a phone can hold in memory. */
@@ -250,12 +252,25 @@ const text = (value: unknown, fallback = "") =>
 const numberOr = <T>(value: unknown, fallback: T) =>
   typeof value === "number" && Number.isFinite(value) ? value : fallback;
 
+const FIELDS = new Set<unknown>([
+  "title",
+  "artist",
+  "album",
+  "genres",
+  "year",
+  "track_no",
+  "cover",
+] satisfies EditedField[]);
+
 function readTrack(value: unknown): Track | null {
   if (!isRecord(value)) return null;
   const id = value["id"];
   if (typeof id !== "string" || !id) return null;
   const genres = Array.isArray(value["genres"])
     ? (value["genres"] as unknown[]).filter((g): g is string => typeof g === "string")
+    : [];
+  const edited = Array.isArray(value["edited"])
+    ? (value["edited"] as unknown[]).filter((f): f is EditedField => FIELDS.has(f))
     : [];
   return {
     id,
@@ -272,7 +287,43 @@ function readTrack(value: unknown): Track | null {
     size_bytes: numberOr(value["size_bytes"], 0),
     liked: value["liked"] === true,
     created_at: numberOr(value["created_at"], Date.now()),
+    ...(edited.length > 0 ? { edited } : {}),
   };
+}
+
+/** The choices of the backup win, but what was made on this device since then stays. */
+function mergeSetting(key: string, saved: unknown, here: unknown): unknown {
+  if (here === undefined) return saved;
+  if (key === "smart-playlists") {
+    const back = normalizeSmart(saved);
+    const ids = new Set(back.map((p) => p.id));
+    return [...normalizeSmart(here).filter((p) => !ids.has(p.id)), ...back];
+  }
+  if (key === "ready-playlists") {
+    return [...new Set([saved, here].flatMap((list) => (Array.isArray(list) ? list : [])))];
+  }
+  if (key === "discover") {
+    const back = normalizeDiscover(saved);
+    const now = normalizeDiscover(here);
+    const newest = now.week >= back.week ? now : back;
+    // Songs not recognised yet have ids below zero, given on each device: names tell them apart.
+    const names = new Set(now.saved.map((s) => songKey(s.artist, s.title)));
+    const saves = [...now.saved];
+    let free = Math.min(0, ...now.saved.map((s) => s.id));
+    for (const song of back.saved) {
+      const name = songKey(song.artist, song.title);
+      // Names in other alphabets leave nothing to compare: better twice than lost.
+      if ((name !== "|" && names.has(name)) || now.saved.some((s) => s.id > 0 && s.id === song.id))
+        continue;
+      saves.push(song.id < 0 ? { ...song, id: --free } : song);
+    }
+    return {
+      ...newest,
+      saved: saves,
+      proposed: [...new Set([...back.proposed, ...now.proposed])],
+    };
+  }
+  return saved;
 }
 
 function readManifest(raw: string): {
@@ -406,6 +457,11 @@ export async function restoreBackup(files: File[], onProgress: Progress): Promis
           liked: match.liked || saved.liked,
           ...(coverId ? { cover_id: coverId, cover_checked: true } : {}),
         });
+        // Corrected by hand once, never overwritten by the file, on this device too.
+        const edited = [
+          ...new Set([...((await db.getTrack(match.id))?.edited ?? []), ...(saved.edited ?? [])]),
+        ];
+        if (edited.length > 0) await db.patchTracks([match.id], { edited });
         result.updated++;
         continue;
       }
@@ -468,7 +524,9 @@ export async function restoreBackup(files: File[], onProgress: Progress): Promis
       "ready-playlists",
       "online-lyrics",
     ]) {
-      if (manifest.settings[key] !== undefined) await db.setSetting(key, manifest.settings[key]);
+      const saved = manifest.settings[key];
+      if (saved === undefined) continue;
+      await db.setSetting(key, mergeSetting(key, saved, await db.getSetting(key)));
     }
     const chosen = normalizePlaylistCovers(manifest.settings[PLAYLIST_COVERS]);
     for (const [playlist, picture] of Object.entries(chosen)) {

@@ -12,6 +12,7 @@ npm install
 npm run dev      # prova in locale
 npm test         # test
 npm run build    # sito pronto in dist/
+npm run test:pages  # apre ogni pagina del sito pronto in Chrome, a misura di telefono
 ```
 
 Se il sito sta in una sottocartella (per esempio GitHub Pages) indicala con

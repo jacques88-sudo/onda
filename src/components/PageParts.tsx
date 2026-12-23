@@ -176,7 +176,7 @@ export function CollectionHero({
             className="hero-banner-art"
           />
         ) : (
-          <Icon aria-hidden className="absolute inset-0 m-auto size-24 text-foreground/60" />
+          <Icon aria-hidden className="absolute inset-0 m-auto size-24 text-(--genre-ink)/65" />
         )}
         <button
           type="button"

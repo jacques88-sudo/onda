@@ -16,12 +16,14 @@ interface CoverProps {
   className?: string;
   round?: boolean;
   priority?: boolean;
+  /** A person, for the stand-in picture: a round cover can also be the label of a record. */
+  person?: boolean;
 }
 
-export function Cover({ coverId, seed, className, round = false, priority = false }: CoverProps) {
+export function Cover({ coverId, seed, className, round = false, priority = false, person = round }: CoverProps) {
   const url = useCoverUrl(coverId);
   const hue = hueOf(seed);
-  const Icon = round ? User : Music2;
+  const Icon = person ? User : Music2;
   return (
     <div
       className={cn(
@@ -49,7 +51,7 @@ export function Cover({ coverId, seed, className, round = false, priority = fals
           className="size-full object-cover"
         />
       ) : (
-        <Icon aria-hidden className="absolute inset-0 m-auto size-[38%] text-foreground/70" />
+        <Icon aria-hidden className="absolute inset-0 m-auto size-[38%] text-(--genre-ink)/75" />
       )}
     </div>
   );
@@ -83,7 +85,7 @@ export function VinylRecord({ coverId, seed, playing, className }: {
       aria-label={playing ? `Disco in rotazione: ${seed}` : `Disco in pausa: ${seed}`}
     >
       <div className="vinyl-spin" data-playing={playing}>
-        <Cover coverId={coverId} seed={seed} priority round className="vinyl-label" />
+        <Cover coverId={coverId} seed={seed} priority round person={false} className="vinyl-label" />
       </div>
     </div>
   );
