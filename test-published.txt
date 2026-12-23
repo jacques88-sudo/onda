@@ -1,9 +1,7 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 2.0 MB/s (8358447 bytes in 4.030s)
+/tmp/Music/: 40 files pushed, 0 skipped. 2.1 MB/s (8358447 bytes in 3.849s)
 files 40
 All files should be loaded. Notifying the device.
-ERROR: null root node returned by UiTestAutomationBridge.
-cat: /data/local/tmp/ui.xml: No such file or directory
 OK   published: asks for the music 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 30.1 MB/s (212278 bytes in 0.007s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 49.4 MB/s (206196 bytes in 0.004s)
 OK   published: shows the library 
 ALL GOOD
