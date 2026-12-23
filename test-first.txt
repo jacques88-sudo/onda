@@ -1,48 +1,19 @@
 adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
-/tmp/Music/: 40 files pushed, 0 skipped. 22.7 MB/s (8358447 bytes in 0.352s)
-adb: error: failed to read copy response: EOF
-/tmp/Music/: 40 files pushed, 0 skipped. 1.6 MB/s (8358447 bytes in 5.017s)
+[  0%] /sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac: 21%
+/tmp/Music/: 40 files pushed, 0 skipped. 0.9 MB/s (8358447 bytes in 8.685s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 46.2 MB/s (193964 bytes in 0.004s)
-OK   asks for the music by itself 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 15.6 MB/s (57306 bytes in 0.004s)
+FAIL asks for the music by itself 
 OK   asks nothing else 
-OK   reads every song 40
-OK   reads the tags {"title":"Brano 3.5 #100% & più","artist":"Artista 3","album":"Album è 3","genres":["Pop"],"duration_seconds":25,"track_no":5,"year":1983,"mime_type":"audio/flac","size_bytes":313330,"cover_id":"168e84c03cd999d40a3074705b5da6a4ccf0a2633db5ec5c2909e0f19462c42a","id":"b196f0a6-353b-4ac7-b758-236b268dc28b","cover_checked":true,"liked":false,"created_at":1798028198000,"path":"Stranieri/A/Artista 3/Album è 3_/05 Brano 3.5 #100% & più.flac","file_modified":1798028198000}
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 39.0 MB/s (211150 bytes in 0.005s)
-CONSOLE Failed to load resource: the server responded with a status of 403 (Forbidden)
-OK   serves files {"whole":313330,"size":313330,"part":true,"range":true,"got":4000,"at":311,"told":"bytes 1000-4999/313330","length":"4000","status":206,"out":403}
-OK   plays 1550 ms [{"at":0.068639,"of":24.032653,"src":"04 Brano 1.4 #100% & più.mp3"}]
-OK   tells Android {"state":"PLAYING","about":"Brano 1.4 #100% & più, Artista 1, Album è 1"}
-OK   stays in the foreground isForeground=true foregroundId=1 types=0x00000002 foregroundNoti=Notification(channel=music shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE|NO_DISMISS color=0x00000000 category=transport actions=3 vis=PUBLIC)
-focus Audio Focus stack entries (last is top of stack):
-  source:android.os.BinderProxy@3729de2 -- pack: io.github.jacques88sudo.onda -- client: android.media.AudioManager@b47152eorg.chromium.content.browser.AudioFocusDelegate@54c38cf -- gain: GAIN -- flags:  -- loss: none -- notified: true -- limbofalse -- uid: 10209 -- attr: AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null -- sdk:36
-
-
-No external focus policy
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 59.4 MB/s (229681 bytes in 0.004s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 68.7 MB/s (230778 bytes in 0.003s)
-screen mWakefulness=Asleep
-OK   plays on with the screen off Brano 1.4 #100% & più, Artista 1, Album è 1 -> Brano 1.2 #100% & più, Artista 1, Album è 1
-buttons go to Media button session is io.github.jacques88sudo.onda/Onda/7 (userId=0)
-press next 
-OK   next from the car Brano 1.5 #100% & più, Artista 1, Album è 1
-press pause 
-OK   pause from the car PAUSED
-press play 
-OK   play from the car, screen off {"state":"PLAYING","about":"Brano 1.5 #100% & più, Artista 1, Album è 1"}
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 45.8 MB/s (243556 bytes in 0.005s)
-OK   seeks 16.163227
-OK   plays behind other apps 
-Warning: Activity not started, its current task has been brought to the front
-OK   receives a shared song http://localhost:8123/onda/discover?tab=wanted
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 29.5 MB/s (166389 bytes in 0.005s)
-press pause 
-OK   saves the backup among the downloads total 44
--rwxrwx--- 1 u0_a197 media_rw 36923 2026-12-23 12:22 onda-informazioni-2026-12-23.zip
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 58.9 MB/s (82409 bytes in 0.001s)
-OK   chooses a file 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 32.4 MB/s (281062 bytes in 0.008s)
-OK   brings the backup back 
-ALL GOOD
+FAIL reads every song 0
+FAIL reads the tags 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 20.8 MB/s (162008 bytes in 0.007s)
+STOPPED page.evaluate: TypeError: Cannot read properties of undefined (reading 'path')
+    at eval (eval at evaluate (:290:30), <anonymous>:2:43)
+    at UtilityScript.evaluate (<anonymous>:292:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /home/runner/work/onda/onda/android/test/app.cjs:346:28
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 62.5 MB/s (162008 bytes in 0.002s)
+4 FAILED
