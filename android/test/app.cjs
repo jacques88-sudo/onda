@@ -182,6 +182,8 @@ async function published() {
   let page = await start();
   if (part !== "first") {
     // The first time, left alone to read the music.
+    await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
+    await wait(5000);
     for (let i = 0; i < 60 && (await tracks(page)).length < 40; i++) await wait(1000);
     const saved = await page.evaluate(() =>
       Promise.race([
