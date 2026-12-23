@@ -46,7 +46,8 @@ jobs:
           tools=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           $tools/aapt2 dump badging out/onda-unsigned.apk > out/badging.txt
           $tools/aapt2 dump xmltree --file AndroidManifest.xml out/onda-unsigned.apk > /tmp/manifest.txt
-          ! grep -E "BIND_NOTIFICATION_LISTENER|BIND_ACCESSIBILITY|(READ|RECEIVE)_SMS" /tmp/manifest.txt
+          if grep -E "BIND_NOTIFICATION_LISTENER|BIND_ACCESSIBILITY|(READ|RECEIVE)_SMS" /tmp/manifest.txt; then exit 1; fi
+          grep -q MainActivity /tmp/manifest.txt
           # A copy that can be installed here, to try the app as the listener gets it.
           tools=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           keytool -genkeypair -keystore /tmp/try.jks -storepass android -alias try -keyalg RSA -validity 2 -dname CN=try
