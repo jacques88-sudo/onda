@@ -17,8 +17,9 @@ import { runFolderSync, runImport, useImportBusy } from "@/lib/import-run";
 
 export function ImportButton({
   label = "Aggiungi brani",
+  iconOnly = false,
   ...props
-}: { label?: string } & Pick<ButtonProps, "variant" | "size" | "className">) {
+}: { label?: string; iconOnly?: boolean } & Pick<ButtonProps, "variant" | "size" | "className">) {
   const input = useRef<HTMLInputElement>(null);
   const folder = useRef<HTMLInputElement>(null);
   const busy = useImportBusy();
@@ -95,9 +96,14 @@ export function ImportButton({
       />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button type="button" disabled={busy} {...props}>
+          <Button
+            type="button"
+            disabled={busy}
+            {...(iconOnly ? { "aria-label": label } : {})}
+            {...props}
+          >
             {busy ? <Loader2 className="animate-spin" /> : <Plus />}
-            {label}
+            {!iconOnly && label}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-60">

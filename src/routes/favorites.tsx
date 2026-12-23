@@ -33,7 +33,7 @@ function Favorites() {
         <>
           <CollectionHeader
             cover={
-              <span className="flex size-44 shrink-0 items-center justify-center rounded-3xl bg-brand text-primary-foreground shadow-glow sm:size-52">
+              <span className="liked-tile flex size-44 shrink-0 items-center justify-center rounded-3xl sm:size-52">
                 <Heart className="size-20 fill-current" />
               </span>
             }

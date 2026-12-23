@@ -7,12 +7,32 @@ export interface CoverColor {
   background: string;
   /** Whether dark lettering reads better than light on it. */
   light: boolean;
-  /** The cover reduced to a few dots: stretched over the screen it is already blurred. */
+  /** The cover out of focus, never so bright that white lettering is lost on it. */
   blurred: string;
 }
 
 const DOTS = 12;
 const cache = new Map<string, CoverColor>();
+
+/** Side of the blurred picture, and the most light it may have, out of 255. */
+const SOFT = 96;
+const BRIGHTEST = 125;
+
+/** Blurred once here, so the player does not have to blur the whole screen while it slides. */
+function outOfFocus(dots: HTMLCanvasElement, data: Uint8ClampedArray): string {
+  let top = 1;
+  for (let i = 0; i < data.length; i += 4)
+    top = Math.max(top, 0.299 * data[i]! + 0.587 * data[i + 1]! + 0.114 * data[i + 2]!);
+  const canvas = document.createElement("canvas");
+  canvas.width = SOFT;
+  canvas.height = SOFT;
+  const context = canvas.getContext("2d");
+  if (!context) return dots.toDataURL();
+  context.filter = `blur(6px) saturate(1.4) brightness(${Math.min(1.2, BRIGHTEST / top)})`;
+  // Larger than the canvas, or the blur would fade the edges.
+  context.drawImage(dots, -12, -12, SOFT + 24, SOFT + 24);
+  return canvas.toDataURL("image/jpeg", 0.85);
+}
 
 /** Reads a tiny version of the picture, shrunk by the browser away from the page's own work. */
 async function sample(url: string): Promise<CoverColor | null> {
@@ -41,7 +61,7 @@ async function sample(url: string): Promise<CoverColor | null> {
   return {
     background: `rgb(${r} ${g} ${b})`,
     light: 0.299 * r + 0.587 * g + 0.114 * b > 150,
-    blurred: canvas.toDataURL(),
+    blurred: outOfFocus(canvas, data),
   };
 }
 
