@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 
+import logo from "@/assets/logo.svg";
 import { FolderSync } from "@/components/FolderSync";
 import { ImportButton } from "@/components/ImportButton";
 import { NowPlaying, PlayerBar } from "@/components/player/PlayerUI";
@@ -35,13 +36,7 @@ const NAV = [
 export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <span className="flex size-9 items-center justify-center rounded-xl bg-brand shadow-glow">
-        <svg viewBox="0 0 24 24" aria-hidden className="size-5 text-primary-foreground">
-          <g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-            <path d="M4 10v4M8 7.5v9M12 4.5v15M16 8.5v7M20 10.5v3" />
-          </g>
-        </svg>
-      </span>
+      <img src={logo} alt="" width={41} height={36} className="h-9 w-auto" />
       <span className="font-display text-2xl font-bold tracking-tight">Onda</span>
     </span>
   );
@@ -123,7 +118,7 @@ function BottomNav() {
   return (
     <nav
       aria-label="Sezioni"
-      className="pb-safe library-nav fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur-xl md:hidden"
+      className="pb-safe library-nav fixed inset-x-0 bottom-0 z-40 bg-background md:hidden"
     >
       <ul className="grid h-(--nav-h) grid-cols-4">
         {NAV.map(({ to, label, icon: Icon, exact }) => (
@@ -132,7 +127,6 @@ function BottomNav() {
               to={to}
               activeOptions={{ exact }}
               className="flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground transition-colors"
-              activeProps={{ className: "text-primary!" }}
             >
               <Icon className="size-5.5" />
               {label}
@@ -166,23 +160,28 @@ function Frame({ children }: { children: ReactNode }) {
             : "pb-[calc(var(--nav-h)+env(safe-area-inset-bottom)+1.5rem)] md:pb-10",
         )}
       >
-        <header className="mobile-library-header flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
+        <header className="mobile-library-header flex items-center justify-between px-4 pt-3 md:hidden">
           <Link to="/" aria-label="Onda, vai alla home" className="rounded-lg">
             <Logo />
           </Link>
           <div className="flex items-center gap-1">
-            <ImportButton size="sm" className="rounded-full" label="Aggiungi" />
+            <ImportButton
+              iconOnly
+              variant="ghost"
+              size="icon"
+              className="size-11 rounded-full [&_svg]:size-5.5"
+            />
             <Link
               to="/favorites"
               aria-label="Apri i preferiti"
-              className="flex size-11 items-center justify-center rounded-full text-primary hover:bg-accent"
+              className="flex size-11 items-center justify-center rounded-full hover:bg-accent"
             >
               <Heart className="size-5" />
             </Link>
             <Link
               to="/settings"
               aria-label="Apri le impostazioni"
-              className="flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-accent"
+              className="flex size-11 items-center justify-center rounded-full hover:bg-accent"
             >
               <Settings className="size-5" />
             </Link>

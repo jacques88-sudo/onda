@@ -80,9 +80,9 @@ function Playlists() {
         <li>
           <Link
             to="/favorites"
-            className="flex items-center gap-4 rounded-2xl bg-card p-3 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex items-center gap-4 rounded-2xl py-1.5 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-brand text-primary-foreground shadow-glow">
+            <span className="flex liked-tile size-15 shrink-0 items-center justify-center rounded-xl">
               <Heart className="size-7 fill-current" />
             </span>
             <span className="min-w-0">
@@ -103,12 +103,12 @@ function Playlists() {
                 <Link
                   to="/playlists/$playlistId"
                   params={{ playlistId: p.id }}
-                  className="flex items-center gap-4 rounded-2xl bg-card p-3 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex items-center gap-4 rounded-2xl py-1.5 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Cover
                     coverId={covers[p.id] ?? first?.cover_id}
                     seed={p.name}
-                    className="size-16 rounded-xl"
+                    className="size-15 rounded-xl"
                   />
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{p.name}</span>
@@ -149,12 +149,12 @@ function Playlists() {
                 <Link
                   to="/playlists/smart/$smartId"
                   params={{ smartId: p.id }}
-                  className="flex items-center gap-4 rounded-2xl bg-card p-3 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex items-center gap-4 rounded-2xl py-1.5 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {covers[p.id] ? (
-                    <Cover coverId={covers[p.id]} seed={p.name} className="size-12 rounded-xl" />
+                    <Cover coverId={covers[p.id]} seed={p.name} className="size-15 rounded-xl" />
                   ) : (
-                    <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
+                    <span className="hue-tile flex size-15 shrink-0 items-center justify-center rounded-xl">
                       <ListFilter className="size-6" />
                     </span>
                   )}
@@ -181,16 +181,16 @@ function Playlists() {
               <Link
                 to="/playlists/auto/$kind"
                 params={{ kind }}
-                className="flex items-center gap-4 rounded-2xl bg-card p-3 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex items-center gap-4 rounded-2xl py-1.5 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {covers[kind] ? (
                   <Cover
                     coverId={covers[kind]}
                     seed={AUTO_PLAYLISTS[kind].name}
-                    className="size-12 rounded-xl"
+                    className="size-15 rounded-xl"
                   />
                 ) : (
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
+                  <span className="hue-tile flex size-15 shrink-0 items-center justify-center rounded-xl">
                     <Icon className="size-6" />
                   </span>
                 )}
@@ -218,16 +218,16 @@ function Playlists() {
                 <Link
                   to="/playlists/auto/$kind"
                   params={{ kind: mix.id }}
-                  className="flex items-center gap-4 rounded-2xl bg-card p-3 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex items-center gap-4 rounded-2xl py-1.5 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {(covers[mix.id] ?? mix.tracks[0]?.cover_id) ? (
                     <Cover
                       coverId={covers[mix.id] ?? mix.tracks[0]?.cover_id}
                       seed={mix.name}
-                      className="size-12 rounded-xl"
+                      className="size-15 rounded-xl"
                     />
                   ) : (
-                    <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
+                    <span className="hue-tile flex size-15 shrink-0 items-center justify-center rounded-xl">
                       <Wand2 className="size-6" />
                     </span>
                   )}

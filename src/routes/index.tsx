@@ -36,7 +36,7 @@ export const Route = createFileRoute("/")({
 function HomeSection({ title, more, children }: { title: string; more: ReactNode; children: ReactNode }) {
   return <section className="home-section" aria-label={title}>
     <div className="mb-4 flex items-center justify-between gap-3">
-      <h2 className="text-2xl font-bold sm:text-3xl">{title}</h2>
+      <h2 className="text-xl font-bold sm:text-3xl">{title}</h2>
       {more}
     </div>
     {children}
@@ -53,7 +53,7 @@ function TrackRow({ tracks }: { tracks: Track[] }) {
   return <ul className="home-media-row">
     {tracks.map((track, i) => <li key={track.id}>
       <button type="button" onPointerDown={() => player.warm(track)} onClick={() => player.playTracks(tracks, i, { shuffle: false })} aria-label={`Riproduci ${track.title}`} className="media-card w-full text-left">
-        <Cover coverId={track.cover_id} seed={albumOf(track)} className="w-full rounded-lg" />
+        <Cover coverId={track.cover_id} seed={albumOf(track)} className="w-full rounded-[14px]" />
         <p className="mt-3 truncate font-semibold">{track.title}</p><p className="truncate text-sm text-muted-foreground">{artistOf(track)}</p>
       </button>
     </li>)}
@@ -83,9 +83,8 @@ function Home() {
 
   return <div className="home-screen">
     <Page>
-      <header className="mb-6 pt-2">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">Tutto il tuo mondo musicale</p>
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Bentornato</h1>
+      <header className="mb-5 pt-2">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">Bentornato</h1>
       </header>
       <BatteryNotice />
       <nav aria-label="Accessi rapidi" className="home-quick-grid">
@@ -116,7 +115,7 @@ function Home() {
           <ul className="home-media-row">
             {albums.slice(0, 12).map((album, i) => <li key={album.id}>
               <Link to="/albums/$album" params={{ album: album.id }} className="media-card">
-                <Cover coverId={album.coverId} seed={album.name} priority={i === 0} className="w-full rounded-lg" />
+                <Cover coverId={album.coverId} seed={album.name} priority={i === 0} className="w-full rounded-[14px]" />
                 <p className="mt-3 truncate font-semibold">{album.name}</p><p className="truncate text-sm text-muted-foreground">{album.artist}</p>
               </Link>
             </li>)}
@@ -139,7 +138,7 @@ function Home() {
             <li><Link to="/favorites" className="media-card"><span className="favorite-art"><Heart className="size-12 fill-current" /></span><p className="mt-3 font-semibold">Brani che ti piacciono</p><p className="text-sm text-muted-foreground">{countLabel(liked.length)}</p></Link></li>
             {playlists.map(playlist => {
               const first = playlist.trackIds.map(id => byId.get(id)).find(Boolean);
-              return <li key={playlist.id}><Link to="/playlists/$playlistId" params={{ playlistId: playlist.id }} className="media-card"><Cover coverId={covers[playlist.id] ?? first?.cover_id} seed={playlist.name} className="w-full" /><p className="mt-3 truncate font-semibold">{playlist.name}</p><p className="text-sm text-muted-foreground">{countLabel(playlist.trackIds.filter(id => byId.has(id)).length)}</p></Link></li>;
+              return <li key={playlist.id}><Link to="/playlists/$playlistId" params={{ playlistId: playlist.id }} className="media-card"><Cover coverId={covers[playlist.id] ?? first?.cover_id} seed={playlist.name} className="w-full rounded-[14px]" /><p className="mt-3 truncate font-semibold">{playlist.name}</p><p className="text-sm text-muted-foreground">{countLabel(playlist.trackIds.filter(id => byId.has(id)).length)}</p></Link></li>;
             })}
             {playlists.length === 0 && <li><Link to="/playlists" className="media-card"><span className="new-playlist-art"><Plus className="size-10" /></span><p className="mt-3 font-semibold">Crea una playlist</p><p className="text-sm text-muted-foreground">La musica, a modo tuo</p></Link></li>}
           </ul>
