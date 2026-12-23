@@ -131,7 +131,16 @@ async function published() {
   if (part === "offline") adb("reverse", "--remove-all");
   else adb("reverse", "tcp:8123", "tcp:8123");
   if (part === "first") {
-    adb("push", music, "/sdcard/");
+    // Just after starting, the phone is not always ready to take files.
+    for (let tries = 0; ; tries++) {
+      try {
+        adb("push", music, "/sdcard/");
+        break;
+      } catch (error) {
+        if (tries === 10) throw error;
+        await wait(5000);
+      }
+    }
     sh("content call --uri content://media --method scan_volume --arg external_primary");
     await wait(3000);
     log("files", sh("find /sdcard/Music -name '*.mp3' -o -name '*.flac' | wc -l").trim());
