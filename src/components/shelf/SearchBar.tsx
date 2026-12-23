@@ -259,7 +259,7 @@ export function FilterList({
         >
           <ArrowLeft />
         </Button>
-        <h2 className="truncate text-2xl font-bold uppercase">{BROWSE[browse]}</h2>
+        <h2 className="truncate text-2xl font-bold">{BROWSE[browse]}</h2>
       </div>
       {shelves.some((shelf) => shelf.discs.length > 0) ? (
         shelves.map(({ id, title, discs }) => (

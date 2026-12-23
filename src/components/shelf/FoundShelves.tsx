@@ -205,7 +205,7 @@ function OpenFolder({
   return (
     <section aria-label={`${title}: ${FOLDERS[folder]}`} className="mt-3">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="min-w-0 truncate text-2xl font-bold uppercase">
+        <h2 className="min-w-0 truncate text-2xl font-bold">
           {title} · {FOLDERS[folder]}
         </h2>
         <Button variant="ghost" size="sm" onClick={onClose}>

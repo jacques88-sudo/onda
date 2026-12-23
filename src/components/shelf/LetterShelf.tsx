@@ -289,7 +289,7 @@ export const LetterShelf = memo(function LetterShelf({
       {shown && (
         <p aria-hidden className="shelf-plate" data-current={playingDisc === shown.id}>
           <span className="block truncate font-bold">{shown.name}</span>
-          <span className="block truncate text-[10px]">
+          <span className="block truncate text-[11.5px] text-muted-foreground">
             {shown.kind === "album" ? `${shown.detail} · ${countLabel(shown.count)}` : shown.detail}
           </span>
         </p>
