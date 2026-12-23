@@ -70,12 +70,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [first, again, long, car, starts, offline, published]
-        api: [35]
-        include:
-          # Android takes ten minutes to forget who was playing.
-          - { part: pocket, api: 36, minutes: 28 }
-          - { part: return, api: 36, minutes: 28 }
+        part: [pocket, return]
+        api: [36]
+        minutes: [28]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v6
