@@ -52,9 +52,10 @@ final class Library {
         Uri url = request.getUrl();
         String path = url.getPath();
         if (path == null || !path.startsWith(PLACE) || !MainActivity.ours(url)) return null;
-        if (!allowed()) return problem(403, "Forbidden");
         String asked = path.substring(PLACE.length());
         try {
+            if (asked.equals("page")) return SongPage.read(url.getQueryParameter("url"));
+            if (!allowed()) return problem(403, "Forbidden");
             if (asked.equals("music")) return list();
             if (asked.startsWith("file/")) return file(asked.substring(5), url, request);
         } catch (IOException | RuntimeException error) {
@@ -143,7 +144,7 @@ final class Library {
                 type, null, 206, "Partial Content", headers, new Piece(stream, end + 1));
     }
 
-    private static Map<String, String> headers() {
+    static Map<String, String> headers() {
         Map<String, String> headers = new HashMap<>();
         headers.put("Cache-Control", "no-store");
         return headers;

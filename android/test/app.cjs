@@ -347,6 +347,18 @@ async function published() {
   await wait(3000);
   check("plays behind other apps", playing());
 
+  // "Condividi" of another app, while this one is open.
+  sh(
+    `am start -a android.intent.action.SEND -t text/plain -n ${APP}/.MainActivity --es android.intent.extra.TEXT "'Ho usato Shazam per scoprire Sinnerman di Nina Simone. https://www.shazam.com/track/1'"`,
+  );
+  await wait(4000);
+  check(
+    "receives a shared song",
+    (await page.getByText("Sinnerman", { exact: true }).count()) > 0 && playing(),
+    page.url(),
+  );
+  shot("5-shared");
+
   // Taking the playlists along.
   page = await start();
   await press("pause");

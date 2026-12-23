@@ -52,6 +52,8 @@ public final class MainActivity extends Activity {
     private ValueCallback<Uri[]> picking;
     /** Android shows its request only a couple of times: after that the way is the settings. */
     private boolean asked;
+    /** Sent by another app, until the site takes it. */
+    private String shared = "";
 
     /** Only the site of Onda is shown here, and only it can reach the phone. */
     static boolean ours(Uri url) {
@@ -93,7 +95,33 @@ public final class MainActivity extends Activity {
                                 return library.answer(request);
                             }
                         });
+        // After a rotation or a restart the same text would arrive twice.
+        if (state == null) receive(getIntent());
         show();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        receive(intent);
+    }
+
+    /** Keeps what "Condividi" of another app sends, and tells the site. */
+    private void receive(Intent intent) {
+        if (!Intent.ACTION_SEND.equals(intent.getAction())) return;
+        if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+        if (text == null || text.isBlank()) return;
+        synchronized (this) {
+            shared = text.length() > 20000 ? text.substring(0, 20000) : text;
+        }
+        run("window.dispatchEvent(new Event('onda:shared'))");
+    }
+
+    private synchronized String takeShared() {
+        String text = shared;
+        shared = "";
+        return text;
     }
 
     private void show() {
@@ -307,6 +335,11 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public void askToRead() {
             runOnUiThread(MainActivity.this::askForMusic);
+        }
+
+        @JavascriptInterface
+        public String shared() {
+            return takeShared();
         }
 
         @JavascriptInterface

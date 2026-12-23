@@ -7,8 +7,11 @@ import { matchesGenre, type Track } from "@/lib/music";
  * artists close to the ones in the library. Only artist names are looked up online;
  * the list of tracks never leaves the device.
  */
+/** Where a song kept by the listener was met. */
+export type WantedSource = "shazam" | "spotify" | "list";
+
 export interface Suggestion {
-  /** Deezer id of the song. */
+  /** Deezer id of the song; below zero while the catalogue has not recognised it. */
   id: number;
   title: string;
   artist: string;
@@ -19,6 +22,10 @@ export interface Suggestion {
   because: string;
   /** False when it is another song by an artist already in the library. */
   fresh: boolean;
+  /** Missing for the songs that come from "Scopri". */
+  from?: WantedSource;
+  /** True once it has been searched in the catalogue. */
+  looked?: boolean;
 }
 
 export interface DiscoverState {
@@ -51,6 +58,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const strings = (value: unknown) =>
   Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
 
+const SOURCES = new Set<string>(["shazam", "spotify", "list"] satisfies WantedSource[]);
+
 function readSuggestions(value: unknown): Suggestion[] {
   if (!Array.isArray(value)) return [];
   return (value as unknown[]).flatMap((v): Suggestion[] => {
@@ -65,6 +74,8 @@ function readSuggestions(value: unknown): Suggestion[] {
         seconds: typeof v["seconds"] === "number" ? v["seconds"] : 0,
         because: str(v["because"]),
         fresh: v["fresh"] !== false,
+        ...(SOURCES.has(str(v["from"])) ? { from: str(v["from"]) as WantedSource } : {}),
+        ...(v["looked"] === true ? { looked: true } : {}),
       },
     ];
   });
@@ -102,7 +113,7 @@ export const ownedKeys = (tracks: readonly Track[]) =>
 /** Seasonal and children's music would pull the whole list its way. */
 const LEFT_OUT = ["Natale", "Disney", "Bambini"];
 const NOT_ARTISTS = new Set(["", "various artists", "artisti vari", "artista sconosciuto", "vari"]);
-const OTHER_VERSION =
+export const OTHER_VERSION =
   /karaoke|tribute|made famous|instrumental|strumentale|sped up|slowed|\blive\b|remix/i;
 
 /**
@@ -154,7 +165,11 @@ export async function makeDiscover(
   const seeds = pickSeeds(tracks, previous.recentSeeds, random);
   if (seeds.length === 0) throw new DiscoverError("no artists");
   const libraryArtists = new Set(tracks.map((t) => norm(t.artist)));
-  const taken = new Set([...ownedKeys(tracks), ...previous.proposed]);
+  const taken = new Set([
+    ...ownedKeys(tracks),
+    ...previous.proposed,
+    ...previous.saved.map((s) => songKey(s.artist, s.title)),
+  ]);
   const usedArtists = new Set<string>();
   const songs: Suggestion[] = [];
   const used: string[] = [];

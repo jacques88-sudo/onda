@@ -9,6 +9,8 @@ interface NativeBridge {
   canRead(): boolean;
   /** Shows Android's request; the answer comes back as an "onda:allowed" event. */
   askToRead(): void;
+  /** Text sent here with "Condividi" from another app, once. Missing in the first version. */
+  shared?(): string;
   /** What the lock screen and the car show. */
   track(json: string): void;
   artwork(base64: string): void;
@@ -222,6 +224,20 @@ export class NativeDir {
   async requestPermission(): Promise<PermissionState> {
     return bridge?.canRead() || (await ask()) ? "granted" : "denied";
   }
+}
+
+/* ---------- songs shared from other apps ---------- */
+
+/** What another app has just sent, if anything. */
+export const takeShared = () => bridge?.shared?.() ?? "";
+/** True when "Condividi" of other apps can bring songs here. */
+export const canReceive = bridge?.shared !== undefined;
+
+/** The page of a song on Shazam or Spotify, which a browser would not let another site read. */
+export async function readSongPage(url: string): Promise<string> {
+  if (!canReceive) return "";
+  const answer = await fetch(`${base}page?url=${encodeURIComponent(url)}`);
+  return answer.ok ? answer.text() : "";
 }
 
 /* ---------- lock screen, headphones and car ---------- */

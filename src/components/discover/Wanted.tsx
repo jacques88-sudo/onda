@@ -1,0 +1,220 @@
+import { BookmarkPlus, FileUp, Loader2, Plus } from "lucide-react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { toast } from "sonner";
+
+import type { Preview } from "@/components/discover/preview";
+import { SongRow } from "@/components/discover/SongRow";
+import { EmptyState, ListSkeleton } from "@/components/PageParts";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { readHanded, useWanted } from "@/hooks/use-wanted";
+import type { Suggestion } from "@/lib/discover";
+import { countLabel } from "@/lib/music";
+import { canReceive } from "@/lib/native";
+import { readListFile, sourceOf, type Found } from "@/lib/wanted";
+
+/** Songs shown at first; the others are behind a button. */
+const PAGE = 60;
+
+const FROM = { shazam: "Da Shazam", spotify: "Da Spotify", list: "Da un elenco" } as const;
+const noteOf = (song: Suggestion) => (song.from ? FROM[song.from] : "Da Scopri");
+
+export function Wanted({ preview }: { preview: Preview }) {
+  const { songs, ready, change, add } = useWanted();
+  const [adding, setAdding] = useState(false);
+  const [limit, setLimit] = useState(PAGE);
+
+  const remove = (song: Suggestion) => {
+    let place = 0;
+    void change((saved) => {
+      place = saved.findIndex((s) => s.id === song.id);
+      return saved.filter((s) => s.id !== song.id);
+    });
+    toast(`“${song.title}” tolto da Da avere`, {
+      action: {
+        label: "Annulla",
+        onClick: () => void change((saved) => saved.toSpliced(Math.max(0, place), 0, song)),
+      },
+    });
+  };
+
+  if (!ready) return <ListSkeleton />;
+  const button = (
+    <Button type="button" className="rounded-full" onClick={() => setAdding(true)}>
+      <Plus /> Metti in lista
+    </Button>
+  );
+  return (
+    <>
+      {songs.length === 0 ? (
+        <EmptyState
+          icon={<BookmarkPlus />}
+          title="Qui metti i brani che vorresti avere"
+          text={
+            canReceive
+              ? "Su Shazam o Spotify tocca Condividi e scegli Onda. Oppure incolla un elenco: quelli che hai già li tolgo io."
+              : "Incolla un elenco, scegli un file di Shazam o Spotify, o usa il segnalibro in Brani per te. Quelli che hai già li tolgo io."
+          }
+          action={button}
+        />
+      ) : (
+        <>
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              {countLabel(songs.length)}. Quando li aggiungi alla libreria spariscono da soli.
+            </p>
+            {button}
+          </div>
+          <ul className="grid gap-1">
+            {songs.slice(0, limit).map((song) => (
+              <SongRow
+                key={song.id}
+                song={song}
+                note={noteOf(song)}
+                saved
+                preview={preview}
+                onToggle={() => remove(song)}
+              />
+            ))}
+          </ul>
+          {songs.length > limit && (
+            <Button
+              type="button"
+              variant="secondary"
+              className="mt-4 w-full rounded-full"
+              onClick={() => setLimit(limit + PAGE)}
+            >
+              Mostra altri brani
+            </Button>
+          )}
+        </>
+      )}
+      <AddDialog open={adding} onClose={() => setAdding(false)} add={add} />
+    </>
+  );
+}
+
+function AddDialog({
+  open,
+  onClose,
+  add,
+}: {
+  open: boolean;
+  onClose: () => void;
+  add: ReturnType<typeof useWanted>["add"];
+}) {
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+
+  const finish = async (found: Found[], from: Parameters<typeof add>[1]) => {
+    await add(found, from);
+    setText("");
+    onClose();
+  };
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      const { found, unread } = await readHanded(text);
+      if (found.length > 0) await finish(found, sourceOf(text));
+      if (unread > 0 || found.length === 0) {
+        toast.error("Non riesco a leggere questo link", {
+          description:
+            "Scrivi al suo posto artista e titolo, per esempio: Nina Simone - Sinnerman.",
+          duration: 9000,
+        });
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function pick(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setBusy(true);
+    try {
+      const found = await readListFile(file).catch(() => []);
+      if (found.length > 0) {
+        const from = sourceOf(/\.(zip|json)$/i.test(file.name) ? "spotify" : file.name);
+        await finish(found, from);
+      } else {
+        toast.error("Non ho trovato brani in questo file", {
+          description: "Mi serve un elenco con titolo e artista.",
+          duration: 9000,
+        });
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent>
+        <form onSubmit={(event) => void submit(event)} className="grid gap-4">
+          <DialogHeader>
+            <DialogTitle>Metti in Da avere</DialogTitle>
+            <DialogDescription>
+              Scrivi o incolla un brano per riga: prima l'artista, poi il titolo.
+            </DialogDescription>
+          </DialogHeader>
+          <div>
+            <Label htmlFor="wanted-text" className="sr-only">
+              Brani
+            </Label>
+            <textarea
+              id="wanted-text"
+              rows={6}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              placeholder={"Nina Simone - Sinnerman\nTalk Talk - It's My Life"}
+              className="w-full resize-y rounded-xl border border-input bg-background px-3 py-2 text-base focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          </div>
+          <input
+            ref={input}
+            type="file"
+            accept=".csv,.json,.txt,.zip,text/csv,text/plain,application/json,application/zip,text/comma-separated-values"
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden
+            data-testid="wanted-file"
+            onChange={(event) => void pick(event)}
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            className="h-auto min-h-12 justify-start gap-3 rounded-2xl px-4 py-3 text-left whitespace-normal"
+            disabled={busy}
+            onClick={() => input.current?.click()}
+          >
+            <FileUp />
+            <span>
+              Scegli un file
+              <span className="block text-xs font-normal text-muted-foreground">
+                L'elenco di Shazam, o i dati che Spotify ti manda quando li chiedi
+              </span>
+            </span>
+          </Button>
+          <DialogFooter>
+            <Button type="submit" className="rounded-full" disabled={busy || !text.trim()}>
+              {busy && <Loader2 className="animate-spin" />} Aggiungi
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -1,0 +1,99 @@
+import { Bookmark, BookmarkCheck, ExternalLink, MoreVertical, ThumbsDown } from "lucide-react";
+
+import { PreviewCover, type Preview } from "@/components/discover/preview";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { previewUrl, type Suggestion } from "@/lib/discover";
+
+/** A song the listener does not have, with a taste of it and where to find it. */
+export function SongRow({
+  song,
+  note,
+  saved,
+  preview,
+  onToggle,
+  onDismiss,
+}: {
+  song: Suggestion;
+  note: string;
+  /** True when it is in "Da avere". */
+  saved: boolean;
+  preview: Preview;
+  onToggle: () => void;
+  onDismiss?: () => void;
+}) {
+  const words = encodeURIComponent(`${song.artist} ${song.title}`.trim());
+  const places = [
+    ["YouTube", `https://www.youtube.com/results?search_query=${words}`],
+    ["Spotify", `https://open.spotify.com/search/${words}`],
+    [
+      "Deezer",
+      song.id > 0
+        ? `https://www.deezer.com/track/${song.id}`
+        : `https://www.deezer.com/search/${words}`,
+    ],
+  ] as const;
+  return (
+    <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl p-2 hover:bg-accent/60">
+      <PreviewCover
+        preview={preview}
+        id={`song-${song.id}`}
+        find={song.id > 0 ? () => previewUrl(song.id) : null}
+        cover={song.cover}
+        title={song.title}
+      />
+      <div className="min-w-0">
+        <p className="truncate font-medium">{song.title}</p>
+        <p className="truncate text-sm text-muted-foreground">
+          {song.artist || "Artista da trovare"}
+        </p>
+        <p className="truncate text-xs text-primary">{note}</p>
+      </div>
+      <div className="flex">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-lg"
+          aria-pressed={saved}
+          aria-label={saved ? `Togli ${song.title} da Da avere` : `Metti ${song.title} in Da avere`}
+          onClick={onToggle}
+          className={saved ? "rounded-full text-primary" : "rounded-full text-muted-foreground"}
+        >
+          {saved ? <BookmarkCheck /> : <Bookmark />}
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-lg"
+              aria-label={`Altre azioni per ${song.title}`}
+              className="rounded-full text-muted-foreground"
+            >
+              <MoreVertical />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-60">
+            {places.map(([name, href]) => (
+              <DropdownMenuItem key={name} asChild className="min-h-11">
+                <a href={href} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink /> Apri su {name}
+                </a>
+              </DropdownMenuItem>
+            ))}
+            {onDismiss && (
+              <DropdownMenuItem className="min-h-11" onSelect={onDismiss}>
+                <ThumbsDown /> Non mi interessa
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </li>
+  );
+}

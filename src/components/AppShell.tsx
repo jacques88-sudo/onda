@@ -21,6 +21,7 @@ import { PlayerProvider, usePlayer } from "@/components/player/PlayerProvider";
 import { CoversProvider, useCoverEnrichment, useOnline, useTracks } from "@/hooks/use-library";
 import { useReadyPlaylists } from "@/hooks/use-settings";
 import { countLabel, sizeLabel } from "@/lib/music";
+import { useWantedInbox } from "@/hooks/use-wanted";
 import { registerOffline } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
 
@@ -148,6 +149,7 @@ function Frame({ children }: { children: ReactNode }) {
   const sheet = usePlayerSheet();
   useReadyPlaylists(useTracks().tracks);
   useCoverEnrichment();
+  useWantedInbox();
 
   useEffect(() => {
     void registerOffline();

@@ -67,7 +67,8 @@ export function PreviewCover({
 }: {
   preview: Preview;
   id: string;
-  find: () => Promise<string | null>;
+  /** Null when there is nothing to listen to. */
+  find: (() => Promise<string | null>) | null;
   cover: string;
   title: string;
 }) {
@@ -75,7 +76,8 @@ export function PreviewCover({
   return (
     <button
       type="button"
-      onClick={() => void preview.toggle(id, find)}
+      disabled={!find}
+      onClick={() => find && void preview.toggle(id, find)}
       aria-label={`${active ? "Ferma" : "Ascolta un assaggio di"} ${title}`}
       className="relative size-14 overflow-hidden rounded-xl bg-muted"
     >
@@ -89,15 +91,17 @@ export function PreviewCover({
           className="size-full object-cover"
         />
       )}
-      <span className="absolute inset-0 m-auto flex size-8 items-center justify-center rounded-full bg-black/60 text-white [&_svg]:size-4">
-        {active && preview.state?.loading ? (
-          <Loader2 className="animate-spin" />
-        ) : active ? (
-          <Pause className="fill-current" />
-        ) : (
-          <Play className="fill-current" />
-        )}
-      </span>
+      {find && (
+        <span className="absolute inset-0 m-auto flex size-8 items-center justify-center rounded-full bg-black/60 text-white [&_svg]:size-4">
+          {active && preview.state?.loading ? (
+            <Loader2 className="animate-spin" />
+          ) : active ? (
+            <Pause className="fill-current" />
+          ) : (
+            <Play className="fill-current" />
+          )}
+        </span>
+      )}
     </button>
   );
 }

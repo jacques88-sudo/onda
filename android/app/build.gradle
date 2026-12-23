@@ -11,7 +11,7 @@ android {
         minSdk 30
         targetSdk 36
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
-        versionName "1.0.$versionCode"
+        versionName "1.1.$versionCode"
     }
 
     buildFeatures {

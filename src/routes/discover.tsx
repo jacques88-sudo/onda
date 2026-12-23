@@ -1,33 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  Bookmark,
-  BookmarkCheck,
-  Compass,
-  ExternalLink,
-  Loader2,
-  MoreVertical,
-  RefreshCw,
-  ThumbsDown,
-} from "lucide-react";
+import { Compass, Loader2, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { PreviewCover, usePreview, type Preview } from "@/components/discover/preview";
+import { usePreview, type Preview } from "@/components/discover/preview";
 import { Releases } from "@/components/discover/Releases";
+import { SongRow } from "@/components/discover/SongRow";
+import { Wanted } from "@/components/discover/Wanted";
 import { EmptyState, ListSkeleton, Page, PageTitle } from "@/components/PageParts";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useOnline, useTracks } from "@/hooks/use-library";
 import { useDiscover } from "@/hooks/use-settings";
 import {
   LIST_SIZE,
   makeDiscover,
   ownedKeys,
-  previewUrl,
   songKey,
   weekOf,
   type DiscoverState,
@@ -36,8 +22,8 @@ import {
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/discover")({
-  validateSearch: (search: Record<string, unknown>): { tab?: "news" } =>
-    search["tab"] === "news" ? { tab: "news" } : {},
+  validateSearch: (search: Record<string, unknown>): { tab?: "news" | "wanted" } =>
+    search["tab"] === "news" || search["tab"] === "wanted" ? { tab: search["tab"] } : {},
   head: () => ({ meta: [{ title: "Scopri — Onda" }] }),
   component: Discover,
 });
@@ -46,9 +32,8 @@ export const Route = createFileRoute("/discover")({
 let making = false;
 
 const keyOf = (song: Suggestion) => songKey(song.artist, song.title);
-const searchText = (song: Suggestion) => encodeURIComponent(`${song.artist} ${song.title}`);
 
-const TABS = { songs: "Brani per te", news: "Novità" } as const;
+const TABS = { songs: "Brani per te", news: "Novità", wanted: "Da avere" } as const;
 
 function Discover() {
   const { tab } = Route.useSearch();
@@ -62,15 +47,17 @@ function Discover() {
         subtitle={
           tab === "news"
             ? "Dischi nuovi dei tuoi artisti"
-            : "Brani che non hai, scelti dalla tua libreria"
+            : tab === "wanted"
+              ? "I brani che vorresti nella tua libreria"
+              : "Brani che non hai, scelti dalla tua libreria"
         }
       />
-      <nav aria-label="Scopri" className="mb-5 grid grid-cols-2 rounded-full bg-muted p-1">
-        {(["songs", "news"] as const).map((id) => (
+      <nav aria-label="Scopri" className="mb-5 grid grid-cols-3 rounded-full bg-muted p-1">
+        {(["songs", "news", "wanted"] as const).map((id) => (
           <Link
             key={id}
             to="/discover"
-            search={id === "news" ? { tab: id } : {}}
+            search={id === "songs" ? {} : { tab: id }}
             replace
             aria-current={(tab ?? "songs") === id ? "page" : undefined}
             className={cn(
@@ -84,7 +71,13 @@ function Discover() {
           </Link>
         ))}
       </nav>
-      {tab === "news" ? <Releases preview={preview} /> : <SongsForYou preview={preview} />}
+      {tab === "news" ? (
+        <Releases preview={preview} />
+      ) : tab === "wanted" ? (
+        <Wanted preview={preview} />
+      ) : (
+        <SongsForYou preview={preview} />
+      )}
     </Page>
   );
 }
@@ -101,7 +94,6 @@ function SongsForYou({ preview }: { preview: Preview }) {
   const week = weekOf(new Date());
   const owned = useMemo(() => ownedKeys(tracks), [tracks]);
   const songs = discover.songs.filter((song) => !owned.has(keyOf(song)));
-  const saved = discover.saved.filter((song) => !owned.has(keyOf(song)));
 
   const make = useCallback(async () => {
     if (making) return;
@@ -134,81 +126,6 @@ function SongsForYou({ preview }: { preview: Preview }) {
     });
   const dismiss = (song: Suggestion) =>
     change({ songs: latest.current.songs.filter((s) => s.id !== song.id) });
-
-  const row = (song: Suggestion, kept: boolean) => {
-    const isSaved = discover.saved.some((s) => s.id === song.id);
-    return (
-      <li
-        key={song.id}
-        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl p-2 hover:bg-accent/60"
-      >
-        <PreviewCover
-          preview={preview}
-          id={`song-${song.id}`}
-          find={() => previewUrl(song.id)}
-          cover={song.cover}
-          title={song.title}
-        />
-        <div className="min-w-0">
-          <p className="truncate font-medium">{song.title}</p>
-          <p className="truncate text-sm text-muted-foreground">{song.artist}</p>
-          <p className="truncate text-xs text-primary">
-            {song.fresh ? `Perché hai ${song.because}` : "Di un artista che hai già"}
-          </p>
-        </div>
-        <div className="flex">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-lg"
-            aria-pressed={isSaved}
-            aria-label={
-              isSaved
-                ? `Togli ${song.title} dai brani da procurare`
-                : `Segna ${song.title} da procurare`
-            }
-            onClick={() => toggleSaved(song)}
-            className={isSaved ? "rounded-full text-primary" : "rounded-full text-muted-foreground"}
-          >
-            {isSaved ? <BookmarkCheck /> : <Bookmark />}
-          </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-lg"
-                aria-label={`Altre azioni per ${song.title}`}
-                className="rounded-full text-muted-foreground"
-              >
-                <MoreVertical />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-60">
-              {(
-                [
-                  ["YouTube", `https://www.youtube.com/results?search_query=${searchText(song)}`],
-                  ["Spotify", `https://open.spotify.com/search/${searchText(song)}`],
-                  ["Deezer", `https://www.deezer.com/track/${song.id}`],
-                ] as const
-              ).map(([name, href]) => (
-                <DropdownMenuItem key={name} asChild className="min-h-11">
-                  <a href={href} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink /> Apri su {name}
-                  </a>
-                </DropdownMenuItem>
-              ))}
-              {!kept && (
-                <DropdownMenuItem className="min-h-11" onSelect={() => dismiss(song)}>
-                  <ThumbsDown /> Non mi interessa
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </li>
-    );
-  };
 
   return (
     <>
@@ -246,7 +163,19 @@ function SongsForYou({ preview }: { preview: Preview }) {
               <RefreshCw /> Altri brani
             </Button>
           </div>
-          <ul className="grid gap-1">{songs.map((song) => row(song, false))}</ul>
+          <ul className="grid gap-1">
+            {songs.map((song) => (
+              <SongRow
+                key={song.id}
+                song={song}
+                note={song.fresh ? `Perché hai ${song.because}` : "Di un artista che hai già"}
+                saved={discover.saved.some((s) => s.id === song.id)}
+                preview={preview}
+                onToggle={() => toggleSaved(song)}
+                onDismiss={() => dismiss(song)}
+              />
+            ))}
+          </ul>
         </>
       ) : found !== null ? (
         <ListSkeleton />
@@ -275,15 +204,6 @@ function SongsForYou({ preview }: { preview: Preview }) {
         <p role="status" className="mt-4 text-sm text-muted-foreground">
           La lista nuova non è riuscita: qui trovi ancora quella di prima.
         </p>
-      )}
-      {saved.length > 0 && (
-        <section aria-label="Da procurare" className="mt-10">
-          <h2 className="text-xl font-bold">Da procurare</h2>
-          <p className="mt-1 mb-3 text-sm text-muted-foreground">
-            I brani che hai segnato. Spariscono da qui quando li aggiungi alla libreria.
-          </p>
-          <ul className="grid gap-1">{saved.map((song) => row(song, true))}</ul>
-        </section>
       )}
     </>
   );
