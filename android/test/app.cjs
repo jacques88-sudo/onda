@@ -81,7 +81,7 @@ const playing = () => /PLAYING|^3$/.test(session().state);
   log("files", sh("find /sdcard/Music -name '*.mp3' -o -name '*.flac' | wc -l").trim());
   adb("install", "-r", "android/app/build/outputs/apk/debug/app-debug.apk");
   adb("logcat", "-c");
-  const [device] = await _android.devices();
+  let [device] = await _android.devices();
   log("webview", sh("dumpsys webviewupdate | grep -i 'current webview'").trim());
 
   const start = async () => {
@@ -226,7 +226,9 @@ const playing = () => /PLAYING|^3$/.test(session().state);
   // Closed and opened again: no request. The second time without a connection.
   for (const online of [true, false]) {
     sh(`am force-stop ${APP}`);
-    if (!online) adb("reverse", "--remove-all");
+    await device.close().catch(() => undefined);
+    if (!online) adb("reverse", "--remove", "tcp:8123");
+    [device] = await _android.devices();
     page = await start();
     await wait(5000);
     const ui = screen();
