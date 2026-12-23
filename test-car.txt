@@ -1,23 +1,24 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 2.3 MB/s (8358447 bytes in 3.521s)
+/tmp/Music/: 40 files pushed, 0 skipped. 1.5 MB/s (8358447 bytes in 5.320s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
 OK   asks to meet the car 
 OK   knows it can 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 80.0 MB/s (273318 bytes in 0.003s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 74.6 MB/s (273978 bytes in 0.004s)
 OK   the car pauses 
-FAIL goes on after the pause of the car 
-OK   is closed 3959 -> 
+OK   goes on after the pause of the car 
+OK   is closed 3996 -> 
 OK   the car opens Onda 
 OK   quiet until the sound is there 
-FAIL goes on by itself after being closed Brano 7.1 #100% & più, Artista 7, Album è 7 -> Brano 7.1 #100% & più, Artista 7, Album è 7
+OK   goes on by itself after being closed Brano 7.5 #100% & più, Artista 7, Album è 7 -> Brano 7.5 #100% & più, Artista 7, Album è 7
 OK   with the same song 
-FAIL and keeps going 
+OK   and keeps going 
 OK   stays in the foreground 
 OK   pauses 
-OK   is closed 5244 -> 
-OK   the play button opens Onda Brano 7.1 #100% & più, Artista 7, Album è 7
+OK   is closed 5404 -> 
+OK   the play button opens Onda Brano 7.5 #100% & più, Artista 7, Album è 7
 OK   the window joins the music true true true true true true
-FAIL and shows Onda 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 31.6 MB/s (218263 bytes in 0.007s)
-4 FAILED
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 1.5 MB/s (218025 bytes in 0.138s)
+FAIL and shows Onda 1808
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 96.6 MB/s (218678 bytes in 0.002s)
+1 FAILED
