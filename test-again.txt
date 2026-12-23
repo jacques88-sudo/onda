@@ -1,14 +1,14 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 1.8 MB/s (8358447 bytes in 4.513s)
+/tmp/Music/: 40 files pushed, 0 skipped. 1.5 MB/s (8358447 bytes in 5.151s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
 OK   keeps the site on the phone workbox-precache-v2-http://localhost:8123/onda/ 115
 OK   opens on a shared song http://localhost:8123/onda/discover?tab=wanted
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 16.9 MB/s (148913 bytes in 0.008s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 24.1 MB/s (150429 bytes in 0.006s)
 OK   opens again without asking 40
 OK   plays 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 15.1 MB/s (227745 bytes in 0.014s)
-OK   notices a new song when seen again 41 /sdcard/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 18.3 MB/s (227762 bytes in 0.012s)
+OK   notices a new song when seen again 41 /sdcard/Music/Stranieri/A/Artista 6/Album è 6_/01 Brano 6.1 #100% & più.mp3
 OK   plays before changing version 
 OK   goes on after changing version 
 ALL GOOD

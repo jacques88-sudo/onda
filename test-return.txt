@@ -1,5 +1,5 @@
 ls: /sdcard/Music: No such file or directory
-/tmp/Music/: 40 files pushed, 0 skipped. 0.3 MB/s (8358447 bytes in 26.783s)
+/tmp/Music/: 40 files pushed, 0 skipped. 0.4 MB/s (8358447 bytes in 21.605s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)
@@ -8,22 +8,3 @@ OK   stops
 minute 1 in the foreground: true
 minute 2 in the foreground: true
 minute 3 in the foreground: true
-minute 4 in the foreground: true
-minute 5 in the foreground: true
-minute 6 in the foreground: true
-minute 7 in the foreground: true
-minute 8 in the foreground: true
-minute 9 in the foreground: true
-minute 10 in the foreground: true
-minute 11 in the foreground: false
-OK   goes on after a long time 2 s
-OK   and keeps going, song after song 40/40
-OK   in the foreground 
-["23/12/26, 19:04:54: cartella: 40 file, non letti 0, aggiunti: 40","23/12/26, 19:05:39: uscita audio scollegata, pausa","23/12/26, 19:16:38: stesso Bluetooth ricollegato, la musica riprende"]
-mHardeningOverride=0
-## Hardening enforcement
-12-23 19:16:38:401 AudioHardening focus request for req 1 would be ignored for io.github.jacques88sudo.onda (10234), android.media.AudioManager@5802db7org.chromium.content.browser.AudioFocusDelegate@80b6924, level: full usage: 1 exemption: 6
-12-23 19:16:38:418 AudioHardening background playback would be muted for io.github.jacques88sudo.onda (10234), level: full, reason: 6, usage: USAGE_MEDIA
-	android.media.audio.autoPublicVolumeApiHardening:true
-	android.media.audio.Flags.registerVolumeCallbackApiHardening:true
-ALL GOOD

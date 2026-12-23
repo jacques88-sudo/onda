@@ -1,7 +1,12 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 2.0 MB/s (8358447 bytes in 3.939s)
+ls: /sdcard/Music: No such file or directory
+mkdir: '/sdcard/Music': No such file or directory
+not ready Command failed: adb shell ls /sdcard/Music || mkdir -p /sdcard/Music
+ls: /sdcard/Music: No such file or directory
+mkdir:
+/tmp/Music/: 40 files pushed, 0 skipped. 3.7 MB/s (8358447 bytes in 2.140s)
 files 40
 All files should be loaded. Notifying the device.
 OK   published: asks for the music 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 62.9 MB/s (211219 bytes in 0.003s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 38.6 MB/s (211140 bytes in 0.005s)
 OK   published: shows the library 
 ALL GOOD
