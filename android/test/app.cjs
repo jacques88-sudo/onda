@@ -536,8 +536,15 @@ async function starts() {
     sh("input keyevent 24");
     const ui = screen();
     if (/isn.t responding/.test(ui)) {
-      check("answers", false, `after ${times.length} times`);
-      break;
+      // Just started, the phone may say it of its own apps.
+      const who = ui.match(/text="([^"]*isn.t responding[^"]*)"/)?.[1] ?? "";
+      if (/Onda/.test(who)) {
+        shot("30-slow");
+        check("answers", false, `after ${times.length} times`);
+        break;
+      }
+      log("slow phone", who);
+      await tap(/text="Wait"/);
     }
   }
   check("opens many times", times.length > 5, times.join(" "));
