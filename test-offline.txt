@@ -1,12 +1,189 @@
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
-[  0%] /sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac: 21%
-/tmp/Music/: 40 files pushed, 0 skipped. 1.9 MB/s (8358447 bytes in 4.178s)
+/tmp/Music/: 40 files pushed, 0 skipped. 2.4 MB/s (8358447 bytes in 3.366s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
 OK   keeps the site on the phone workbox-precache-v2-http://localhost:8123/onda/ 112
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 33.0 MB/s (206634 bytes in 0.006s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 83.9 MB/s (206871 bytes in 0.002s)
 OK   opens again without asking 40
 OK   plays 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 118.9 MB/s (230154 bytes in 0.002s)
-ALL GOOD
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 40.0 MB/s (230253 bytes in 0.005s)
+node:internal/child_process:1191
+    result.error = new ErrnoException(result.error, 'spawnSync ' + options.file);
+                   ^
+
+<ref *1> Error: spawnSync adb ENOBUFS
+    at Object.spawnSync (node:internal/child_process:1191:20)
+    at spawnSync (node:child_process:996:24)
+    at execFileSync (node:child_process:1039:15)
+    at adb (/home/runner/work/onda/onda/android/test/app.cjs:17:26)
+    at /home/runner/work/onda/onda/android/test/app.cjs:530:51
+    at <anonymous> {
+  errno: -105,
+  code: 'ENOBUFS',
+  syscall: 'spawnSync adb',
+  path: 'adb',
+  spawnargs: [ 'logcat', '-d', '-t', '12000' ],
+  error: [Circular *1],
+  status: null,
+  signal: 'SIGTERM',
+  output: [
+    null,
+    '--------- beginning of main\n' +
+      '12-23 12:41:10.135  1053  1053 D CarrierSvcBindHelper: onPackageAdded: io.github.jacques88sudo.onda\n' +
+      '12-23 12:41:10.137  1053  1053 D CarrierSvcBindHelper: No carrier app for: 0\n' +
+      '12-23 12:41:10.150   559   673 I RoleService: Granting default roles...\n' +
+      "12-23 12:41:10.155   559   887 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10209, mPackageName='io.github.jacques88sudo.onda, mAppProcessToken='null'}\n" +
+      '12-23 12:41:10.176  1188  1247 D SessionCommitReceiver: Removing PromiseIcon for package: io.github.jacques88sudo.onda, install reason: 0, alreadyAddedPromiseIcon: false\n' +
+      '12-23 12:41:10.176  1188  1247 D PackageUpdatedTask: Package updated: mOp=ADD packages=[io.github.jacques88sudo.onda]\n' +
+      '12-23 12:41:10.188  1621  4002 D DownloadManager: [10] Starting\n' +
+      '12-23 12:41:10.194   923   933 I PermissionControllerServiceImpl: Updating user sensitive for uid 10209\n' +
+      "12-23 12:41:10.207   559  1018 W Role    : Default holder doesn't have required signing certificate: com.google.android.retaildemo:6547c73dee150c103980bfdffe55cc9a011d785dd694a5f99afd8205bcaf1f80\n" +
+      "12-23 12:41:10.207   559  1018 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION\n" +
+      "12-23 12:41:10.211   559  1018 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58\n" +
+      '12-23 12:41:10.217  1053  1053 E SmsApplication: com.google.android.apps.messaging lost android:read_cell_broadcasts:  (fixing)\n' +
+      '12-23 12:41:10.236  1188  1188 D StatsLog: LAUNCHER_ALLAPPS_COUNT\n' +
+      '12-23 12:41:10.240  1958  1964 I .android.as.oss: Background concurrent mark compact GC freed 36MB AllocSpace bytes, 0(0B) LOS objects, 49% free, 7494KB/14MB, paused 182us,450us total 425.200ms\n' +
+      '12-23 12:41:10.294   559   573 W system_server: Suspending all threads took: 10.695ms\n' +
+      '12-23 12:41:10.036   559   559 W binder:559_14: type=1400 audit(0.0:47): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0\n' +
+      '12-23 12:41:10.345  3272  3277 I .apps.messaging: Background concurrent mark compact GC freed 4040KB AllocSpace bytes, 673(29MB) LOS objects, 29% free, 57MB/81MB, paused 21.897ms,30.687ms total 783.620ms\n' +
+      '12-23 12:41:10.036   559   559 W binder:559_14: type=1400 audit(0.0:48): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0\n' +
+      '12-23 12:41:10.036   559   559 W binder:559_14: type=1400 audit(0.0:49): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0\n' +
+      '12-23 12:41:10.352  1053  1053 E CellBroadcastUtils: getDefaultCellBroadcastReceiverPackageName: no package found\n' +
+      '12-23 12:41:10.392  1621  4002 D TrafficStats: tagSocket(83) with statsTag=0xffffff01, statsUid=10135\n' +
+      '--------- beginning of system\n' +
+      '12-23 12:41:10.402   559  1973 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow\n' +
+      '12-23 12:41:10.404   923   923 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: io.github.jacques88sudo.onda, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}\n' +
+      '12-23 12:41:10.411   559  1766 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow\n' +
+      '12-23 12:41:10.426   559  1810 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow\n' +
+      '12-23 12:41:10.428   559  1973 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow\n' +
+      '12-23 12:41:10.428   559   578 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow\n' +
+      '12-23 12:41:10.438  1053  1283 D ImsResolver: maybeAddedImsService, packageName: io.github.jacques88sudo.onda\n' +
+      '12-23 12:41:10.440   559   559 W Looper  : Slow dispatch took 213ms main h=android.app.ActivityThread$H c=android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0@326fcfe m=0\n' +
+      '12-23 12:41:10.440   559   559 W Looper  : Slow delivery took 285ms main h=com.android.server.power.Notifier$NotifierHandler c=null m=7\n' +
+      '12-23 12:41:10.442  1621  3972 D DownloadManager: [8] Finished with status SUCCESS\n' +
+      '12-23 12:41:10.515   559   559 W IPCThreadState: Sending oneway calls to frozen process.\n' +
+      '12-23 12:41:10.515   559   559 W IPCThreadState: Sending oneway calls to frozen process.\n' +
+      '12-23 12:41:10.529   360   393 I netd    : tetherGetStats() -> {[]} <0.51ms>\n' +
+      '12-23 12:41:10.530   559   559 I AppsFilter: interaction: PackageSetting{a36ebb0 com.android.microdroid.empty_payload/10200} -> PackageSetting{f522a29 io.github.jacques88sudo.onda/10209} BLOCKED\n' +
+      '12-23 12:41:10.531   559   559 W Looper  : Drained\n' +
+      "12-23 12:41:10.551   559  1018 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.WALLET\n" +
+      '12-23 12:41:10.576  1414  1422 D MediaGrants: Removed 0 media_grants for 0 user for [io.github.jacques88sudo.onda]. Reason: Mode changed: android:read_external_storage\n' +
+      '12-23 12:41:10.607   559   863 I AppWidgetServiceImpl: Received broadcast: android.intent.action.PACKAGE_CHANGED on user 0\n' +
+      '12-23 12:41:10.638   912   912 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0\n' +
+      '12-23 12:41:10.654  1053  1053 D CarrierSvcBindHelper: onPackageModified: io.github.jacques88sudo.onda\n' +
+      '12-23 12:41:10.659  1053  1053 D CarrierSvcBindHelper: No carrier app for: 0\n' +
+      '12-23 12:41:10.664   559   578 I AppWidgetServiceImpl: getInstalledProvidersForProfiles() 0\n' +
+      '12-23 12:41:10.665   923   933 I PermissionControllerServiceImpl: Updating user sensitive for uid 10209\n' +
+      '12-23 12:41:10.692  1053  1053 E SmsApplication: com.google.android.apps.messaging lost android:read_cell_broadcasts:  (fixing)\n' +
+      '12-23 12:41:10.692   559   578 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10138, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow\n' +
+      '12-23 12:41:10.703   912   912 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0\n' +
+      '12-23 12:41:10.724   360   393 I netd    : tetherGetStats() -> {[]} <5.02ms>\n' +
+      '12-23 12:41:10.743   559  1810 W ParceledListSlice: Element #25 is 19764 bytes.\n' +
+      '12-23 12:41:10.743   559  1810 W ParceledListSlice: Element #26 is 19800 bytes.\n' +
+      '12-23 12:41:10.761  1053  1053 E CellBroadcastUtils: getDefaultCellBroadcastReceiverPackageName: no package found\n' +
+      '12-23 12:41:10.768   559  1970 W ParceledListSlice: Element #27 is 19644 bytes.\n' +
+      '12-23 12:41:10.769   559  1970 W ParceledListSlice: Element #28 is 19552 bytes.\n' +
+      '12-23 12:41:10.769   559  1970 W ParceledListSlice: Element #29 is 19664 bytes.\n' +
+      '12-23 12:41:10.778  1188  1580 D EGL_emulation: app_time_stats: avg=1374.12ms min=1374.12ms max=1374.12ms count=1\n' +
+      '12-23 12:41:10.788  1434  1434 I GsaVoiceInteractionSrv: (REDACTED) O received %s\n' +
+      '12-23 12:41:10.793   360   393 I netd    : bandwidthSetGlobalAlert(2097152) <0.12ms>\n' +
+      '12-23 12:41:10.804   559  1765 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow\n' +
+      '12-23 12:41:10.805   559  1924 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow\n' +
+      '12-23 12:41:10.806   559  1584 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow\n' +
+      '12-23 12:41:10.807   559  1584 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow\n' +
+      '12-23 12:41:10.807   559  1584 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow\n' +
+      "12-23 12:41:10.809   559  1018 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.devicelockcontroller, role: android.app.role.SYSTEM_FINANCED_DEVICE_CONTROLLER\n" +
+      '12-23 12:41:10.809   559   878 D ShortcutService: received package broadcast intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 (has extras) }\n' +
+      '12-23 12:41:10.809   559   878 D ShortcutService: changing package: io.github.jacques88sudo.onda userId0\n' +
+      '12-23 12:41:10.809   559   878 D ShortcutService: handlePackageChanged: io.github.jacques88sudo.onda user=0\n' +
+      '12-23 12:41:10.809   559   878 D ShortcutService: rescanPackageIfNeeded 0@io.github.jacques88sudo.onda, forceRescan=true , isNewApp=true\n' +
+      '12-23 12:41:10.810   559   878 D ShortcutService: Package io.github.jacques88sudo.onda has 0 manifest shortcut(s), and 0 share target(s)\n' +
+      '12-23 12:41:10.904  1053  1283 D ImsResolver: maybeAddedImsService, packageName: io.github.jacques88sudo.onda\n' +
+      '12-23 12:41:10.917  1432  1850 W PackageManager: Failure retrieving text 0x7f130786 in package com.android.systemui\n' +
+      '12-23 12:41:10.917  1432  1850 W PackageManager: android.content.res.Resources$NotFoundException: String resource ID #0x7f130786\n' +
+      '12-23 12:41:10.917  1432  1850 W PackageManager: \tat android.content.res.Resources.getText(Resources.java:466)\n' +
+      '12-23 12:41:10.917  1432  1850 W PackageManager: \tat android.app.ApplicationPackageManager.getText(ApplicationPackageManager.java:2405)\n' +
+      '12-23 12:41:10.917  1432  1850 W PackageManager: \tat android.appwidget.AppWidgetProviderInfo.loadDescription(AppWidgetPr'... 1063148 more characters,
+    ''
+  ],
+  pid: 5128,
+  stdout: '--------- beginning of main\n' +
+    '12-23 12:41:10.135  1053  1053 D CarrierSvcBindHelper: onPackageAdded: io.github.jacques88sudo.onda\n' +
+    '12-23 12:41:10.137  1053  1053 D CarrierSvcBindHelper: No carrier app for: 0\n' +
+    '12-23 12:41:10.150   559   673 I RoleService: Granting default roles...\n' +
+    "12-23 12:41:10.155   559   887 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10209, mPackageName='io.github.jacques88sudo.onda, mAppProcessToken='null'}\n" +
+    '12-23 12:41:10.176  1188  1247 D SessionCommitReceiver: Removing PromiseIcon for package: io.github.jacques88sudo.onda, install reason: 0, alreadyAddedPromiseIcon: false\n' +
+    '12-23 12:41:10.176  1188  1247 D PackageUpdatedTask: Package updated: mOp=ADD packages=[io.github.jacques88sudo.onda]\n' +
+    '12-23 12:41:10.188  1621  4002 D DownloadManager: [10] Starting\n' +
+    '12-23 12:41:10.194   923   933 I PermissionControllerServiceImpl: Updating user sensitive for uid 10209\n' +
+    "12-23 12:41:10.207   559  1018 W Role    : Default holder doesn't have required signing certificate: com.google.android.retaildemo:6547c73dee150c103980bfdffe55cc9a011d785dd694a5f99afd8205bcaf1f80\n" +
+    "12-23 12:41:10.207   559  1018 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION\n" +
+    "12-23 12:41:10.211   559  1018 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58\n" +
+    '12-23 12:41:10.217  1053  1053 E SmsApplication: com.google.android.apps.messaging lost android:read_cell_broadcasts:  (fixing)\n' +
+    '12-23 12:41:10.236  1188  1188 D StatsLog: LAUNCHER_ALLAPPS_COUNT\n' +
+    '12-23 12:41:10.240  1958  1964 I .android.as.oss: Background concurrent mark compact GC freed 36MB AllocSpace bytes, 0(0B) LOS objects, 49% free, 7494KB/14MB, paused 182us,450us total 425.200ms\n' +
+    '12-23 12:41:10.294   559   573 W system_server: Suspending all threads took: 10.695ms\n' +
+    '12-23 12:41:10.036   559   559 W binder:559_14: type=1400 audit(0.0:47): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0\n' +
+    '12-23 12:41:10.345  3272  3277 I .apps.messaging: Background concurrent mark compact GC freed 4040KB AllocSpace bytes, 673(29MB) LOS objects, 29% free, 57MB/81MB, paused 21.897ms,30.687ms total 783.620ms\n' +
+    '12-23 12:41:10.036   559   559 W binder:559_14: type=1400 audit(0.0:48): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0\n' +
+    '12-23 12:41:10.036   559   559 W binder:559_14: type=1400 audit(0.0:49): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0\n' +
+    '12-23 12:41:10.352  1053  1053 E CellBroadcastUtils: getDefaultCellBroadcastReceiverPackageName: no package found\n' +
+    '12-23 12:41:10.392  1621  4002 D TrafficStats: tagSocket(83) with statsTag=0xffffff01, statsUid=10135\n' +
+    '--------- beginning of system\n' +
+    '12-23 12:41:10.402   559  1973 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow\n' +
+    '12-23 12:41:10.404   923   923 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: io.github.jacques88sudo.onda, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}\n' +
+    '12-23 12:41:10.411   559  1766 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow\n' +
+    '12-23 12:41:10.426   559  1810 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow\n' +
+    '12-23 12:41:10.428   559  1973 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow\n' +
+    '12-23 12:41:10.428   559   578 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow\n' +
+    '12-23 12:41:10.438  1053  1283 D ImsResolver: maybeAddedImsService, packageName: io.github.jacques88sudo.onda\n' +
+    '12-23 12:41:10.440   559   559 W Looper  : Slow dispatch took 213ms main h=android.app.ActivityThread$H c=android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0@326fcfe m=0\n' +
+    '12-23 12:41:10.440   559   559 W Looper  : Slow delivery took 285ms main h=com.android.server.power.Notifier$NotifierHandler c=null m=7\n' +
+    '12-23 12:41:10.442  1621  3972 D DownloadManager: [8] Finished with status SUCCESS\n' +
+    '12-23 12:41:10.515   559   559 W IPCThreadState: Sending oneway calls to frozen process.\n' +
+    '12-23 12:41:10.515   559   559 W IPCThreadState: Sending oneway calls to frozen process.\n' +
+    '12-23 12:41:10.529   360   393 I netd    : tetherGetStats() -> {[]} <0.51ms>\n' +
+    '12-23 12:41:10.530   559   559 I AppsFilter: interaction: PackageSetting{a36ebb0 com.android.microdroid.empty_payload/10200} -> PackageSetting{f522a29 io.github.jacques88sudo.onda/10209} BLOCKED\n' +
+    '12-23 12:41:10.531   559   559 W Looper  : Drained\n' +
+    "12-23 12:41:10.551   559  1018 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.WALLET\n" +
+    '12-23 12:41:10.576  1414  1422 D MediaGrants: Removed 0 media_grants for 0 user for [io.github.jacques88sudo.onda]. Reason: Mode changed: android:read_external_storage\n' +
+    '12-23 12:41:10.607   559   863 I AppWidgetServiceImpl: Received broadcast: android.intent.action.PACKAGE_CHANGED on user 0\n' +
+    '12-23 12:41:10.638   912   912 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0\n' +
+    '12-23 12:41:10.654  1053  1053 D CarrierSvcBindHelper: onPackageModified: io.github.jacques88sudo.onda\n' +
+    '12-23 12:41:10.659  1053  1053 D CarrierSvcBindHelper: No carrier app for: 0\n' +
+    '12-23 12:41:10.664   559   578 I AppWidgetServiceImpl: getInstalledProvidersForProfiles() 0\n' +
+    '12-23 12:41:10.665   923   933 I PermissionControllerServiceImpl: Updating user sensitive for uid 10209\n' +
+    '12-23 12:41:10.692  1053  1053 E SmsApplication: com.google.android.apps.messaging lost android:read_cell_broadcasts:  (fixing)\n' +
+    '12-23 12:41:10.692   559   578 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 10138, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow\n' +
+    '12-23 12:41:10.703   912   912 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0\n' +
+    '12-23 12:41:10.724   360   393 I netd    : tetherGetStats() -> {[]} <5.02ms>\n' +
+    '12-23 12:41:10.743   559  1810 W ParceledListSlice: Element #25 is 19764 bytes.\n' +
+    '12-23 12:41:10.743   559  1810 W ParceledListSlice: Element #26 is 19800 bytes.\n' +
+    '12-23 12:41:10.761  1053  1053 E CellBroadcastUtils: getDefaultCellBroadcastReceiverPackageName: no package found\n' +
+    '12-23 12:41:10.768   559  1970 W ParceledListSlice: Element #27 is 19644 bytes.\n' +
+    '12-23 12:41:10.769   559  1970 W ParceledListSlice: Element #28 is 19552 bytes.\n' +
+    '12-23 12:41:10.769   559  1970 W ParceledListSlice: Element #29 is 19664 bytes.\n' +
+    '12-23 12:41:10.778  1188  1580 D EGL_emulation: app_time_stats: avg=1374.12ms min=1374.12ms max=1374.12ms count=1\n' +
+    '12-23 12:41:10.788  1434  1434 I GsaVoiceInteractionSrv: (REDACTED) O received %s\n' +
+    '12-23 12:41:10.793   360   393 I netd    : bandwidthSetGlobalAlert(2097152) <0.12ms>\n' +
+    '12-23 12:41:10.804   559  1765 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_SMS, mode = allow, callingUid = 1001, oldMode = allow\n' +
+    '12-23 12:41:10.805   559  1924 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_SMS, mode = allow, callingUid = 1001, oldMode = allow\n' +
+    '12-23 12:41:10.806   559  1584 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = RECEIVE_WAP_PUSH, mode = allow, callingUid = 1001, oldMode = allow\n' +
+    '12-23 12:41:10.807   559  1584 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = SEND_SMS, mode = allow, callingUid = 1001, oldMode = allow\n' +
+    '12-23 12:41:10.807   559  1584 W AppOpService: Ignored setUidMode call for runtime permission app op: uid = 1001, code = READ_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow\n' +
+    "12-23 12:41:10.809   559  1018 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.devicelockcontroller, role: android.app.role.SYSTEM_FINANCED_DEVICE_CONTROLLER\n" +
+    '12-23 12:41:10.809   559   878 D ShortcutService: received package broadcast intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 (has extras) }\n' +
+    '12-23 12:41:10.809   559   878 D ShortcutService: changing package: io.github.jacques88sudo.onda userId0\n' +
+    '12-23 12:41:10.809   559   878 D ShortcutService: handlePackageChanged: io.github.jacques88sudo.onda user=0\n' +
+    '12-23 12:41:10.809   559   878 D ShortcutService: rescanPackageIfNeeded 0@io.github.jacques88sudo.onda, forceRescan=true , isNewApp=true\n' +
+    '12-23 12:41:10.810   559   878 D ShortcutService: Package io.github.jacques88sudo.onda has 0 manifest shortcut(s), and 0 share target(s)\n' +
+    '12-23 12:41:10.904  1053  1283 D ImsResolver: maybeAddedImsService, packageName: io.github.jacques88sudo.onda\n' +
+    '12-23 12:41:10.917  1432  1850 W PackageManager: Failure retrieving text 0x7f130786 in package com.android.systemui\n' +
+    '12-23 12:41:10.917  1432  1850 W PackageManager: android.content.res.Resources$NotFoundException: String resource ID #0x7f130786\n' +
+    '12-23 12:41:10.917  1432  1850 W PackageManager: \tat android.content.res.Resources.getText(Resources.java:466)\n' +
+    '12-23 12:41:10.917  1432  1850 W PackageManager: \tat android.app.ApplicationPackageManager.getText(ApplicationPackageManager.java:2405)\n' +
+    '12-23 12:41:10.917  1432  1850 W PackageManager: \tat android.appwidget.AppWidgetProviderInfo.loadDescription(AppWidgetPr'... 1063148 more characters,
+  stderr: ''
+}
+
+Node.js v24.24.0

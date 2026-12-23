@@ -1,16 +1,168 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 2.6 MB/s (8358447 bytes in 3.063s)
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3' to '/sdcard/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 39.6 MB/s (8358447 bytes in 0.201s)
+adb: error: failed to read copy response: EOF
+/tmp/Music/: 40 files pushed, 0 skipped. 1.9 MB/s (8358447 bytes in 4.193s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
 OK   plays on, song after song, with the screen off 8 songs, silent 0
 CONSOLE Failed to load resource: the server responded with a status of 404 (Not Found)
-OK   starts again after broken sound ["23/12/26, 12:34:11: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1"]
+OK   starts again after broken sound ["23/12/26, 12:44:17: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1"]
 OK   stops when paused from outside 
-OK   goes on if nothing else is heard ["23/12/26, 12:34:11: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1","23/12/26, 12:34:14: messo in pausa dal telefono a 3 s","23/12/26, 12:34:28: nessun altro suono da 14 s, la musica riprende"]
+OK   goes on if nothing else is heard ["23/12/26, 12:44:17: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1","23/12/26, 12:44:20: messo in pausa dal telefono a 3 s","23/12/26, 12:44:34: nessun altro suono da 14 s, la musica riprende"]
 OK   stays quiet with the car off PAUSED
-OK   goes on when the car is back ["23/12/26, 12:34:11: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1","23/12/26, 12:34:14: messo in pausa dal telefono a 3 s","23/12/26, 12:34:28: nessun altro suono da 14 s, la musica riprende","23/12/26, 12:34:33: uscita audio scollegata, pausa","23/12/26, 12:34:47: stesso Bluetooth ricollegato, la musica riprende"]
+OK   goes on when the car is back ["23/12/26, 12:44:17: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1","23/12/26, 12:44:20: messo in pausa dal telefono a 3 s","23/12/26, 12:44:34: nessun altro suono da 14 s, la musica riprende","23/12/26, 12:44:39: uscita audio scollegata, pausa","23/12/26, 12:44:53: stesso Bluetooth ricollegato, la musica riprende"]
 OK   stays paused if the listener paused it PAUSED
-OK   goes on after the page is lost Brano 7.2 #100% & più, Artista 7, Album è 7
-OK   and keeps going Brano 7.2 #100% & più, Artista 7, Album è 7
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 67.9 MB/s (224636 bytes in 0.003s)
-ALL GOOD
+OK   goes on after the page is lost Brano 6.4 #100% & più, Artista 6, Album è 6
+OK   and keeps going Brano 6.4 #100% & più, Artista 6, Album è 6
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 28.0 MB/s (227606 bytes in 0.008s)
+node:internal/child_process:1191
+    result.error = new ErrnoException(result.error, 'spawnSync ' + options.file);
+                   ^
+
+<ref *1> Error: spawnSync adb ENOBUFS
+    at Object.spawnSync (node:internal/child_process:1191:20)
+    at spawnSync (node:child_process:996:24)
+    at execFileSync (node:child_process:1039:15)
+    at adb (/home/runner/work/onda/onda/android/test/app.cjs:17:26)
+    at /home/runner/work/onda/onda/android/test/app.cjs:530:51
+    at <anonymous> {
+  errno: -105,
+  code: 'ENOBUFS',
+  syscall: 'spawnSync adb',
+  path: 'adb',
+  spawnargs: [ 'logcat', '-d', '-t', '12000' ],
+  error: [Circular *1],
+  status: null,
+  signal: 'SIGTERM',
+  output: [
+    null,
+    '--------- beginning of main\n' +
+      "12-23 12:41:10.108  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Photos/Photos.apk' with 1 weak references\n" +
+      "12-23 12:41:10.108  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/CalendarGooglePrebuilt/CalendarGooglePrebuilt.apk' with 1 weak references\n" +
+      "12-23 12:41:10.109  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/SettingsIntelligenceGooglePrebuilt/SettingsIntelligenceGooglePrebuilt.apk' with 1 weak references\n" +
+      "12-23 12:41:10.109  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/AndroidAutoStubPrebuilt/AndroidAutoStubPrebuilt.apk' with 1 weak references\n" +
+      "12-23 12:41:10.119  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/YouTubeMusicPrebuilt/YouTubeMusicPrebuilt.apk' with 1 weak references\n" +
+      "12-23 12:41:10.119  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/LatinIMEGooglePrebuilt/LatinIMEGooglePrebuilt.apk' with 1 weak references\n" +
+      "12-23 12:41:10.120  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/GoogleRestorePrebuilt-v526684/GoogleRestorePrebuilt-v526684.apk' with 1 weak references\n" +
+      "12-23 12:41:10.120  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/YouTube/YouTube.apk' with 1 weak references\n" +
+      "12-23 12:41:10.120  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/Velvet/Velvet.apk' with 1 weak references\n" +
+      "12-23 12:41:10.121  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/PrebuiltBugle/PrebuiltBugle.apk' with 1 weak references\n" +
+      "12-23 12:41:10.122  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/SoundPickerPrebuilt/SoundPickerPrebuilt.apk' with 1 weak references\n" +
+      "12-23 12:41:10.122  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/SafetyHubPrebuilt/SafetyHubPrebuilt.apk' with 1 weak references\n" +
+      "12-23 12:41:10.122  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/talkback/talkback.apk' with 1 weak references\n" +
+      "12-23 12:41:10.122  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '/vendor/overlay/EmulatorTalkBackOverlay/EmulatorTalkBackOverlay.apk' with 1 weak references\n" +
+      "12-23 12:41:10.122  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/PrebuiltDeskClockGoogle/PrebuiltDeskClockGoogle.apk' with 1 weak references\n" +
+      "12-23 12:41:10.127  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16.apk' with 1 weak references\n" +
+      "12-23 12:41:10.184  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/PrebuiltGmail/PrebuiltGmail.apk' with 1 weak references\n" +
+      "12-23 12:41:10.187  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/WellbeingPrebuilt/WellbeingPrebuilt.apk' with 1 weak references\n" +
+      "12-23 12:41:10.188  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/GoogleDialer/GoogleDialer.apk' with 1 weak references\n" +
+      '12-23 12:41:10.192  4152  4171 D EGL_emulation: app_time_stats: avg=103.25ms min=90.84ms max=125.94ms count=10\n' +
+      '12-23 12:41:10.246  1200  4416 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService started execution. cause:5 exec_start_elapsed_seconds: 103 [CONTEXT service_id=218 ]\n' +
+      '12-23 12:41:10.344  1200  2552 I HeterodyneSyncer: Removed 0 invalid users [CONTEXT service_id=51 ]\n' +
+      '12-23 12:41:10.350  1200  2564 W CCTFlatFileLogStore: Excessive logging: 1 events, 107984 bytes from log source PHENOTYPE last 0s\n' +
+      '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: Update for unknown DeviceConfig package com.google.android.metrics [CONTEXT service_id=204 ]\n' +
+      '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: daaf: No package exists for config package: com.google.android.metrics\n' +
+      '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@242335041@24.23.35 (190800-646585959):233)\n' +
+      '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@242335041@24.23.35 (190800-646585959):29)\n' +
+      '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):207)\n' +
+      '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):2)\n' +
+      '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat ajom.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):8)\n' +
+      '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat pkf.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):70)\n' +
+      '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat pke.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):152)\n' +
+      '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat emsz.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):21)\n' +
+      '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)\n' +
+      '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)\n' +
+      '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat java.lang.Thread.run(Thread.java:1012)\n' +
+      '12-23 12:41:10.393  1200  2658 W CCTFlatFileLogStore: Excessive logging: 2 events, 109799 bytes from log source PHENOTYPE last 0s\n' +
+      '12-23 12:41:10.429  1200  2658 W CCTFlatFileLogStore: Excessive logging: 4 events, 113247 bytes from log source PHENOTYPE last 0s\n' +
+      '12-23 12:41:10.494  1200  4416 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService finished executing. cause:5 result: 1 elapsed_millis: 247 uptime_millis: 247 exec_start_elapsed_seconds: 103 [CONTEXT service_id=218 ]\n' +
+      '12-23 12:41:10.537   564   577 I system_server: Background concurrent mark compact GC freed 24MB AllocSpace bytes, 29(656KB) LOS objects, 48% free, 25MB/49MB, paused 4.288ms,1.279ms total 133.780ms\n' +
+      '12-23 12:41:10.537   564   578 I BpBinder: onLastStrongRef automatically unlinking death recipients: \n' +
+      "12-23 12:41:10.571   564   579 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/LatinIMEGooglePrebuilt/LatinIMEGooglePrebuilt.apk' with 1 weak references\n" +
+      "12-23 12:41:10.581   564   579 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/GoogleTTS/GoogleTTS.apk' with 1 weak references\n" +
+      "12-23 12:41:10.581   564   579 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /system_ext/app/AccessibilityMenu/AccessibilityMenu.apk' with 1 weak references\n" +
+      "12-23 12:41:10.581   564   579 W system_server: ApkAssets: Deleting an ApkAssets object '/product/overlay/AccessibilityMenu__sdk_gphone64_x86_64__auto_generated_rro_product.apk' with 1 weak references\n" +
+      "12-23 12:41:10.581   564   579 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /system/priv-app/InputDevices/InputDevices.apk' with 1 weak references\n" +
+      '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: Update for unknown DeviceConfig package com.google.android.gms.matchstick [CONTEXT service_id=204 ]\n' +
+      '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: daaf: No package exists for config package: com.google.android.gms.matchstick\n' +
+      '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@242335041@24.23.35 (190800-646585959):233)\n' +
+      '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@242335041@24.23.35 (190800-646585959):29)\n' +
+      '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):207)\n' +
+      '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):2)\n' +
+      '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat ajom.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):8)\n' +
+      '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat pkf.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):70)\n' +
+      '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat pke.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):152)\n' +
+      '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat emsz.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):21)\n' +
+      '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)\n' +
+      '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)\n' +
+      '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat java.lang.Thread.run(Thread.java:1012)\n' +
+      '12-23 12:41:10.631   564   579 W system_server: ApkAs'... 1071342 more characters,
+    ''
+  ],
+  pid: 6309,
+  stdout: '--------- beginning of main\n' +
+    "12-23 12:41:10.108  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Photos/Photos.apk' with 1 weak references\n" +
+    "12-23 12:41:10.108  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/CalendarGooglePrebuilt/CalendarGooglePrebuilt.apk' with 1 weak references\n" +
+    "12-23 12:41:10.109  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/SettingsIntelligenceGooglePrebuilt/SettingsIntelligenceGooglePrebuilt.apk' with 1 weak references\n" +
+    "12-23 12:41:10.109  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/AndroidAutoStubPrebuilt/AndroidAutoStubPrebuilt.apk' with 1 weak references\n" +
+    "12-23 12:41:10.119  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/YouTubeMusicPrebuilt/YouTubeMusicPrebuilt.apk' with 1 weak references\n" +
+    "12-23 12:41:10.119  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/LatinIMEGooglePrebuilt/LatinIMEGooglePrebuilt.apk' with 1 weak references\n" +
+    "12-23 12:41:10.120  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/GoogleRestorePrebuilt-v526684/GoogleRestorePrebuilt-v526684.apk' with 1 weak references\n" +
+    "12-23 12:41:10.120  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/YouTube/YouTube.apk' with 1 weak references\n" +
+    "12-23 12:41:10.120  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/Velvet/Velvet.apk' with 1 weak references\n" +
+    "12-23 12:41:10.121  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/PrebuiltBugle/PrebuiltBugle.apk' with 1 weak references\n" +
+    "12-23 12:41:10.122  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/SoundPickerPrebuilt/SoundPickerPrebuilt.apk' with 1 weak references\n" +
+    "12-23 12:41:10.122  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/SafetyHubPrebuilt/SafetyHubPrebuilt.apk' with 1 weak references\n" +
+    "12-23 12:41:10.122  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/talkback/talkback.apk' with 1 weak references\n" +
+    "12-23 12:41:10.122  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '/vendor/overlay/EmulatorTalkBackOverlay/EmulatorTalkBackOverlay.apk' with 1 weak references\n" +
+    "12-23 12:41:10.122  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/PrebuiltDeskClockGoogle/PrebuiltDeskClockGoogle.apk' with 1 weak references\n" +
+    "12-23 12:41:10.127  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16/DevicePersonalizationPrebuiltPixel2021-aiai_20240329.00_RC16.apk' with 1 weak references\n" +
+    "12-23 12:41:10.184  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/PrebuiltGmail/PrebuiltGmail.apk' with 1 weak references\n" +
+    "12-23 12:41:10.187  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/WellbeingPrebuilt/WellbeingPrebuilt.apk' with 1 weak references\n" +
+    "12-23 12:41:10.188  1200  1207 W .gms.persistent: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/GoogleDialer/GoogleDialer.apk' with 1 weak references\n" +
+    '12-23 12:41:10.192  4152  4171 D EGL_emulation: app_time_stats: avg=103.25ms min=90.84ms max=125.94ms count=10\n' +
+    '12-23 12:41:10.246  1200  4416 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService started execution. cause:5 exec_start_elapsed_seconds: 103 [CONTEXT service_id=218 ]\n' +
+    '12-23 12:41:10.344  1200  2552 I HeterodyneSyncer: Removed 0 invalid users [CONTEXT service_id=51 ]\n' +
+    '12-23 12:41:10.350  1200  2564 W CCTFlatFileLogStore: Excessive logging: 1 events, 107984 bytes from log source PHENOTYPE last 0s\n' +
+    '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: Update for unknown DeviceConfig package com.google.android.metrics [CONTEXT service_id=204 ]\n' +
+    '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: daaf: No package exists for config package: com.google.android.metrics\n' +
+    '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@242335041@24.23.35 (190800-646585959):233)\n' +
+    '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@242335041@24.23.35 (190800-646585959):29)\n' +
+    '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):207)\n' +
+    '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):2)\n' +
+    '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat ajom.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):8)\n' +
+    '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat pkf.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):70)\n' +
+    '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat pke.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):152)\n' +
+    '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat emsz.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):21)\n' +
+    '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)\n' +
+    '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)\n' +
+    '12-23 12:41:10.379  1200  4332 W PlatformConfigurator: \tat java.lang.Thread.run(Thread.java:1012)\n' +
+    '12-23 12:41:10.393  1200  2658 W CCTFlatFileLogStore: Excessive logging: 2 events, 109799 bytes from log source PHENOTYPE last 0s\n' +
+    '12-23 12:41:10.429  1200  2658 W CCTFlatFileLogStore: Excessive logging: 4 events, 113247 bytes from log source PHENOTYPE last 0s\n' +
+    '12-23 12:41:10.494  1200  4416 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService finished executing. cause:5 result: 1 elapsed_millis: 247 uptime_millis: 247 exec_start_elapsed_seconds: 103 [CONTEXT service_id=218 ]\n' +
+    '12-23 12:41:10.537   564   577 I system_server: Background concurrent mark compact GC freed 24MB AllocSpace bytes, 29(656KB) LOS objects, 48% free, 25MB/49MB, paused 4.288ms,1.279ms total 133.780ms\n' +
+    '12-23 12:41:10.537   564   578 I BpBinder: onLastStrongRef automatically unlinking death recipients: \n' +
+    "12-23 12:41:10.571   564   579 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/LatinIMEGooglePrebuilt/LatinIMEGooglePrebuilt.apk' with 1 weak references\n" +
+    "12-23 12:41:10.581   564   579 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/GoogleTTS/GoogleTTS.apk' with 1 weak references\n" +
+    "12-23 12:41:10.581   564   579 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /system_ext/app/AccessibilityMenu/AccessibilityMenu.apk' with 1 weak references\n" +
+    "12-23 12:41:10.581   564   579 W system_server: ApkAssets: Deleting an ApkAssets object '/product/overlay/AccessibilityMenu__sdk_gphone64_x86_64__auto_generated_rro_product.apk' with 1 weak references\n" +
+    "12-23 12:41:10.581   564   579 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /system/priv-app/InputDevices/InputDevices.apk' with 1 weak references\n" +
+    '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: Update for unknown DeviceConfig package com.google.android.gms.matchstick [CONTEXT service_id=204 ]\n' +
+    '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: daaf: No package exists for config package: com.google.android.gms.matchstick\n' +
+    '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@242335041@24.23.35 (190800-646585959):233)\n' +
+    '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@242335041@24.23.35 (190800-646585959):29)\n' +
+    '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):207)\n' +
+    '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):2)\n' +
+    '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat ajom.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):8)\n' +
+    '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat pkf.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):70)\n' +
+    '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat pke.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):152)\n' +
+    '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat emsz.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):21)\n' +
+    '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)\n' +
+    '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)\n' +
+    '12-23 12:41:10.613  1200  4334 W PlatformConfigurator: \tat java.lang.Thread.run(Thread.java:1012)\n' +
+    '12-23 12:41:10.631   564   579 W system_server: ApkAs'... 1071342 more characters,
+  stderr: ''
+}
+
+Node.js v24.24.0

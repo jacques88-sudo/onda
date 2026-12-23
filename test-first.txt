@@ -1,19 +1,202 @@
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
-[  0%] /sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac: 21%
-/tmp/Music/: 40 files pushed, 0 skipped. 0.9 MB/s (8358447 bytes in 8.685s)
+/tmp/Music/: 40 files pushed, 0 skipped. 1.3 MB/s (8358447 bytes in 6.325s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 15.6 MB/s (57306 bytes in 0.004s)
-FAIL asks for the music by itself 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 37.9 MB/s (57017 bytes in 0.001s)
+OK   asks for the music by itself 
 OK   asks nothing else 
-FAIL reads every song 0
-FAIL reads the tags 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 20.8 MB/s (162008 bytes in 0.007s)
-STOPPED page.evaluate: TypeError: Cannot read properties of undefined (reading 'path')
-    at eval (eval at evaluate (:290:30), <anonymous>:2:43)
-    at UtilityScript.evaluate (<anonymous>:292:16)
-    at UtilityScript.<anonymous> (<anonymous>:1:44)
-    at /home/runner/work/onda/onda/android/test/app.cjs:346:28
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 62.5 MB/s (162008 bytes in 0.002s)
-4 FAILED
+OK   reads every song 40
+OK   reads the tags {"title":"Brano 3.5 #100% & più","artist":"Artista 3","album":"Album è 3","genres":["Pop"],"duration_seconds":25,"track_no":5,"year":1983,"mime_type":"audio/flac","size_bytes":313330,"cover_id":"168e84c03cd999d40a3074705b5da6a4ccf0a2633db5ec5c2909e0f19462c42a","id":"5b7035f6-7678-4736-b8f5-280e34c00848","cover_checked":true,"liked":false,"created_at":1798029492000,"path":"Stranieri/A/Artista 3/Album è 3_/05 Brano 3.5 #100% & più.flac","file_modified":1798029492000}
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 82.7 MB/s (210969 bytes in 0.002s)
+CONSOLE Failed to load resource: the server responded with a status of 403 (Forbidden)
+OK   serves files {"whole":313330,"size":313330,"part":true,"range":true,"got":4000,"at":311,"told":"bytes 1000-4999/313330","length":"4000","status":206,"out":403}
+OK   plays 2783 ms [{"at":0.024194,"of":21.028571,"src":"01 Brano 1.1 #100% & più.mp3"}]
+OK   tells Android {"state":"PLAYING","about":"Brano 1.1 #100% & più, Artista 1, Album è 1"}
+OK   stays in the foreground isForeground=true foregroundId=1 types=0x00000002 foregroundNoti=Notification(channel=music shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE|NO_DISMISS color=0x00000000 category=transport actions=3 vis=PUBLIC)
+focus Audio Focus stack entries (last is top of stack):
+  source:android.os.BinderProxy@e575f69 -- pack: io.github.jacques88sudo.onda -- client: android.media.AudioManager@e2f523corg.chromium.content.browser.AudioFocusDelegate@b9c7bc5 -- gain: GAIN -- flags:  -- loss: none -- notified: true -- limbofalse -- uid: 10209 -- attr: AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null -- sdk:36
+
+
+No external focus policy
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 56.3 MB/s (230068 bytes in 0.004s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 30.6 MB/s (231108 bytes in 0.007s)
+screen mWakefulness=Asleep
+OK   plays on with the screen off Brano 1.1 #100% & più, Artista 1, Album è 1 -> Brano 1.3 #100% & più, Artista 1, Album è 1
+buttons go to Media button session is io.github.jacques88sudo.onda/Onda/7 (userId=0)
+press next 
+OK   next from the car Brano 1.4 #100% & più, Artista 1, Album è 1
+press pause 
+OK   pause from the car PAUSED
+press play 
+OK   play from the car, screen off {"state":"PLAYING","about":"Brano 1.4 #100% & più, Artista 1, Album è 1"}
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 71.5 MB/s (245483 bytes in 0.003s)
+OK   seeks 16.108995
+OK   plays behind other apps 
+Warning: Activity not started, its current task has been brought to the front
+OK   receives a shared song http://localhost:8123/onda/discover?tab=wanted
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 62.0 MB/s (182475 bytes in 0.003s)
+press pause 
+OK   saves the backup among the downloads total 44
+-rwxrwx--- 1 u0_a208 media_rw 36923 2026-12-23 12:43 onda-informazioni-2026-12-23.zip
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 13.7 MB/s (84043 bytes in 0.006s)
+OK   chooses a file 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 46.8 MB/s (277743 bytes in 0.006s)
+OK   brings the backup back 
+node:internal/child_process:1191
+    result.error = new ErrnoException(result.error, 'spawnSync ' + options.file);
+                   ^
+
+<ref *1> Error: spawnSync adb ENOBUFS
+    at Object.spawnSync (node:internal/child_process:1191:20)
+    at spawnSync (node:child_process:996:24)
+    at execFileSync (node:child_process:1039:15)
+    at adb (/home/runner/work/onda/onda/android/test/app.cjs:17:26)
+    at /home/runner/work/onda/onda/android/test/app.cjs:530:51
+    at <anonymous> {
+  errno: -105,
+  code: 'ENOBUFS',
+  syscall: 'spawnSync adb',
+  path: 'adb',
+  spawnargs: [ 'logcat', '-d', '-t', '12000' ],
+  error: [Circular *1],
+  status: null,
+  signal: 'SIGTERM',
+  output: [
+    null,
+    '--------- beginning of main\n' +
+      '12-23 12:41:27.979  3191  3835 D dasx    : Starting download: https://www.gstatic.com/messages/effects/screen_effect_suggestions/applause_effect.binarypb_1741113920033\n' +
+      '12-23 12:41:27.979  3191  3835 V dasx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/effects/screen_effect_suggestions/applause_effect.binarypb_1741113920033)\n' +
+      "12-23 12:41:28.010  3191  3835 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798029625256\n" +
+      '12-23 12:41:28.039  3191  3798 D dasx    : Starting download: https://www.gstatic.com/messages/effects/screen_effect_suggestions/surprise_effect.binarypb_1741114006162\n' +
+      '12-23 12:41:28.039  3191  3798 V dasx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/effects/screen_effect_suggestions/surprise_effect.binarypb_1741114006162)\n' +
+      '--------- beginning of system\n' +
+      '12-23 12:41:28.048   568  1596 D OomAdjuster: Not killing cached processes\n' +
+      "12-23 12:41:28.074  3191  3798 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798029625255\n" +
+      '12-23 12:41:28.091  3191  3378 D dasx    : Starting download: https://www.gstatic.com/messages/effects/screen_effect_suggestions/sad_effect.binarypb_1741113818303\n' +
+      '12-23 12:41:28.091  3191  3378 V dasx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/effects/screen_effect_suggestions/sad_effect.binarypb_1741113818303)\n' +
+      '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: Update for unknown DeviceConfig package com.google.android.gms.measurement [CONTEXT service_id=204 ]\n' +
+      '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: daaf: No package exists for config package: com.google.android.gms.measurement\n' +
+      '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@242335041@24.23.35 (190800-646585959):233)\n' +
+      '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@242335041@24.23.35 (190800-646585959):29)\n' +
+      '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):207)\n' +
+      '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):2)\n' +
+      '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat ajom.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):8)\n' +
+      '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat pkf.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):70)\n' +
+      '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat pke.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):152)\n' +
+      '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat emsz.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):21)\n' +
+      '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)\n' +
+      '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)\n' +
+      '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat java.lang.Thread.run(Thread.java:1012)\n' +
+      '12-23 12:41:28.148  1404  1404 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.ocr.service.internal.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsInternalApiService }\n' +
+      '12-23 12:41:28.180  3191  3798 D dasx    : Starting download: https://www.gstatic.com/messages/effects/screen_effect_suggestions/anger_effect.binarypb_1741113673590\n' +
+      '12-23 12:41:28.180  3191  3798 V dasx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/effects/screen_effect_suggestions/anger_effect.binarypb_1741113673590)\n' +
+      "12-23 12:41:28.187  3191  3378 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798029625251\n" +
+      "12-23 12:41:28.216  3191  3798 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798029625266\n" +
+      '12-23 12:41:28.240  4004  4021 D EGL_emulation: app_time_stats: avg=161.71ms min=146.50ms max=194.78ms count=7\n' +
+      '12-23 12:41:28.272  1183  4655 I FA-SVC  : App measurement initialized, version: 242335\n' +
+      '12-23 12:41:28.295  1183  1187 I .gms.persistent: Background concurrent mark compact GC freed 24MB AllocSpace bytes, 4(144KB) LOS objects, 50% free, 21MB/42MB, paused 2.961ms,1.072ms total 811.998ms\n' +
+      '12-23 12:41:28.399   568  1596 W IPCThreadState: Sending oneway calls to frozen process.\n' +
+      '12-23 12:41:28.400   568  1596 W IPCThreadState: Sending oneway calls to frozen process.\n' +
+      '12-23 12:41:28.411  1183  4161 I PTCommittedOperation: Receive new configuration for com.google.android.gms\n' +
+      '12-23 12:41:28.411  1183  4161 I PTCommittedOperation: Running Fixer Framework for com.google.android.gms\n' +
+      '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: Update for unknown DeviceConfig package com.google.android.gms [CONTEXT service_id=204 ]\n' +
+      '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: daaf: No package exists for config package: com.google.android.gms\n' +
+      '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@242335041@24.23.35 (190800-646585959):233)\n' +
+      '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@242335041@24.23.35 (190800-646585959):29)\n' +
+      '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):207)\n' +
+      '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):2)\n' +
+      '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat ajom.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):8)\n' +
+      '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat pkf.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):70)\n' +
+      '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat pke.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):152)\n' +
+      '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat emsz.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):21)\n' +
+      '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)\n' +
+      '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)\n' +
+      '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat java.lang.Thread.run(Thread.java:1012)\n' +
+      '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: Update for unknown DeviceConfig package com.google.android.gms.esim#com.google.android.gms [CONTEXT service_id=204 ]\n' +
+      '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: daaf: No package exists for config package: com.google.android.gms.esim#com.google.android.gms\n' +
+      '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@242335041@24.23.35 (190800-646585959):233)\n' +
+      '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@242335041@24.23.35 (190800-646585959):29)\n' +
+      '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):207)\n' +
+      '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):2)\n' +
+      '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat ajom.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):8)\n' +
+      '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat pkf.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):70)\n' +
+      '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat pke.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):152)\n' +
+      '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat emsz.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):21)\n' +
+      '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)\n' +
+      '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)\n' +
+      '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat java.lang.Thread.run(Thread.java:1012)\n' +
+      '12-23 12:41:28.847   568   837 D ConnectivityService: releasing NetworkRequest [ REQUEST id=139, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Forbidden: LOCAL_NETWORK Uid: 10144 RequestorUid: 10144 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ] (release request)\n' +
+      '12-23 12:41:28.858  1183  3881 I PTCommittedOperation: Receive new configuration for com.google.android.gms.common.download\n' +
+      '12-23 12:41:28.866  1404  4171 W ModuleInitIntentOp: Dropping u'... 1083632 more characters,
+    ''
+  ],
+  pid: 5287,
+  stdout: '--------- beginning of main\n' +
+    '12-23 12:41:27.979  3191  3835 D dasx    : Starting download: https://www.gstatic.com/messages/effects/screen_effect_suggestions/applause_effect.binarypb_1741113920033\n' +
+    '12-23 12:41:27.979  3191  3835 V dasx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/effects/screen_effect_suggestions/applause_effect.binarypb_1741113920033)\n' +
+    "12-23 12:41:28.010  3191  3835 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798029625256\n" +
+    '12-23 12:41:28.039  3191  3798 D dasx    : Starting download: https://www.gstatic.com/messages/effects/screen_effect_suggestions/surprise_effect.binarypb_1741114006162\n' +
+    '12-23 12:41:28.039  3191  3798 V dasx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/effects/screen_effect_suggestions/surprise_effect.binarypb_1741114006162)\n' +
+    '--------- beginning of system\n' +
+    '12-23 12:41:28.048   568  1596 D OomAdjuster: Not killing cached processes\n' +
+    "12-23 12:41:28.074  3191  3798 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798029625255\n" +
+    '12-23 12:41:28.091  3191  3378 D dasx    : Starting download: https://www.gstatic.com/messages/effects/screen_effect_suggestions/sad_effect.binarypb_1741113818303\n' +
+    '12-23 12:41:28.091  3191  3378 V dasx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/effects/screen_effect_suggestions/sad_effect.binarypb_1741113818303)\n' +
+    '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: Update for unknown DeviceConfig package com.google.android.gms.measurement [CONTEXT service_id=204 ]\n' +
+    '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: daaf: No package exists for config package: com.google.android.gms.measurement\n' +
+    '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@242335041@24.23.35 (190800-646585959):233)\n' +
+    '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@242335041@24.23.35 (190800-646585959):29)\n' +
+    '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):207)\n' +
+    '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):2)\n' +
+    '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat ajom.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):8)\n' +
+    '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat pkf.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):70)\n' +
+    '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat pke.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):152)\n' +
+    '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat emsz.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):21)\n' +
+    '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)\n' +
+    '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)\n' +
+    '12-23 12:41:28.106  1183  4369 W PlatformConfigurator: \tat java.lang.Thread.run(Thread.java:1012)\n' +
+    '12-23 12:41:28.148  1404  1404 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.ocr.service.internal.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsInternalApiService }\n' +
+    '12-23 12:41:28.180  3191  3798 D dasx    : Starting download: https://www.gstatic.com/messages/effects/screen_effect_suggestions/anger_effect.binarypb_1741113673590\n' +
+    '12-23 12:41:28.180  3191  3798 V dasx    : Is http uri, downloading (uri: https://www.gstatic.com/messages/effects/screen_effect_suggestions/anger_effect.binarypb_1741113673590)\n' +
+    "12-23 12:41:28.187  3191  3378 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798029625251\n" +
+    "12-23 12:41:28.216  3191  3798 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.apps.messaging/files/datadownload/shared/public/datadownloadfile_1798029625266\n" +
+    '12-23 12:41:28.240  4004  4021 D EGL_emulation: app_time_stats: avg=161.71ms min=146.50ms max=194.78ms count=7\n' +
+    '12-23 12:41:28.272  1183  4655 I FA-SVC  : App measurement initialized, version: 242335\n' +
+    '12-23 12:41:28.295  1183  1187 I .gms.persistent: Background concurrent mark compact GC freed 24MB AllocSpace bytes, 4(144KB) LOS objects, 50% free, 21MB/42MB, paused 2.961ms,1.072ms total 811.998ms\n' +
+    '12-23 12:41:28.399   568  1596 W IPCThreadState: Sending oneway calls to frozen process.\n' +
+    '12-23 12:41:28.400   568  1596 W IPCThreadState: Sending oneway calls to frozen process.\n' +
+    '12-23 12:41:28.411  1183  4161 I PTCommittedOperation: Receive new configuration for com.google.android.gms\n' +
+    '12-23 12:41:28.411  1183  4161 I PTCommittedOperation: Running Fixer Framework for com.google.android.gms\n' +
+    '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: Update for unknown DeviceConfig package com.google.android.gms [CONTEXT service_id=204 ]\n' +
+    '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: daaf: No package exists for config package: com.google.android.gms\n' +
+    '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@242335041@24.23.35 (190800-646585959):233)\n' +
+    '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@242335041@24.23.35 (190800-646585959):29)\n' +
+    '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):207)\n' +
+    '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):2)\n' +
+    '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat ajom.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):8)\n' +
+    '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat pkf.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):70)\n' +
+    '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat pke.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):152)\n' +
+    '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat emsz.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):21)\n' +
+    '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)\n' +
+    '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)\n' +
+    '12-23 12:41:28.412  1183  4368 W PlatformConfigurator: \tat java.lang.Thread.run(Thread.java:1012)\n' +
+    '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: Update for unknown DeviceConfig package com.google.android.gms.esim#com.google.android.gms [CONTEXT service_id=204 ]\n' +
+    '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: daaf: No package exists for config package: com.google.android.gms.esim#com.google.android.gms\n' +
+    '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.b(:com.google.android.gms@242335041@24.23.35 (190800-646585959):233)\n' +
+    '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.a(:com.google.android.gms@242335041@24.23.35 (190800-646585959):29)\n' +
+    '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat com.google.android.gms.platformconfigurator.PhenotypeConfigurationUpdateListener.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):207)\n' +
+    '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):2)\n' +
+    '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat ajom.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):8)\n' +
+    '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat pkf.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):70)\n' +
+    '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat pke.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):152)\n' +
+    '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat emsz.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):21)\n' +
+    '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)\n' +
+    '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)\n' +
+    '12-23 12:41:28.684  1183  4368 W PlatformConfigurator: \tat java.lang.Thread.run(Thread.java:1012)\n' +
+    '12-23 12:41:28.847   568   837 D ConnectivityService: releasing NetworkRequest [ REQUEST id=139, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Forbidden: LOCAL_NETWORK Uid: 10144 RequestorUid: 10144 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ] (release request)\n' +
+    '12-23 12:41:28.858  1183  3881 I PTCommittedOperation: Receive new configuration for com.google.android.gms.common.download\n' +
+    '12-23 12:41:28.866  1404  4171 W ModuleInitIntentOp: Dropping u'... 1083632 more characters,
+  stderr: ''
+}
+
+Node.js v24.24.0
