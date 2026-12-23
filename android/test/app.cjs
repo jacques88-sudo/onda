@@ -76,11 +76,20 @@ function screen() {
 /** Taps what carries this text or id on the phone's own windows. */
 async function tap(pattern, tries = 40) {
   for (let i = 0; i < tries; i++) {
-    const node = (screen().match(/<node [^>]*>/g) ?? []).find((n) => pattern.test(n));
+    const nodes = screen().match(/<node [^>]*>/g) ?? [];
+    // The simulated phone may be slow by itself: its own warnings are sent away.
+    const slow = nodes.find((n) => /isn.t responding/.test(n));
+    const own = slow && /Onda/.test(slow);
+    const wanted = slow && !own ? /text="Wait"/ : pattern;
+    const node = nodes.find((n) => wanted.test(n));
     const box = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
     if (box) {
       const [x1, y1, x2, y2] = box.slice(1).map(Number);
       sh(`input tap ${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`);
+      if (wanted !== pattern) {
+        log("slow phone", slow);
+        continue;
+      }
       return true;
     }
     await wait(1000);
@@ -160,6 +169,8 @@ async function shazam(page, tracks) {
   card("b", "Shazam", "Tocca per scoprire cosa suona");
   card("c", "Creep", "Radiohead");
   const creep = await until(async () => (await list(page)).includes("Creep"));
+  const names = await list(page);
+  check("takes what was already on screen", names.includes("Valerie"), names.join(" | "));
   check("takes the song of Shazam", creep, (await list(page)).join(" | "));
   // As on the listener's own phone.
   card("e", "Christmas Time (Don'\\''t Let the Bells End)", "The Darkness");

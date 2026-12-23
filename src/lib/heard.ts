@@ -1,4 +1,6 @@
 import type { Suggestion } from "@/lib/discover";
+import { deezer } from "@/lib/catalogue";
+import { norm, rows, str } from "@/lib/lookup";
 import { addWanted, lookUpWanted, type Found } from "@/lib/wanted";
 
 /** A notification of Shazam, as the Android app wrote it down. */
@@ -68,13 +70,22 @@ export function readings(card: Heard): Found[] {
  */
 export async function recognise(
   card: Heard,
-  ask?: (path: string) => Promise<unknown>,
+  ask: (path: string) => Promise<unknown> = deezer,
 ): Promise<Found | null> {
   for (const way of readings(card)) {
     const [asked] = addWanted([], [way], () => false, "shazam").saved;
     if (!asked) continue;
     const song: Suggestion = await lookUpWanted(asked, ask);
     if (song.id > 0) return { title: song.title, artist: song.artist, album: song.album };
+  }
+  // The catalogue may file the song under another name, as it does with guests: the usual card,
+  // title above and artist below, is trusted when at least the artist exists.
+  const [usual] = readings(card);
+  if (!usual || usual.title !== clean(card.title) || usual.artist !== clean(card.text)) return null;
+  const names = [usual.artist, ...usual.artist.split(/\s*(?:,|&|\bfeat\.?|\bft\.?|\bx\b)\s*/i)];
+  for (const name of new Set(names.map(norm).filter(Boolean))) {
+    const found = rows(await ask(`search/artist?limit=5&q=${encodeURIComponent(name)}`), "data");
+    if (found.some((row) => norm(str(row["name"])) === name)) return usual;
   }
   return null;
 }

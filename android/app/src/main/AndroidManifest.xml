@@ -51,7 +51,7 @@
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
-            <!-- Chats never even reach Onda. -->
+            <!-- Chats are not needed: Android can keep them to itself. -->
             <meta-data
                 android:name="android.service.notification.disabled_filter_types"
                 android:value="conversations" />

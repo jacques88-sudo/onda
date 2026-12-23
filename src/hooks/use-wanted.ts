@@ -71,7 +71,7 @@ export function useWanted() {
         toast.success(only ? `“${only.title}” è in Da avere` : `${countLabel(added)} in Da avere`, {
           description: rest.join(" · "),
         });
-      } else if (quiet) return added;
+      } else if (quiet && owned === 0) return added;
       else if (only) {
         toast.info(
           owned > 0 ? `“${only.title}” ce l'hai già` : `“${only.title}” è già nella lista`,

@@ -33,6 +33,17 @@ describe("notifiche di Shazam", () => {
     expect(found).toMatchObject(song);
   });
 
+  it("si fida del titolo quando il catalogo ha il brano sotto un altro nome", async () => {
+    const asked = async (path: string) => ({
+      data: path.startsWith("search/artist")
+        ? [{ id: 1, name: "Amy Winehouse" }]
+        : [{ id: 2, title: "Valerie (feat. Amy Winehouse)", artist: { name: "Mark Ronson" } }],
+    });
+    expect(await recognise(card("Valerie", "Mark Nessuno & Amy Winehouse"), asked)).toMatchObject({
+      title: "Valerie",
+    });
+  });
+
   it("lascia stare gli avvisi senza brano", async () => {
     expect(readings(card("Shazam", "Tocca per scoprire cosa suona"))).toEqual([]);
     expect(readings(card("Auto Shazam è attivo", "Tocca per disattivare"))).toEqual([]);
