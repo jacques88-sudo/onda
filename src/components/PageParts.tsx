@@ -37,6 +37,24 @@ export function PageTitle({
   );
 }
 
+function ShuffleButton({ tracks }: { tracks: Track[] }) {
+  const player = usePlayer();
+  return (
+    <Button
+      type="button"
+      size="lg"
+      variant="secondary"
+      disabled={tracks.length === 0}
+      onClick={() =>
+        player.playTracks(tracks, Math.floor(Math.random() * tracks.length), { shuffle: true })
+      }
+      className="rounded-full px-6"
+    >
+      <Shuffle /> Casuale
+    </Button>
+  );
+}
+
 export function PlayButtons({ tracks, label = "Riproduci" }: { tracks: Track[]; label?: string }) {
   const player = usePlayer();
   return (
@@ -46,22 +64,11 @@ export function PlayButtons({ tracks, label = "Riproduci" }: { tracks: Track[]; 
         size="lg"
         disabled={tracks.length === 0}
         onClick={() => player.playTracks(tracks, 0, { shuffle: false })}
-        className="rounded-full bg-brand px-6 font-semibold text-primary-foreground shadow-glow hover:opacity-90"
+        className="rounded-full bg-brand px-6 font-semibold text-primary-foreground hover:opacity-90"
       >
         <Play className="fill-current" /> {label}
       </Button>
-      <Button
-        type="button"
-        size="lg"
-        variant="secondary"
-        disabled={tracks.length === 0}
-        onClick={() =>
-          player.playTracks(tracks, Math.floor(Math.random() * tracks.length), { shuffle: true })
-        }
-        className="rounded-full px-6"
-      >
-        <Shuffle /> Casuale
-      </Button>
+      <ShuffleButton tracks={tracks} />
     </div>
   );
 }
@@ -128,7 +135,7 @@ export function CollectionHero({
   title,
   subtitle,
   tracks,
-  playLabel,
+  playLabel = "Riproduci",
   badge,
   children,
 }: {
@@ -146,6 +153,7 @@ export function CollectionHero({
   badge?: ReactNode;
   children?: ReactNode;
 }) {
+  const player = usePlayer();
   const url = useCoverUrl(coverId);
   const router = useRouter();
   const canGoBack = useCanGoBack();
@@ -153,31 +161,33 @@ export function CollectionHero({
   const Icon = person ? User : Music2;
   return (
     <header className="collection-hero">
-      <div
-        className="hero-banner"
-        style={
-          url
-            ? undefined
-            : {
-                backgroundImage: `linear-gradient(135deg, oklch(0.5 0.13 ${hue}), oklch(0.3 0.09 ${(hue + 50) % 360}))`,
-              }
-        }
-      >
-        {url ? (
-          <img
-            src={url}
-            alt=""
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            width={640}
-            height={640}
-            data-person={person}
-            className="hero-banner-art"
-          />
-        ) : (
-          <Icon aria-hidden className="absolute inset-0 m-auto size-24 text-(--genre-ink)/65" />
-        )}
+      <div className="hero-banner">
+        <div
+          className="hero-fade"
+          style={
+            url
+              ? undefined
+              : {
+                  backgroundImage: `linear-gradient(135deg, oklch(0.5 0.13 ${hue}), oklch(0.3 0.09 ${(hue + 50) % 360}))`,
+                }
+          }
+        >
+          {url ? (
+            <img
+              src={url}
+              alt=""
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              width={640}
+              height={640}
+              data-person={person}
+              className="hero-banner-art"
+            />
+          ) : (
+            <Icon aria-hidden className="absolute inset-0 m-auto size-24 text-(--genre-ink)/65" />
+          )}
+        </div>
         <button
           type="button"
           aria-label={`Torna indietro (${backLabel})`}
@@ -188,15 +198,26 @@ export function CollectionHero({
         </button>
         {badge && <div className="hero-badge">{badge}</div>}
       </div>
-      <h1 className="mt-6 text-3xl font-semibold text-balance sm:text-5xl">{title}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
+      <h1 className="relative text-4xl leading-none font-bold text-balance sm:mt-6 sm:text-5xl">
+        {title}
+      </h1>
+      <p className="relative mt-2 text-sm text-muted-foreground">
         {subtitle ? `${subtitle} · ` : ""}
         {countLabel(tracks.length)}
         {tracks.length > 0 ? ` · ${totalDurationLabel(tracks)}` : ""}
       </p>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <PlayButtons tracks={tracks} {...(playLabel ? { label: playLabel } : {})} />
+      <div className="mt-4 flex items-center gap-2">
+        <ShuffleButton tracks={tracks} />
         {children}
+        <Button
+          type="button"
+          aria-label={playLabel}
+          disabled={tracks.length === 0}
+          onClick={() => player.playTracks(tracks, 0, { shuffle: false })}
+          className="ml-auto size-15 shrink-0 rounded-full [&_svg]:size-6.5"
+        >
+          <Play className="translate-x-px fill-current" />
+        </Button>
       </div>
     </header>
   );

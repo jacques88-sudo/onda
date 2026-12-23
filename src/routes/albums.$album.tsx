@@ -94,11 +94,12 @@ function AlbumPage() {
             <Button
               type="button"
               size="lg"
-              variant="ghost"
-              className="rounded-full"
+              variant="secondary"
+              className="rounded-full px-5"
+              aria-label="Cambia copertina"
               onClick={() => picture.current?.click()}
             >
-              <ImagePlus /> Cambia copertina
+              <ImagePlus /> Copertina
             </Button>
           </CollectionHero>
           <TrackList tracks={album.tracks} numbered cards />

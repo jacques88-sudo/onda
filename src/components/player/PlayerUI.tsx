@@ -96,7 +96,7 @@ function SeekBar({ className }: { className?: string }) {
         className="group relative flex h-5 w-full touch-none items-center select-none"
       >
         <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-foreground/15">
-          <SliderPrimitive.Range className="absolute h-full rounded-full bg-brand" />
+          <SliderPrimitive.Range className="absolute h-full rounded-full progress-hues" />
         </SliderPrimitive.Track>
         <SliderPrimitive.Thumb
           aria-label="Posizione nel brano"
@@ -121,7 +121,7 @@ function ThinProgress() {
       className="absolute inset-x-3 bottom-0 h-0.5 overflow-hidden rounded-full bg-foreground/10 md:hidden"
     >
       <div
-        className="thin-progress h-full bg-brand"
+        className="thin-progress progress-hues h-full"
         style={{ transform: `scaleX(${pct / 100})` }}
       />
     </div>
@@ -240,7 +240,7 @@ export function PlayerBar({ sheet }: { sheet: PlayerSheet }) {
     <div
       role="region"
       aria-label="Lettore"
-      className="compact-player fixed inset-x-0 bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom))] z-40 overflow-hidden border-t border-border bg-popover/95 shadow-lg backdrop-blur-xl md:bottom-0 md:left-64"
+      className="compact-player fixed inset-x-0 bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom))] z-40 overflow-hidden border border-border bg-popover shadow-lg md:bottom-0 md:left-64"
     >
       <div className="relative grid h-(--player-h) grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2 md:h-20 md:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)_auto] md:gap-6 md:px-5">
         <button
@@ -336,7 +336,7 @@ function SeekBarInline() {
         className="group relative flex h-5 min-w-0 flex-1 touch-none items-center select-none"
       >
         <SliderPrimitive.Track className="relative h-1 w-full grow overflow-hidden rounded-full bg-foreground/15">
-          <SliderPrimitive.Range className="absolute h-full rounded-full bg-brand" />
+          <SliderPrimitive.Range className="absolute h-full rounded-full progress-hues" />
         </SliderPrimitive.Track>
         <SliderPrimitive.Thumb
           aria-label="Posizione nel brano"
@@ -620,15 +620,10 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
           aria-hidden
           data-testid="player-tint"
           className="player-tint"
-          style={{
-            backgroundImage: `linear-gradient(to bottom, color-mix(in oklab, ${tint.background} 45%, transparent), transparent 75%), url(${tint.blurred})`,
-          }}
+          style={{ backgroundImage: `url(${tint.blurred})` }}
         />
       )}
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-linear-to-b from-background/30 via-background/70 to-background"
-      />
+      <div aria-hidden className="player-veil" />
 
       <div className="pt-safe pb-safe relative mx-auto flex size-full max-w-md flex-col px-6">
         <div
@@ -647,16 +642,14 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
             <ChevronDown className="size-6!" />
           </Button>
           {showQueue ? (
-            <p className="truncate text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              Coda
-            </p>
+            <p className="truncate text-center text-sm font-medium text-foreground/85">Coda</p>
           ) : (
             <Link
               to="/albums/$album"
               params={{ album: albumIdOf(current) }}
               onClick={onClose}
               aria-label={`Apri l'album ${albumOf(current)}`}
-              className="truncate rounded text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+              className="truncate rounded text-center text-sm font-medium text-foreground/85 underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
               {albumOf(current)}
             </Link>
