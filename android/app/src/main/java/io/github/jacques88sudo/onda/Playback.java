@@ -56,6 +56,8 @@ final class Playback {
     private long goneAt = -NEAR;
     private long unpluggedAt = -NEAR;
     private long restarts;
+    /** Grows when an old wait for silence no longer counts. */
+    private int wait;
 
     /** Set when Android closes the page in the middle of a song, for the page that follows. */
     private static long cutAt;
@@ -147,6 +149,8 @@ final class Playback {
     }
 
     private void ask(String action, double value) {
+        // Whoever presses a button decides, whatever was about to happen.
+        wait++;
         awake.acquire(15_000);
         remote.press(action, value);
     }
@@ -200,27 +204,33 @@ final class Playback {
         if (!left.isEmpty()) return;
         long now = SystemClock.elapsedRealtime();
         if (now - restarts < 60_000) return;
-        awake.acquire(15_000);
+        awake.acquire(40_000);
+        listenFor(++wait, now, 0);
+    }
+
+    /** Looks every two seconds, for a while: the last notes stay in the phone for some time. */
+    private void listenFor(int mine, long since, int silences) {
         later.postDelayed(
                 () -> {
-                    if (!quiet()) return;
-                    later.postDelayed(
-                            () -> {
-                                if (!quiet()) return;
-                                restarts = SystemClock.elapsedRealtime();
-                                remote.note("nessun altro suono, la musica riprende");
-                                ask("play");
-                            },
-                            2000);
+                    if (mine != wait || playing || !left.isEmpty()) return;
+                    int count = quiet() ? silences + 1 : 0;
+                    long now = SystemClock.elapsedRealtime();
+                    if (count == 2) {
+                        restarts = now;
+                        long seconds = (now - since) / 1000;
+                        remote.note("nessun altro suono da " + seconds + " s, la musica riprende");
+                        ask("play");
+                    } else if (now - since < 30_000) {
+                        listenFor(mine, since, count);
+                    }
                 },
-                4000);
+                2000);
     }
 
     private boolean quiet() {
-        return !playing
-                && left.isEmpty()
-                && !audio.isMusicActive()
-                && audio.getMode() == AudioManager.MODE_NORMAL;
+        boolean music = audio.isMusicActive();
+        if (BuildConfig.DEBUG) Log.d("Onda", "music " + music + " mode " + audio.getMode());
+        return !music && audio.getMode() == AudioManager.MODE_NORMAL;
     }
 
     /** The page is gone; a new one follows and has to know whether to go on. */

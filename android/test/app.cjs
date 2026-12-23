@@ -188,7 +188,7 @@ async function long(page, tracks) {
   await page.evaluate(() => [...window.decks].find((d) => !d.paused).pause());
   await wait(1500);
   check("stops when paused from outside", !playing());
-  check("goes on if nothing else is heard", await until(moves, 20), await diary());
+  check("goes on if nothing else is heard", await until(moves, 40), await diary());
 
   const car = (what) => page.evaluate((w) => window.OndaNative.pretend(w, "Auto"), what);
   await car("found");
