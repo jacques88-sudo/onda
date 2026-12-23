@@ -26,15 +26,6 @@ export default defineConfig({
         navigateFallback: `${base}index.html`,
         globPatterns: ["**/*.{html,js,css,svg,png,jpg,webmanifest,woff2}"],
         globIgnores: ["404.html"],
-        runtimeCaching: [
-          {
-            urlPattern: ({ url }) =>
-              url.origin === "https://fonts.googleapis.com" ||
-              url.origin === "https://fonts.gstatic.com",
-            handler: "StaleWhileRevalidate",
-            options: { cacheName: "onda-fonts" },
-          },
-        ],
       },
     }),
     {
