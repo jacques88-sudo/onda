@@ -70,6 +70,10 @@ export class Decks {
   get elements(): HTMLAudioElement[] {
     return this.decks.map((deck) => deck.audio);
   }
+  /** The player being heard has lost its sound for good: only opening the track again helps. */
+  get broken(): boolean {
+    return this.now.failed || this.now.audio.error !== null;
+  }
   get overlapping(): boolean {
     return this.tail !== null;
   }
@@ -129,7 +133,9 @@ export class Decks {
 
   /** Opens a track on the silent deck, unless that one is still finishing its own. */
   prepare(id: string, open: OpenFile): void {
-    if (this.tail || this.other.id === id || this.now.id === id) return;
+    const { other } = this;
+    if (this.tail || this.now.id === id) return;
+    if (other.id === id && !other.failed && !other.audio.error) return;
     this.fill(this.other, id, open);
   }
 
@@ -182,8 +188,15 @@ export class Decks {
     });
   }
 
+  /** Gives up on the player being heard: the next start opens the track again. */
+  drop(): void {
+    this.now.failed = true;
+  }
+
   async play(): Promise<void> {
     this.wanted = true;
+    // Still opening: the sound starts by itself as soon as the file is there.
+    if (!this.now.loaded) return;
     if (this.tail) void this.tail.deck.audio.play().catch(() => undefined);
     await this.audio.play();
   }

@@ -1,7 +1,7 @@
 import { isNative } from "@/lib/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArchiveRestore, BarChart3, ChevronDown, ChevronRight, ChevronUp, FileArchive, FolderSearch, HardDriveDownload, Sparkles } from "lucide-react";
+import { ArchiveRestore, BarChart3, ChevronDown, ChevronRight, ChevronUp, Copy, FileArchive, FolderSearch, HardDriveDownload, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -21,6 +21,7 @@ import {
   restoreBackup,
   type BackupKind,
 } from "@/lib/backup";
+import { readDiary } from "@/lib/diary";
 import { folderAllowed, getFolder, getHidden, showHidden, useFolder } from "@/lib/folder";
 import { runFolderSync, useImportBusy } from "@/lib/import-run";
 import { countLabel, sizeLabel } from "@/lib/music";
@@ -373,6 +374,32 @@ function LyricsCard() {
   );
 }
 
+function DiaryCard() {
+  async function copy() {
+    const lines = readDiary();
+    if (lines.length === 0) {
+      toast.info("Il diario è vuoto: finora nessun problema.");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      toast.success("Diario copiato", { description: "Ora puoi incollarlo dove vuoi." });
+    } catch {
+      toast.error("Non riesco a copiare il diario.");
+    }
+  }
+  return (
+    <Card
+      title="Se la musica si ferma"
+      text="Onda si segna quando e perché l'audio si è interrotto. Non ci sono i titoli dei brani."
+    >
+      <Button variant="secondary" className="justify-self-start" onClick={() => void copy()}>
+        <Copy /> Copia il diario
+      </Button>
+    </Card>
+  );
+}
+
 function SettingsPage() {
   return (
     <Page>
@@ -406,6 +433,7 @@ function SettingsPage() {
         <SoundControls />
       </Card>
       <LyricsCard />
+      <DiaryCard />
       <HomeCard />
     </Page>
   );

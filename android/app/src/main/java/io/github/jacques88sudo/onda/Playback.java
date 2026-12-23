@@ -5,10 +5,16 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Bitmap;
+import android.media.AudioDeviceCallback;
+import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.media.MediaMetadata;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.PowerManager;
+import android.os.SystemClock;
 import android.util.Log;
 
 import java.util.Locale;
@@ -17,10 +23,15 @@ import java.util.Locale;
 final class Playback {
     interface Remote {
         void press(String action, double value);
+
+        /** Something worth finding in the diary of the player. */
+        void note(String what);
     }
 
     /** The one shown by the service: there is a single player in the app. */
     static Playback current;
+
+    private static final long NEAR = 10_000;
 
     final MediaSession session;
     private final Context context;
@@ -33,64 +44,196 @@ final class Playback {
     boolean playing;
     private long duration;
     private boolean listening;
+    private final AudioManager audio;
+    private final Handler later = new Handler(Looper.getMainLooper());
+    /** Keeps the phone awake while the site answers a button or starts the music again. */
+    private final PowerManager.WakeLock awake;
+    /** The car or the headphones now connected, and those whose loss stopped the music. */
+    private String connected = "";
+    private String left = "";
+    /** The two pieces of news about a car switched off arrive in any order. */
+    private String gone = "";
+    private long goneAt = -NEAR;
+    private long unpluggedAt = -NEAR;
+    private long restarts;
+
+    /** Set when Android closes the page in the middle of a song, for the page that follows. */
+    private static long cutAt;
+
+    private final AudioDeviceCallback devices =
+            new AudioDeviceCallback() {
+                @Override
+                public void onAudioDevicesAdded(AudioDeviceInfo[] added) {
+                    for (AudioDeviceInfo device : added) {
+                        if (wireless(device)) found(device.getProductName().toString());
+                    }
+                }
+
+                @Override
+                public void onAudioDevicesRemoved(AudioDeviceInfo[] removed) {
+                    for (AudioDeviceInfo device : removed) {
+                        if (wireless(device)) lost(device.getProductName().toString());
+                    }
+                }
+            };
 
     /** Headphones unplugged, or the car switched off: the phone must not start shouting. */
     private final BroadcastReceiver unplugged =
             new BroadcastReceiver() {
                 @Override
                 public void onReceive(Context context, Intent intent) {
-                    remote.press("pause", 0);
+                    unplugged();
                 }
             };
 
     Playback(Context context, Remote remote) {
         this.context = context;
         this.remote = remote;
+        audio = context.getSystemService(AudioManager.class);
+        awake =
+                context.getSystemService(PowerManager.class)
+                        .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "onda:button");
+        awake.setReferenceCounted(false);
+        audio.registerAudioDeviceCallback(devices, later);
         session = new MediaSession(context, "Onda");
         session.setSessionActivity(PlaybackService.open(context));
         session.setCallback(
                 new MediaSession.Callback() {
                     @Override
                     public void onPlay() {
-                        remote.press("play", 0);
+                        ask("play");
                     }
 
                     @Override
                     public void onPause() {
-                        remote.press("pause", 0);
+                        ask("pause");
                     }
 
                     @Override
                     public void onSkipToNext() {
-                        remote.press("nexttrack", 0);
+                        ask("nexttrack");
                     }
 
                     @Override
                     public void onSkipToPrevious() {
-                        remote.press("previoustrack", 0);
+                        ask("previoustrack");
                     }
 
                     @Override
                     public void onFastForward() {
-                        remote.press("seekforward", 0);
+                        ask("seekforward");
                     }
 
                     @Override
                     public void onRewind() {
-                        remote.press("seekbackward", 0);
+                        ask("seekbackward");
                     }
 
                     @Override
                     public void onSeekTo(long position) {
-                        remote.press("seekto", position / 1000.0);
+                        ask("seekto", position / 1000.0);
                     }
 
                     @Override
                     public void onStop() {
-                        remote.press("stop", 0);
+                        ask("stop");
                     }
                 });
         current = this;
+    }
+
+    private void ask(String action) {
+        ask(action, 0);
+    }
+
+    private void ask(String action, double value) {
+        awake.acquire(15_000);
+        remote.press(action, value);
+    }
+
+    private static boolean wireless(AudioDeviceInfo device) {
+        int type = device.getType();
+        return device.isSink()
+                && (type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
+                        || type == AudioDeviceInfo.TYPE_BLE_HEADSET
+                        || type == AudioDeviceInfo.TYPE_BLE_SPEAKER);
+    }
+
+    /** The car is back: if its switching off had stopped the music, the music goes on. */
+    void found(String name) {
+        connected = name;
+        if (!name.equals(left)) return;
+        left = "";
+        if (playing) return;
+        awake.acquire(15_000);
+        // The sound needs a moment to move over to the car.
+        later.postDelayed(
+                () -> {
+                    if (playing || !connected.equals(name)) return;
+                    remote.note("stesso Bluetooth ricollegato, la musica riprende");
+                    ask("play");
+                },
+                2000);
+    }
+
+    void lost(String name) {
+        long now = SystemClock.elapsedRealtime();
+        if (name.equals(connected)) connected = "";
+        gone = name;
+        goneAt = now;
+        if (now - unpluggedAt < NEAR) left = name;
+    }
+
+    void unplugged() {
+        long now = SystemClock.elapsedRealtime();
+        unpluggedAt = now;
+        left = now - goneAt < NEAR ? gone : connected;
+        remote.note("uscita audio scollegata, pausa");
+        ask("pause");
+    }
+
+    /**
+     * The music stopped without anybody asking. After a call Android starts it again by itself;
+     * if instead nothing else is heard on the phone, it was a hiccup and the music goes on.
+     */
+    void stopped() {
+        if (!left.isEmpty()) return;
+        long now = SystemClock.elapsedRealtime();
+        if (now - restarts < 60_000) return;
+        awake.acquire(15_000);
+        later.postDelayed(
+                () -> {
+                    if (!quiet()) return;
+                    later.postDelayed(
+                            () -> {
+                                if (!quiet()) return;
+                                restarts = SystemClock.elapsedRealtime();
+                                remote.note("nessun altro suono, la musica riprende");
+                                ask("play");
+                            },
+                            2000);
+                },
+                4000);
+    }
+
+    private boolean quiet() {
+        return !playing
+                && left.isEmpty()
+                && !audio.isMusicActive()
+                && audio.getMode() == AudioManager.MODE_NORMAL;
+    }
+
+    /** The page is gone; a new one follows and has to know whether to go on. */
+    void cut() {
+        if (!playing) return;
+        cutAt = SystemClock.elapsedRealtime();
+        awake.acquire(60_000);
+    }
+
+    static boolean wasCut() {
+        boolean yes = cutAt > 0 && SystemClock.elapsedRealtime() - cutAt < 60_000;
+        cutAt = 0;
+        return yes;
     }
 
     void track(String title, String artist, String album) {
@@ -121,6 +264,7 @@ final class Playback {
         boolean now = state.equals("playing");
         boolean changed = now != playing;
         playing = now;
+        if (now) left = "";
         long length = Math.round(seconds * 1000);
         if (length != duration) {
             duration = length;
@@ -173,6 +317,8 @@ final class Playback {
 
     void release() {
         listen(false);
+        audio.unregisterAudioDeviceCallback(devices);
+        later.removeCallbacksAndMessages(null);
         session.release();
         if (current == this) current = null;
         context.stopService(new Intent(context, PlaybackService.class));

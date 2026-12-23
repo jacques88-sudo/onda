@@ -15,6 +15,7 @@ import { useCoverUrl, useTracks } from "@/hooks/use-library";
 import { usePlayback, useSound } from "@/hooks/use-settings";
 import { applySound, resumeSound } from "@/lib/audio-graph";
 import { Decks, overlapLength } from "@/lib/decks";
+import { note } from "@/lib/diary";
 import { getSetting, recordPlay, setSetting } from "@/lib/db";
 import { FileMissingError, FolderLockedError, forgetFiles, getTrackFile } from "@/lib/folder";
 import { artistOf, type Track } from "@/lib/music";
@@ -27,7 +28,9 @@ import {
   shuffleKeepingFirst,
   type RepeatMode,
 } from "@/lib/queue";
+import { tellStopped, wasPlaying } from "@/lib/native";
 import { makeRadio, relatedArtists } from "@/lib/radio";
+import { Watch } from "@/lib/watch";
 
 interface QueueState {
   /** Tracks in the order they play. */
@@ -148,6 +151,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const retried = useRef<string | null>(null);
   /** Tracks skipped in a row because their file is gone. */
   const skipped = useRef(0);
+  /** The last change of track that got as far as playing. */
+  const settled = useRef(0);
+  /** Times the playing track was opened again after its sound broke off, and where. */
+  const rescued = useRef({ id: "", at: 0, times: 0 });
   const pendingSeek = useRef<{ id: string; position: number } | null>(null);
   const countedRef = useRef<string | null>(null);
   const [restored, setRestored] = useState(false);
@@ -188,9 +195,76 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [update],
   );
 
+  /** The sound broke off: opens the track again where it was, or goes on with the next one. */
+  const rescue = useCallback(
+    (why: string) => {
+      const player = decksRef.current;
+      const s = stateRef.current;
+      const track = s.queue[s.index];
+      if (!player || !track) return;
+      const waiting = pendingSeek.current;
+      const at = waiting?.id === track.id ? waiting.position : player.audio.currentTime;
+      const last = rescued.current;
+      const again = last.id === track.id && Math.abs(at - last.at) < 10;
+      const times = again ? last.times + 1 : 1;
+      rescued.current = { id: track.id, at, times };
+      note(`audio interrotto (${why}) a ${Math.round(at)} s, tentativo ${times}`);
+      player.drop();
+      autoplayRef.current = true;
+      if (times > 2) {
+        pendingSeek.current = null;
+        if (skipped.current < 3 && s.queue.length > 1) {
+          skipped.current++;
+          nextRef.current();
+        } else {
+          player.pause();
+          setPlaying(false);
+        }
+        return;
+      }
+      pendingSeek.current = at > 0 ? { id: track.id, position: at } : null;
+      forgetFiles();
+      resumeSound();
+      update({ nonce: s.nonce + 1 });
+    },
+    [update],
+  );
+
   const resume = useCallback(() => {
-    void decksRef.current?.play().catch(() => setPlaying(false));
-  }, []);
+    const player = decksRef.current;
+    if (!player) return;
+    if (player.broken) {
+      // Asked for by the listener: it deserves a new round of attempts.
+      rescued.current = { id: "", at: 0, times: 0 };
+      skipped.current = 0;
+      rescue("ripresa");
+      return;
+    }
+    resumeSound();
+    player.play().catch((error: unknown) => {
+      // Paused again, or replaced by another track, before the sound began.
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      if (player.broken) return;
+      note(`ripresa rifiutata: ${String(error)}`);
+      player.wanted = false;
+      setPlaying(false);
+    });
+  }, [rescue]);
+
+  /** Play, whatever the state the player was left in. */
+  const goOn = useCallback(() => {
+    const player = decksRef.current;
+    if (!player || !stateRef.current.queue.length) return;
+    if (unread.current) {
+      // This tap is what lets the browser ask for the folder again.
+      autoplayRef.current = true;
+      update({ nonce: stateRef.current.nonce + 1 });
+      return;
+    }
+    if (player.wanted && !player.broken && !player.audio.paused) return;
+    setPlaying(true);
+    resume();
+  }, [resume, update]);
 
   const startRadio = useCallback(
     (from: Track) => {
@@ -239,6 +313,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (target === null) {
       decksRef.current?.pause();
       decksRef.current?.seek(0);
+      setPlaying(false);
       return;
     }
     goTo(target);
@@ -265,18 +340,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const toggle = useCallback(() => {
     const player = decksRef.current;
     if (!player || !stateRef.current.queue.length) return;
-    if (unread.current) {
-      // This tap is what lets the browser ask for the folder again.
-      autoplayRef.current = true;
-      update({ nonce: stateRef.current.nonce + 1 });
-    } else if (player.wanted) {
+    if (player.wanted && !unread.current) {
       player.pause();
       setPlaying(false);
-    } else {
-      setPlaying(true);
-      resume();
-    }
-  }, [resume, update]);
+    } else goOn();
+  }, [goOn]);
 
   const seek = useCallback((seconds: number) => {
     if (Number.isFinite(seconds)) decksRef.current?.seek(seconds);
@@ -416,7 +484,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           if (current) {
             const source = session.source.flatMap((id) => byId.get(id) ?? []);
             const where = readPosition(position);
-            autoplayRef.current = false;
+            // The page was closed by Android in the middle of a song: it goes on by itself.
+            const goes = wasPlaying();
+            if (goes) note("pagina riaperta da Android, la musica riprende");
+            autoplayRef.current = goes;
             pendingSeek.current = where && where.id === current.id ? where : null;
             update({
               queue,
@@ -500,7 +571,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       .start(track.id, () => getTrackFile(track, ask), { play: ask, at, overlap })
       .then(() => {
         if (mine !== turn.current) return;
-        skipped.current = 0;
+        settled.current = mine;
         retried.current = null;
         pendingSeek.current = null;
       })
@@ -516,6 +587,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   function onFailure(track: Track, ask: boolean, error: unknown) {
     // Paused before the sound began.
     if (error instanceof DOMException && error.name === "AbortError") return;
+    note(`brano non partito: ${String(error)}`);
     const player = decksRef.current;
     if (player) player.wanted = false;
     setPlaying(false);
@@ -550,6 +622,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       return;
     }
     toast.error("Non riesco a riprodurre questo brano.");
+    if (ask && skipped.current < 3 && stateRef.current.queue.length > 1) {
+      skipped.current++;
+      nextRef.current();
+    }
   }
 
   useEffect(() => {
@@ -593,6 +669,21 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(timer);
   }, [decks, goTo]);
 
+  /* ----- a player that falls silent by itself is set going again ----- */
+
+  useEffect(() => {
+    if (!decks) return;
+    const watch = new Watch();
+    const timer = setInterval(() => {
+      const { audio } = decks;
+      const expected = decks.wanted && !audio.ended && !unread.current;
+      if (expected) resumeSound();
+      const place = `${turn.current} ${audio.currentTime}`;
+      if (watch.stuck(expected ? place : null, Date.now())) rescue("fermo");
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [decks, rescue]);
+
   /* ----- audio element events ----- */
 
   useEffect(() => {
@@ -614,6 +705,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       const track = playingTrack();
       if (!track || audio.paused) return;
       const now = Date.now();
+      // The sound is really there: past failures are forgotten.
+      if (audio.currentTime > 10) skipped.current = 0;
       if (now - lastSaved > 5000) {
         lastSaved = now;
         savePosition();
@@ -639,14 +732,26 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     };
     const onPlay = () => {
       resumeSound();
+      // Also when it is Android that starts it again, after a call.
+      decks.wanted = true;
       setPlaying(true);
     };
     const onPause = (audio: HTMLAudioElement) => {
-      if (!audio.paused) return;
-      // Headphones unplugged or a call: the browser paused it by itself.
+      // At its end a track pauses too, just before the next one starts.
+      if (!audio.paused || audio.ended) return;
+      if (decks.wanted && !audio.error) {
+        // A call or another app: the browser paused it by itself.
+        note(`messo in pausa dal telefono a ${Math.round(audio.currentTime)} s`);
+        tellStopped();
+      }
       decks.wanted = false;
       setPlaying(false);
       savePosition();
+    };
+    const onError = (audio: HTMLAudioElement) => {
+      // While a track is starting, whoever started it takes care of this.
+      if (!audio.error || !decks.wanted || settled.current !== turn.current) return;
+      rescue(`errore ${audio.error.code} ${audio.error.message}`.trim());
     };
     const onWaiting = () => setLoading(true);
     const onReady = () => setLoading(false);
@@ -654,6 +759,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       countedRef.current = null;
       if (sleepRef.current?.kind === "track") {
         setSleepState(null);
+        decks.pause();
+        setPlaying(false);
         toast.info("Timer: fine del brano, musica in pausa");
         return;
       }
@@ -663,13 +770,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       } else nextRef.current();
     };
     const stopListening = decks.listen(
-      ["play", "pause", "waiting", "canplay", "playing", "ended", "timeupdate"],
+      ["play", "pause", "waiting", "canplay", "playing", "ended", "timeupdate", "error"],
       (audio, type) => {
         if (type === "timeupdate") onTime(audio);
         else if (type === "play") onPlay();
         else if (type === "pause") onPause(audio);
         else if (type === "waiting") onWaiting();
         else if (type === "ended") onEnded();
+        else if (type === "error") onError(audio);
         else onReady();
       },
     );
@@ -680,7 +788,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("pagehide", savePosition);
       document.removeEventListener("visibilitychange", onHidden);
     };
-  }, [decks, queryClient, resume]);
+  }, [decks, queryClient, rescue, resume]);
 
   /* ----- lock screen and headset controls ----- */
 
@@ -716,7 +824,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }
     };
     // From the lock screen, the headphones or the car: the same as the buttons in the app.
-    set("play", () => !decks.wanted && toggle());
+    set("play", goOn);
     set("pause", () => decks.pause());
     set("nexttrack", () => nextRef.current());
     set("previoustrack", () => prevRef.current());
@@ -734,7 +842,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       decks.pause();
       decks.seek(0);
     });
-  }, [decks, toggle]);
+  }, [decks, goOn]);
 
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;

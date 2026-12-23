@@ -118,6 +118,103 @@ async function again(page, tracks) {
   sh("cmd media_session dispatch pause");
 }
 
+/** Many songs with the screen off, then everything that can stop them on a journey. */
+async function long(page, tracks) {
+  for (let i = 0; i < 90 && (await tracks(page)).length < 40; i++) await wait(1000);
+  await page.evaluate(() => {
+    const play = HTMLMediaElement.prototype.play;
+    window.decks = new Set();
+    HTMLMediaElement.prototype.play = function () {
+      window.decks.add(this);
+      return play.call(this);
+    };
+  });
+  const diary = () => page.evaluate(() => localStorage.getItem("onda-diary") ?? "[]");
+  const until = async (test, seconds) => {
+    for (let i = 0; i < seconds; i++) {
+      if (await test()) return true;
+      await wait(1000);
+    }
+    return false;
+  };
+  // Every song, one after the other.
+  await page.evaluate(() => {
+    history.pushState({}, "", "/onda/playlists/auto/added");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await page
+    .getByRole("button", { name: "Riproduci", exact: true })
+    .filter({ visible: true })
+    .first()
+    .click();
+  await wait(4000);
+  sh("input keyevent 223");
+  const heard = [];
+  let silent = 0;
+  const end = Date.now() + 150000;
+  while (Date.now() < end) {
+    const { about } = session();
+    if (heard.at(-1) !== about) heard.push(about);
+    if (!playing()) silent++;
+    await wait(1000);
+  }
+  check(
+    "plays on, song after song, with the screen off",
+    heard.length > 5 && !silent,
+    `${heard.length} songs, silent ${silent}`,
+  );
+
+  const moves = async () => {
+    const at = () =>
+      page.evaluate(() => [...window.decks].find((a) => !a.paused)?.currentTime ?? -1);
+    const first = await at();
+    await wait(1500);
+    const second = await at();
+    return playing() && first >= 0 && second > first;
+  };
+  await page.evaluate(() => {
+    const a = [...window.decks].find((d) => !d.paused);
+    a.src = "/onda/__onda/file/none.mp3";
+  });
+  await wait(2000);
+  check("starts again after broken sound", await until(moves, 20), await diary());
+
+  await page.evaluate(() => [...window.decks].find((d) => !d.paused).pause());
+  await wait(1500);
+  check("stops when paused from outside", !playing());
+  check("goes on if nothing else is heard", await until(moves, 20), await diary());
+
+  const car = (what) => page.evaluate((w) => window.OndaNative.pretend(w, "Auto"), what);
+  await car("found");
+  await wait(3000);
+  await car("lost");
+  await car("unplugged");
+  await wait(12000);
+  check("stays quiet with the car off", !playing(), session().state);
+  await car("found");
+  check("goes on when the car is back", await until(moves, 15), await diary());
+  sh("cmd media_session dispatch pause");
+  await wait(2000);
+  await car("lost");
+  await car("found");
+  await wait(5000);
+  check("stays paused if the listener paused it", !playing(), session().state);
+  sh("cmd media_session dispatch play");
+  await wait(4000);
+
+  // Android takes the page away.
+  const client = await page.context().newCDPSession(page);
+  client.send("Page.crash").catch(() => undefined);
+  await wait(3000);
+  check("goes on after the page is lost", await until(() => playing(), 40), session().about);
+  await wait(4000);
+  check("and keeps going", playing(), session().about);
+  sh("input keyevent 224");
+  sh("wm dismiss-keyguard");
+  await wait(1500);
+  shot("11-after");
+}
+
 /** Copies the music on the phone, as from a computer. */
 async function fill() {
   // Just after starting, the phone is not always ready to take files.
@@ -224,6 +321,7 @@ async function published() {
   check("asks for the music by itself", await tap(/permission_allow_button"/));
   await wait(1000);
   check("asks nothing else", !/permission_allow/.test(screen()));
+  if (part === "long") return long(page, tracks);
   let songs = [];
   for (let i = 0; i < 90 && songs.length < 40; i++) {
     await wait(1000);

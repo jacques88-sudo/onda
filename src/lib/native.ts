@@ -1,4 +1,5 @@
 import { hasAudioName, mimeOf } from "@/lib/audio-types";
+import { note } from "@/lib/diary";
 
 /**
  * The Android app shows this same site and adds what a browser cannot do: reading the Music
@@ -11,6 +12,10 @@ interface NativeBridge {
   askToRead(): void;
   /** Text sent here with "Condividi" from another app, once. Missing in the first version. */
   shared?(): string;
+  /** True once, when Android closed the page while it was playing. Missing in the first versions. */
+  wasPlaying?(): boolean;
+  /** The music stopped without anybody asking. Missing in the first versions. */
+  stopped?(): void;
   /** What the lock screen and the car show. */
   track(json: string): void;
   artwork(base64: string): void;
@@ -26,6 +31,8 @@ declare global {
     OndaNative?: NativeBridge;
     /** Called by the app when a button is pressed outside of it. */
     ondaMedia?: (action: string, value: number) => void;
+    /** Called by the app with something worth remembering in the diary. */
+    ondaNote?: (what: string) => void;
   }
 }
 
@@ -242,6 +249,11 @@ export async function readSongPage(url: string): Promise<string> {
 
 /* ---------- lock screen, headphones and car ---------- */
 
+/** Whether the page was closed in the middle of a song, and should go on with it. */
+export const wasPlaying = () => bridge?.wasPlaying?.() ?? false;
+/** Asks the app to start the music again if the phone turns out to be silent. */
+export const tellStopped = () => bridge?.stopped?.();
+
 async function toBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -316,6 +328,7 @@ class NativeMediaSession {
 }
 
 if (bridge) {
+  window.ondaNote = note;
   Object.defineProperty(navigator, "mediaSession", {
     configurable: true,
     value: new NativeMediaSession(bridge),

@@ -68,7 +68,20 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         library = new Library(getApplicationContext());
         downloads = new Downloads(getContentResolver());
-        playback = new Playback(getApplicationContext(), this::press);
+        playback =
+                new Playback(
+                        getApplicationContext(),
+                        new Playback.Remote() {
+                            @Override
+                            public void press(String action, double value) {
+                                MainActivity.this.press(action, value);
+                            }
+
+                            @Override
+                            public void note(String what) {
+                                run("window.ondaNote?.(" + JSONObject.quote(what) + ")");
+                            }
+                        });
 
         frame = new FrameLayout(this);
         getWindow().setDecorFitsSystemWindows(false);
@@ -185,6 +198,8 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        // Closed by Android and not by the listener: the music goes on when it opens again.
+        if (!isFinishing()) playback.cut();
         playback.release();
         if (web != null) {
             frame.removeView(web);
@@ -319,10 +334,24 @@ public final class MainActivity extends Activity {
             if (view != web) return true;
             frame.removeView(web);
             web.destroy();
+            playback.cut();
             playback.state("none", 0, 0, 1);
             show();
             return true;
         }
+    }
+
+    /** A cover no bigger than the lock screen needs: some are huge, and memory is not. */
+    private static Bitmap small(byte[] data) {
+        BitmapFactory.Options how = new BitmapFactory.Options();
+        how.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(data, 0, data.length, how);
+        how.inJustDecodeBounds = false;
+        how.inSampleSize = 1;
+        while (Math.min(how.outWidth, how.outHeight) / how.inSampleSize >= 1024) {
+            how.inSampleSize *= 2;
+        }
+        return BitmapFactory.decodeByteArray(data, 0, data.length, how);
     }
 
     /** What the site can ask of the phone. */
@@ -340,6 +369,30 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public String shared() {
             return takeShared();
+        }
+
+        /** For the tests only: a car that comes and goes, which the simulated phone has not. */
+        @JavascriptInterface
+        public void pretend(String what, String name) {
+            if (!BuildConfig.DEBUG) return;
+            runOnUiThread(
+                    () -> {
+                        switch (what) {
+                            case "found" -> playback.found(name);
+                            case "lost" -> playback.lost(name);
+                            default -> playback.unplugged();
+                        }
+                    });
+        }
+
+        @JavascriptInterface
+        public boolean wasPlaying() {
+            return Playback.wasCut();
+        }
+
+        @JavascriptInterface
+        public void stopped() {
+            runOnUiThread(playback::stopped);
         }
 
         @JavascriptInterface
@@ -364,8 +417,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public void artwork(String base64) {
             byte[] data = Base64.decode(base64, Base64.DEFAULT);
-            Bitmap picture =
-                    data.length == 0 ? null : BitmapFactory.decodeByteArray(data, 0, data.length);
+            Bitmap picture = data.length == 0 ? null : small(data);
             runOnUiThread(() -> playback.artwork(picture));
         }
 

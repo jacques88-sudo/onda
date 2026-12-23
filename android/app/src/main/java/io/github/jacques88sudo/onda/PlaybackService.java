@@ -12,6 +12,7 @@ import android.graphics.drawable.Icon;
 import android.media.session.MediaController;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.util.Log;
 
 /** Tells Android that music is playing, so it leaves the app alone when the screen is off. */
 public final class PlaybackService extends Service {
@@ -70,7 +71,13 @@ public final class PlaybackService extends Service {
 
     private void show() {
         Playback playback = Playback.current;
-        startForeground(ID, picture(playback), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+        try {
+            startForeground(
+                    ID, picture(playback), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+        } catch (IllegalStateException refused) {
+            // Android may refuse while the app is out of sight: the music must not stop for this.
+            Log.w("Onda", "foreground refused", refused);
+        }
         if (playback != null && playback.playing) awake.acquire();
         else if (awake.isHeld()) awake.release();
     }
