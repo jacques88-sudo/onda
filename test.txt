@@ -1,47 +1,17 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 1.6 MB/s (8358447 bytes in 5.110s)
+/tmp/Music/: 40 files pushed, 0 skipped. 2.1 MB/s (8358447 bytes in 3.786s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 15.1 MB/s (57178 bytes in 0.004s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 12.2 MB/s (55929 bytes in 0.004s)
 OK   asks for the music by itself 
-OK   asks nothing else 
+ERROR: null root node returned by UiTestAutomationBridge.
+FAIL asks nothing else 
 OK   reads every song 40
-OK   reads the tags {"title":"Brano 3.5 #100% & più","artist":"Artista 3","album":"Album è 3","genres":["Pop"],"duration_seconds":25,"track_no":5,"year":1983,"mime_type":"audio/flac","size_bytes":313330,"cover_id":"168e84c03cd999d40a3074705b5da6a4ccf0a2633db5ec5c2909e0f19462c42a","id":"d7ed6762-c119-499b-878d-4a6f34ea0e92","cover_checked":true,"liked":false,"created_at":1797986001000,"path":"Stranieri/A/Artista 3/Album è 3_/05 Brano 3.5 #100% & più.flac","file_modified":1797986001000}
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 31.2 MB/s (210851 bytes in 0.006s)
+OK   reads the tags {"title":"Brano 3.5 #100% & più","artist":"Artista 3","album":"Album è 3","genres":["Pop"],"duration_seconds":25,"track_no":5,"year":1983,"mime_type":"audio/flac","size_bytes":313330,"cover_id":"168e84c03cd999d40a3074705b5da6a4ccf0a2633db5ec5c2909e0f19462c42a","id":"fe3b4dba-299c-434c-b8c4-83603bf3490d","cover_checked":true,"liked":false,"created_at":1797986511000,"path":"Stranieri/A/Artista 3/Album è 3_/05 Brano 3.5 #100% & più.flac","file_modified":1797986511000}
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 76.1 MB/s (210777 bytes in 0.003s)
 CONSOLE Failed to load resource: the server responded with a status of 403 (Forbidden)
 OK   serves files {"whole":313330,"size":313330,"part":true,"range":true,"got":4000,"at":311,"told":"bytes 1000-4999/313330","length":"4000","status":206,"out":403}
-OK   plays 2303 ms [{"at":0.052861,"of":21.028571,"src":"01 Brano 1.1 #100% & più.mp3"}]
-OK   tells Android {"state":"PLAYING","about":"Brano 1.1 #100% & più, Artista 1, Album è 1"}
-OK   stays in the foreground isForeground=true foregroundId=1 types=0x00000002 foregroundNoti=Notification(channel=music shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE|NO_DISMISS color=0x00000000 category=transport actions=3 vis=PUBLIC)
-focus Audio Focus stack entries (last is top of stack):
-  source:android.os.BinderProxy@1ce2cec -- pack: io.github.jacques88sudo.onda -- client: android.media.AudioManager@5d99585org.chromium.content.browser.AudioFocusDelegate@3115fda -- gain: GAIN -- flags:  -- loss: none -- notified: true -- limbofalse -- uid: 10209 -- attr: AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null -- sdk:36
-
-
-No external focus policy
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 21.3 MB/s (229516 bytes in 0.010s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 7.6 MB/s (230969 bytes in 0.029s)
-screen mWakefulness=Asleep
-OK   plays on with the screen off Brano 1.1 #100% & più, Artista 1, Album è 1 -> Brano 1.5 #100% & più, Artista 1, Album è 1
-buttons go to Media button session is io.github.jacques88sudo.onda/Onda/7 (userId=0)
-press next 
-OK   next from the car Brano 1.3 #100% & più, Artista 1, Album è 1
-press pause 
-OK   pause from the car PAUSED
-press play 
-OK   play from the car, screen off {"state":"PLAYING","about":"Brano 1.3 #100% & più, Artista 1, Album è 1"}
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 19.7 MB/s (20956 bytes in 0.001s)
-OK   seeks 16.285996
-OK   plays behind other apps 
-press pause 
-OK   saves the backup among the downloads total 40
--rwxrwx--- 1 u0_a201 media_rw 36554 2026-12-23 00:38 onda-informazioni-2026-12-23.zip
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 37.3 MB/s (84947 bytes in 0.002s)
-OK   chooses a file 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 84.5 MB/s (287941 bytes in 0.003s)
-OK   brings the backup back 
-ERROR: null root node returned by UiTestAutomationBridge.
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 71.3 MB/s (162130 bytes in 0.002s)
-STOPPED locator.count: Target page, context or browser has been closed
-    at /home/runner/work/onda/onda/android/test/app.cjs:235:89
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 67.7 MB/s (368264 bytes in 0.005s)
-1 FAILED
+STOPPED page.evaluate: Target page, context or browser has been closed
+    at audio (/home/runner/work/onda/onda/android/test/app.cjs:146:10)
+    at /home/runner/work/onda/onda/android/test/app.cjs:152:67
+adb: device offline
