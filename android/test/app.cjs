@@ -54,8 +54,13 @@ const server = http.createServer((request, answer) => {
 });
 
 const shot = (name) => {
-  sh(`screencap -p /data/local/tmp/s.png`);
-  adb("pull", "/data/local/tmp/s.png", `${out}/${name}.png`);
+  // A picture is only to look at: missing one proves nothing about the app.
+  try {
+    sh(`screencap -p /data/local/tmp/s.png`);
+    adb("pull", "/data/local/tmp/s.png", `${out}/${name}.png`);
+  } catch (error) {
+    log("no picture", name, error.message.slice(0, 200));
+  }
 };
 function screen() {
   for (let i = 0; i < 4; i++) {
@@ -120,6 +125,7 @@ async function again(page, tracks) {
 
 /** Many songs with the screen off, then everything that can stop them on a journey. */
 async function long(page, tracks) {
+  await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
   for (let i = 0; i < 90 && (await tracks(page)).length < 40; i++) await wait(1000);
   await page.evaluate(() => {
     const play = HTMLMediaElement.prototype.play;
@@ -280,6 +286,7 @@ async function published() {
     );
 
   let page = await start();
+  if (part === "long") return long(page, tracks);
   if (part !== "first") {
     // The first time, left alone to read the music.
     await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
@@ -321,7 +328,6 @@ async function published() {
   check("asks for the music by itself", await tap(/permission_allow_button"/));
   await wait(1000);
   check("asks nothing else", !/permission_allow/.test(screen()));
-  if (part === "long") return long(page, tracks);
   let songs = [];
   for (let i = 0; i < 90 && songs.length < 40; i++) {
     await wait(1000);
