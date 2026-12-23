@@ -1,5 +1,5 @@
 ls: /sdcard/Music: No such file or directory
-/tmp/Music/: 40 files pushed, 0 skipped. 0.3 MB/s (8358447 bytes in 24.444s)
+/tmp/Music/: 40 files pushed, 0 skipped. 0.4 MB/s (8358447 bytes in 18.174s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)
@@ -10,3 +10,18 @@ minute 2 in the foreground: true
 minute 3 in the foreground: true
 minute 4 in the foreground: true
 minute 5 in the foreground: true
+minute 6 in the foreground: true
+minute 7 in the foreground: true
+minute 8 in the foreground: true
+minute 9 in the foreground: true
+minute 10 in the foreground: true
+minute 11 in the foreground: false
+OK   goes on after a long time 1 s
+OK   and keeps going, song after song 40/40
+OK   in the foreground 
+["23/12/26, 18:34:49: cartella: 40 file, non letti 0, aggiunti: 40","23/12/26, 18:46:24: Onda torna in primo piano prima di suonare"]
+mHardeningOverride=0
+## Hardening enforcement
+	android.media.audio.autoPublicVolumeApiHardening:true
+	android.media.audio.Flags.registerVolumeCallbackApiHardening:true
+ALL GOOD

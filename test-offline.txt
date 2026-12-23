@@ -1,0 +1,11 @@
+/tmp/Music/: 40 files pushed, 0 skipped. 1.2 MB/s (8358447 bytes in 6.880s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+OK   keeps the site on the phone workbox-precache-v2-http://localhost:8123/onda/ 115
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 23.9 MB/s (200437 bytes in 0.008s)
+OK   opens again without asking 40
+OK   plays 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 25.7 MB/s (213312 bytes in 0.008s)
+FAIL notices a new song when seen again 40 /sdcard/Music/Stranieri/A/Artista 6/Album è 6_/01 Brano 6.1 #100% & più.mp3
+1 FAILED
