@@ -1,15 +1,10 @@
 ls: /sdcard/Music: No such file or directory
-mkdir: '/sdcard/Music': No such file or directory
-not ready Command failed: adb shell ls /sdcard/Music || mkdir -p /sdcard/Music
-ls: /sdcard/Music: No such file or directory
-mkdir:
-ls: /sdcard/Music: No such file or directory
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
-/tmp/Music/: 40 files pushed, 0 skipped. 63.1 MB/s (8358447 bytes in 0.126s)
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3' to '/sdcard/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 8.6 MB/s (8358447 bytes in 0.926s)
 adb: error: failed to read copy response: EOF
 not ready Command failed: adb push /tmp/Music /sdcard/
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
-/tmp/Music/: 40 files pushed, 0 skipped. 0.8 MB/s (8358447 bytes in 10.207s)
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 2/Album è 2_/04 
+/tmp/Music/: 40 files pushed, 0 skipped. 0.9 MB/s (8358447 bytes in 8.422s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)
@@ -20,18 +15,3 @@ minute 2 in the foreground: true
 minute 3 in the foreground: true
 minute 4 in the foreground: true
 minute 5 in the foreground: true
-minute 6 in the foreground: true
-minute 7 in the foreground: true
-minute 8 in the foreground: true
-minute 9 in the foreground: true
-minute 10 in the foreground: true
-minute 11 in the foreground: false
-OK   goes on after a long time 1 s
-OK   and keeps going, song after song 40/40
-OK   in the foreground 
-["23/12/26, 19:59:54: cartella: 40 file, non letti 0, aggiunti: 40","23/12/26, 20:11:30: Onda torna in primo piano prima di suonare"]
-mHardeningOverride=0
-## Hardening enforcement
-	android.media.audio.autoPublicVolumeApiHardening:true
-	android.media.audio.Flags.registerVolumeCallbackApiHardening:true
-ALL GOOD

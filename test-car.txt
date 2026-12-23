@@ -1,25 +1,26 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 3.4 MB/s (8358447 bytes in 2.352s)
+/tmp/Music/: 40 files pushed, 0 skipped. 1.5 MB/s (8358447 bytes in 5.199s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+slow phone <node index="0" text="Pixel Launcher isn't responding" resource-id="android:id/alertTitle" class="android.widget.TextView" package="android" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[133,1072][947,1135]" />
 OK   asks to meet the car 
 OK   knows it can 
-OK   tells its version Versione dell'app: 1.2.52
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 128.0 MB/s (273831 bytes in 0.002s)
+OK   tells its version Versione dell'app: 1.2.54
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 38.7 MB/s (272910 bytes in 0.007s)
 OK   the car pauses 
 OK   goes on after the pause of the car 
-OK   is closed 3945 -> 
+OK   is closed 3617 -> 
 OK   the car opens Onda 
 OK   quiet until the sound is there 
-OK   goes on by itself after being closed Brano 8.1 #100% & più, Artista 8, Album è 8 -> Brano 8.1 #100% & più, Artista 8, Album è 8
+OK   goes on by itself after being closed Brano 8.4 #100% & più, Artista 8, Album è 8 -> Brano 8.4 #100% & più, Artista 8, Album è 8
 OK   with the same song 
 OK   and keeps going 
 OK   stays in the foreground 
 OK   pauses 
-OK   is closed 5166 -> 
+OK   is closed 4722 -> 
 OK   the play button opens Onda Brano 8.4 #100% & più, Artista 8, Album è 8
 OK   the window joins the music true true true true true true
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 83.0 MB/s (225661 bytes in 0.003s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 5.0 MB/s (224797 bytes in 0.043s)
 OK   and shows Onda 1 s
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 36.9 MB/s (207028 bytes in 0.005s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 132.9 MB/s (183138 bytes in 0.001s)
 ALL GOOD

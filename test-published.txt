@@ -1,12 +1,13 @@
 ls: /sdcard/Music: No such file or directory
-mkdir: '/sdcard/Music': No such file or directory
-not ready Command failed: adb shell ls /sdcard/Music || mkdir -p /sdcard/Music
-ls: /sdcard/Music: No such file or directory
-mkdir:
-/tmp/Music/: 40 files pushed, 0 skipped. 3.7 MB/s (8358447 bytes in 2.140s)
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
+[  1%] /sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac: 42%
+not ready Command failed: adb push /tmp/Music /sdcard/
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
+/tmp/Music/: 40 files pushed, 0 skipped. 1.7 MB/s (8358447 bytes in 4.723s)
 files 40
 All files should be loaded. Notifying the device.
+Killed 
 OK   published: asks for the music 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 38.6 MB/s (211140 bytes in 0.005s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 87.0 MB/s (231100 bytes in 0.003s)
 OK   published: shows the library 
 ALL GOOD
