@@ -132,71 +132,6 @@ async function again(page, tracks) {
   sh("cmd media_session dispatch pause");
 }
 
-/** Songs recognised by Shazam while Onda is open, then while it is closed. */
-async function shazam(page, tracks) {
-  await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
-  for (let i = 0; i < 90 && (await tracks(page)).length < 40; i++) await wait(1000);
-  const card = (tag, title, text) => sh(`cmd notification post -t '${title}' ${tag} '${text}'`);
-  const list = (on) => on.locator("main li p.font-medium").allInnerTexts();
-  const until = async (test) => {
-    for (let i = 0; i < 20; i++) {
-      if (await test()) return true;
-      await wait(1000);
-    }
-    return false;
-  };
-  const go = (on) =>
-    on.evaluate(() => {
-      history.pushState({}, "", "/onda/discover?tab=wanted");
-      dispatchEvent(new PopStateEvent("popstate"));
-    });
-  await go(page);
-  const button = page.getByRole("button", { name: "Collega Shazam" });
-  check("offers to connect Shazam", await until(async () => (await button.count()) > 0));
-  card("a", "Valerie", "Amy Winehouse");
-  await wait(2000);
-  const early = await page.evaluate(() => window.OndaNative.heard());
-  check("reads nothing without access", early === "[]", early);
-  await button.click();
-  await wait(3000);
-  const top = sh("dumpsys activity activities | grep -m1 -i ResumedActivity");
-  check("opens the setting", /settings/i.test(top), top.trim());
-  shot("12-setting");
-  sh(`cmd notification allow_listener ${APP}/${APP}.ShazamListener`);
-  sh(`am start -W -n ${APP}/.MainActivity`);
-  const linked = page.getByText("Shazam è collegato");
-  check("connects", await until(async () => (await linked.count()) > 0));
-  card("b", "Shazam", "Tocca per scoprire cosa suona");
-  card("c", "Creep", "Radiohead");
-  const creep = await until(async () => (await list(page)).includes("Creep"));
-  const names = await list(page);
-  check("takes what was already on screen", names.includes("Valerie"), names.join(" | "));
-  check("takes the song of Shazam", creep, (await list(page)).join(" | "));
-  // As on the listener's own phone.
-  card("e", "Christmas Time (Don'\\''t Let the Bells End)", "The Darkness");
-  const bells = await until(async () => (await list(page)).some((n) => /Bells End/.test(n)));
-  check("takes the song of the picture", bells, (await list(page)).join(" | "));
-  const strange = await page.evaluate(() => localStorage.getItem("onda-shazam-unread"));
-  check("understands every card", strange === null, strange ?? "");
-  await wait(3000);
-  shot("13-shazam");
-  sh("input keyevent 3");
-  await wait(1000);
-  sh(`am kill ${APP}`);
-  await wait(3000);
-  log("closed", sh(`pidof ${APP} || echo gone`).trim());
-  card("d", "Shazam", "In riproduzione: Cloudbusting di Kate Bush");
-  await wait(3000);
-  sh(`am start -W -n ${APP}/.MainActivity`);
-  await wait(6000);
-  const [device] = await _android.devices();
-  const now = await (await device.webView({ pkg: APP })).page();
-  await go(now);
-  const kate = await until(async () => (await list(now)).some((n) => /Cloudbusting/.test(n)));
-  check("takes a song heard while closed", kate, (await list(now)).join(" | "));
-  shot("14-closed");
-}
-
 /** Many songs with the screen off, then everything that can stop them on a journey. */
 async function long(page, tracks) {
   await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
@@ -387,7 +322,6 @@ async function published() {
   if (part === "starts") return starts();
   let page = await start();
   if (part === "long") return long(page, tracks);
-  if (part === "shazam") return shazam(page, tracks);
   if (part !== "first") {
     // The first time, left alone to read the music.
     await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });

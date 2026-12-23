@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 
 import { useOnline, useTracks } from "@/hooks/use-library";
@@ -14,9 +14,7 @@ import {
 import { deezer } from "@/lib/catalogue";
 import { str } from "@/lib/lookup";
 import { countLabel } from "@/lib/music";
-import { readHeard, readings, recognise } from "@/lib/heard";
-import { heardDone, readSongPage, takeShared, waitingHeard } from "@/lib/native";
-import { keepUnread } from "@/lib/unread";
+import { readSongPage, takeShared } from "@/lib/native";
 import {
   addWanted,
   linksOf,
@@ -54,7 +52,7 @@ export function useWanted() {
   );
 
   const add = useCallback(
-    async (found: readonly Found[], from: WantedSource, quiet = false) => {
+    async (found: readonly Found[], from: WantedSource) => {
       let result = { added: 0, owned: 0, known: 0 };
       await change((saved) => {
         const next = addWanted(saved, found, isOwned, from);
@@ -71,8 +69,7 @@ export function useWanted() {
         toast.success(only ? `“${only.title}” è in Da avere` : `${countLabel(added)} in Da avere`, {
           description: rest.join(" · "),
         });
-      } else if (quiet && owned === 0) return added;
-      else if (only) {
+      } else if (only) {
         toast.info(
           owned > 0 ? `“${only.title}” ce l'hai già` : `“${only.title}” è già nella lista`,
         );
@@ -128,7 +125,6 @@ async function readShared(text: string): Promise<Found[]> {
 }
 
 let looking = false;
-let hearing = false;
 
 /** Kept running by the frame of the app: receives shared songs and completes the list. */
 export function useWantedInbox(): void {
@@ -148,7 +144,12 @@ export function useWantedInbox(): void {
       else {
         toast.error("Non riesco a leggere questo brano", {
           description: "Tocca Metti in lista e scrivi artista e titolo.",
-          duration: 9000,
+          duration: 15000,
+          // What another app writes may change: this way the listener can report it.
+          action: {
+            label: "Copia",
+            onClick: () => void navigator.clipboard.writeText(text).catch(() => undefined),
+          },
         });
       }
     };
@@ -157,40 +158,6 @@ export function useWantedInbox(): void {
     window.addEventListener("onda:shared", onShared);
     return () => window.removeEventListener("onda:shared", onShared);
   }, [ready, add, navigate]);
-
-  const addNow = useRef(add);
-  addNow.current = add;
-  useEffect(() => {
-    if (!ready || !online) return;
-    const hear = async () => {
-      if (hearing) return;
-      hearing = true;
-      try {
-        // One at a time: what cannot be looked up now stays for the next time.
-        for (;;) {
-          const [card] = readHeard(waitingHeard());
-          if (!card) break;
-          const song = await recognise(card);
-          if (song) await addNow.current([song], "shazam", true);
-          else if (readings(card).length > 0) keepUnread(JSON.stringify(card));
-          heardDone(1);
-        }
-      } catch {
-        // The catalogue is away.
-      } finally {
-        hearing = false;
-      }
-    };
-    const onHeard = () => void hear();
-    const onSeen = () => document.visibilityState === "visible" && onHeard();
-    onHeard();
-    window.addEventListener("onda:heard", onHeard);
-    document.addEventListener("visibilitychange", onSeen);
-    return () => {
-      window.removeEventListener("onda:heard", onHeard);
-      document.removeEventListener("visibilitychange", onSeen);
-    };
-  }, [ready, online]);
 
   const waiting = ready ? toLookUp(discover.saved) : [];
   const due = online && waiting.length > 0;

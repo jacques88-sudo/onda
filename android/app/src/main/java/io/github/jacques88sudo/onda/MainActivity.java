@@ -110,7 +110,6 @@ public final class MainActivity extends Activity {
                         });
         // After a rotation or a restart the same text would arrive twice.
         if (state == null) receive(getIntent());
-        ShazamListener.news = () -> run("window.dispatchEvent(new Event('onda:heard'))");
         show();
     }
 
@@ -201,7 +200,6 @@ public final class MainActivity extends Activity {
     protected void onDestroy() {
         // Closed by Android and not by the listener: the music goes on when it opens again.
         if (!isFinishing()) playback.cut();
-        ShazamListener.news = null;
         playback.release();
         if (web != null) {
             frame.removeView(web);
@@ -366,48 +364,6 @@ public final class MainActivity extends Activity {
         @JavascriptInterface
         public void askToRead() {
             runOnUiThread(MainActivity.this::askForMusic);
-        }
-
-        /** Whether Onda may see the notifications of Shazam. */
-        @JavascriptInterface
-        public boolean hearing() {
-            return ShazamListener.allowed(MainActivity.this);
-        }
-
-        /** Opens the switch for it, or the page of Onda among the apps of the phone. */
-        @JavascriptInterface
-        public void openHearing(boolean about) {
-            Intent details =
-                    new Intent(
-                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            Uri.fromParts("package", getPackageName(), null));
-            Intent one =
-                    new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
-                            .putExtra(
-                                    Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
-                                    ShazamListener.name(MainActivity.this).flattenToString());
-            Intent all = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
-            runOnUiThread(
-                    () -> {
-                        for (Intent page : about ? new Intent[] {details} : new Intent[] {one, all}) {
-                            try {
-                                startActivity(page);
-                                return;
-                            } catch (ActivityNotFoundException | SecurityException missing) {
-                                // Not on this phone: the next one.
-                            }
-                        }
-                    });
-        }
-
-        @JavascriptInterface
-        public String heard() {
-            return ShazamListener.waiting(MainActivity.this);
-        }
-
-        @JavascriptInterface
-        public void heardDone(int count) {
-            ShazamListener.done(MainActivity.this, count);
         }
 
         @JavascriptInterface

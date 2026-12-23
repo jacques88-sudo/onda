@@ -3,7 +3,6 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import type { Preview } from "@/components/discover/preview";
-import { ShazamCard } from "@/components/discover/ShazamCard";
 import { SongRow } from "@/components/discover/SongRow";
 import { EmptyState, ListSkeleton } from "@/components/PageParts";
 import { Button } from "@/components/ui/button";
@@ -55,14 +54,13 @@ export function Wanted({ preview }: { preview: Preview }) {
   );
   return (
     <>
-      <ShazamCard />
       {songs.length === 0 ? (
         <EmptyState
           icon={<BookmarkPlus />}
           title="Qui metti i brani che vorresti avere"
           text={
             canReceive
-              ? "Su Shazam o Spotify tocca Condividi e scegli Onda. Oppure incolla un elenco: quelli che hai già li tolgo io."
+              ? "Tocca Condividi nella notifica di Shazam, o su Spotify, e scegli Onda. Oppure incolla un elenco: quelli che hai già li tolgo io."
               : "Incolla un elenco, scegli un file di Shazam o Spotify, o usa il segnalibro in Brani per te. Quelli che hai già li tolgo io."
           }
           action={button}

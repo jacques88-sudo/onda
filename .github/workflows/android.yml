@@ -42,6 +42,11 @@ jobs:
           exit ${PIPESTATUS[0]}
       - run: |
           cp android/app/build/outputs/apk/release/*.apk out/onda-unsigned.apk
+          # Google Play Protect refuses apps from outside the store that ask for any of these.
+          tools=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $tools/aapt2 dump badging out/onda-unsigned.apk > out/badging.txt
+          $tools/aapt2 dump xmltree --file AndroidManifest.xml out/onda-unsigned.apk > /tmp/manifest.txt
+          ! grep -E "BIND_NOTIFICATION_LISTENER|BIND_ACCESSIBILITY|(READ|RECEIVE)_SMS" /tmp/manifest.txt
           # A copy that can be installed here, to try the app as the listener gets it.
           tools=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           keytool -genkeypair -keystore /tmp/try.jks -storepass android -alias try -keyalg RSA -validity 2 -dname CN=try
@@ -64,7 +69,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [first, again, long, shazam, starts, offline, published]
+        part: [first, again, long, starts, offline, published]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v6
