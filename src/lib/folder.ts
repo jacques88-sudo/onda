@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import { getSetting, getStoredFile, getTrack, setSetting, type Track } from "@/lib/db";
+import { forgetNativeFiles, isNative, NativeDir } from "@/lib/native";
 
 /** The parts of the browser's folder access this app relies on. It only ever reads. */
 export interface FsFile {
@@ -55,7 +56,7 @@ export function useFolder(): FolderState {
 
 /** True when the browser lets the listener hand over a folder to read. */
 export function canPickFolder(): boolean {
-  return typeof window !== "undefined" && "showDirectoryPicker" in window;
+  return !isNative && typeof window !== "undefined" && "showDirectoryPicker" in window;
 }
 
 export async function pickFolder(): Promise<FsDir> {
@@ -67,6 +68,9 @@ export async function pickFolder(): Promise<FsDir> {
 /** The folder chosen on this device, if any. */
 export async function getFolder(): Promise<FsDir | null> {
   loaded ??= (async () => {
+    // The app always reads the phone's Music folder: there is nothing to choose.
+    if (isNative) folder = new NativeDir();
+    if (folder) return publish({ name: folder.name, locked: state.locked });
     const saved = (await getSetting(FOLDER_KEY).catch(() => undefined)) as FsDir | undefined;
     if (!folder && saved?.kind === "directory" && typeof saved.values === "function")
       folder = saved;
@@ -118,7 +122,10 @@ export function rememberFiles(files: readonly { path: string; file: File }[]): v
 }
 
 /** A file changed after it was opened no longer reads: the next try asks for it again. */
-export const forgetFiles = () => opened.clear();
+export function forgetFiles(): void {
+  opened.clear();
+  forgetNativeFiles();
+}
 
 async function openPath(root: FsDir, path: string): Promise<File> {
   const parts = path.split("/");

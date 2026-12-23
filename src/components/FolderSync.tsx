@@ -21,6 +21,10 @@ import {
   useMissingTracks,
 } from "@/lib/import-run";
 import { countLabel } from "@/lib/music";
+import { isNative, NativeDir } from "@/lib/native";
+
+const needsPermission = async () =>
+  isNative && (await new NativeDir().queryPermission()) !== "granted";
 
 /** The folder is checked by itself once each time the app opens. */
 let checked = false;
@@ -35,7 +39,8 @@ export function FolderSync() {
   useEffect(() => {
     if (checked) return;
     checked = true;
-    void runFolderSync(queryClient, true);
+    // The app asks for the music as soon as it opens the first time.
+    void needsPermission().then((ask) => runFolderSync(queryClient, !ask));
   }, [queryClient]);
 
   // Playing a track can reopen the folder too: look at it then.
@@ -59,7 +64,9 @@ export function FolderSync() {
             className="grid min-h-12 w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-2xl bg-accent px-4 py-3 text-left text-sm font-medium"
           >
             <FolderOpen aria-hidden className="size-5 text-primary" />
-            Tocca qui per riaprire la cartella della musica
+            {isNative
+              ? "Tocca qui per far leggere a Onda la tua musica"
+              : "Tocca qui per riaprire la cartella della musica"}
           </button>
         </div>
       )}

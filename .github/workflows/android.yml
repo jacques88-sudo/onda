@@ -1,0 +1,86 @@
+name: App Android
+
+on:
+  push:
+    branches: [main, android-app]
+    paths: ["android/**", ".github/workflows/android.yml", "src/lib/native.ts"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build
+        env:
+          BASE_PATH: /onda/
+      - name: App
+        run: |
+          mkdir -p out
+          cd android
+          gradle --no-daemon -q assembleDebug assembleRelease lintRelease 2>&1 | tee ../out/build.txt
+          exit ${PIPESTATUS[0]}
+      - run: cp android/app/build/outputs/apk/release/*.apk out/onda-unsigned.apk
+      - name: Phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+          npm i --no-save --ignore-scripts playwright-core@1.56.0
+          bash android/test/music.sh /tmp/Music
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot
+          script: bash -c 'set -o pipefail; timeout 900 node android/test/app.cjs /tmp/Music out 2>&1 | tee out/test.txt'
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: android
+          path: out
+
+  # On a branch of its own: this is where the file to sign is picked up.
+  keep:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: actions/download-artifact@v6
+        with:
+          name: android
+          path: /tmp/out
+      - run: |
+          git fetch origin android-build && git switch android-build || git switch --orphan android-build
+          git rm -rqf . || true
+          cp -r /tmp/out/. .
+          echo "$GITHUB_SHA $GITHUB_RUN_NUMBER" > build-of.txt
+          git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Build $GITHUB_RUN_NUMBER"
+          git push origin android-build

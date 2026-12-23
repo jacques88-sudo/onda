@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { canPickFolder, pickFolder, rememberFolder, useFolder } from "@/lib/folder";
 import { isAudioFile } from "@/lib/import";
+import { isNative } from "@/lib/native";
 import { runFolderSync, runImport, useImportBusy } from "@/lib/import-run";
 
 export function ImportButton({
@@ -23,7 +24,7 @@ export function ImportButton({
   const busy = useImportBusy();
   const saved = useFolder().name;
   const canPick = canPickFolder();
-  const canFolder = "webkitdirectory" in HTMLInputElement.prototype;
+  const canFolder = !isNative && "webkitdirectory" in HTMLInputElement.prototype;
   const queryClient = useQueryClient();
 
   async function chooseFolder() {

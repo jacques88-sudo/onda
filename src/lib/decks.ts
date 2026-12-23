@@ -1,3 +1,5 @@
+import { playableUrl } from "@/lib/native";
+
 /**
  * Two players side by side, as a DJ has two decks. While one plays, the other keeps the next
  * track (or the one under the finger) open and ready, so a change starts at once and two tracks
@@ -98,7 +100,7 @@ export class Decks {
       (blob) => {
         if (deck.ready !== ready) return;
         const old = deck.url;
-        deck.url = URL.createObjectURL(blob);
+        deck.url = playableUrl(blob);
         deck.audio.src = deck.url;
         deck.loaded = true;
         if (old) URL.revokeObjectURL(old);

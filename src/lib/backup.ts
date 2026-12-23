@@ -4,6 +4,7 @@ import * as db from "@/lib/db";
 import type { ArtistInfo, PlayEvent, Playlist, PlayStat, Track } from "@/lib/db";
 import { getTrackFile } from "@/lib/folder";
 import { duplicateIndex } from "@/lib/music";
+import { isNative, saveToDownloads } from "@/lib/native";
 
 export const MANIFEST = "onda-backup.json";
 /** Without a "save as" window the backup is split into files a phone can hold in memory. */
@@ -54,7 +55,11 @@ export function planParts(sizes: readonly number[], limit: number): number[][] {
   return parts;
 }
 
-export function backupFileName(kind: BackupKind, date: Date, part?: { n: number; of: number }): string {
+export function backupFileName(
+  kind: BackupKind,
+  date: Date,
+  part?: { n: number; of: number },
+): string {
   const day = date.toISOString().slice(0, 10);
   const base = kind === "full" ? `onda-backup-${day}` : `onda-informazioni-${day}`;
   if (!part || part.of <= 1) return `${base}.zip`;
@@ -81,7 +86,8 @@ export async function pickSaveTarget(name: string): Promise<SaveTarget | null> {
   return handle.createWritable();
 }
 
-function download(blob: Blob, name: string): void {
+async function download(blob: Blob, name: string): Promise<void> {
+  if (isNative) return saveToDownloads(blob, name);
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -93,7 +99,21 @@ function download(blob: Blob, name: string): void {
 }
 
 async function buildManifest(kind: BackupKind): Promise<Manifest> {
-  const [tracks, playlists, artists, plays, sound, home, playback, discover, shelf, smart, lyrics, history] = await Promise.all([
+  const [
+    tracks,
+    playlists,
+    artists,
+    plays,
+    sound,
+    home,
+    playback,
+    discover,
+    shelf,
+    smart,
+    ready,
+    lyrics,
+    history,
+  ] = await Promise.all([
     db.listTracks(),
     db.listPlaylists(),
     db.listArtistInfo(),
@@ -104,6 +124,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
     db.getSetting("discover"),
     db.getSetting("shelf"),
     db.getSetting("smart-playlists"),
+    db.getSetting("ready-playlists"),
     db.getSetting("online-lyrics"),
     db.listHistory(),
   ]);
@@ -122,6 +143,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
       ...(discover ? { discover } : {}),
       ...(shelf ? { shelf } : {}),
       ...(smart ? { "smart-playlists": smart } : {}),
+      ...(ready ? { "ready-playlists": ready } : {}),
       ...(lyrics !== undefined ? { "online-lyrics": lyrics } : {}),
       ...(sound ? { sound } : {}),
       ...(home ? { home } : {}),
@@ -208,7 +230,7 @@ export async function exportBackup(
       indexes.flatMap((i) => items[i] ?? []),
     );
     const blob = await writer.close();
-    download(blob, backupFileName(kind, now, { n: n + 1, of: parts.length }));
+    await download(blob, backupFileName(kind, now, { n: n + 1, of: parts.length }));
   }
   return { parts: parts.length };
 }
@@ -219,7 +241,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const text = (value: unknown, fallback = "") =>
   typeof value === "string" ? value.slice(0, 300) : fallback;
-const numberOr = <T,>(value: unknown, fallback: T) =>
+const numberOr = <T>(value: unknown, fallback: T) =>
   typeof value === "number" && Number.isFinite(value) ? value : fallback;
 
 function readTrack(value: unknown): Track | null {
@@ -294,7 +316,9 @@ function readManifest(raw: string): {
   });
   const plays = list("plays").flatMap((p): PlayStat[] => {
     if (!isRecord(p) || typeof p["id"] !== "string") return [];
-    return [{ id: p["id"], count: numberOr(p["count"], 0), last_played: numberOr(p["last_played"], 0) }];
+    return [
+      { id: p["id"], count: numberOr(p["count"], 0), last_played: numberOr(p["last_played"], 0) },
+    ];
   });
   const history = list("history").flatMap((e): PlayEvent[] => {
     if (!isRecord(e) || typeof e["track_id"] !== "string") return [];
@@ -329,7 +353,8 @@ export async function restoreBackup(files: File[], onProgress: Progress): Promis
       } catch {
         throw new BackupError("Uno dei file scelti non è un backup di Onda.");
       }
-      for (const entry of list) if (!entries.has(entry.filename)) entries.set(entry.filename, entry);
+      for (const entry of list)
+        if (!entries.has(entry.filename)) entries.set(entry.filename, entry);
     }
     const readBlob = async (name: string, type: string): Promise<Blob | undefined> => {
       const entry = entries.get(name);
@@ -427,7 +452,16 @@ export async function restoreBackup(files: File[], onProgress: Progress): Promis
         return id ? [{ track_id: id, at: e.at }] : [];
       }),
     );
-    for (const key of ["sound", "home", "playback", "discover", "shelf", "smart-playlists", "online-lyrics"]) {
+    for (const key of [
+      "sound",
+      "home",
+      "playback",
+      "discover",
+      "shelf",
+      "smart-playlists",
+      "ready-playlists",
+      "online-lyrics",
+    ]) {
       if (manifest.settings[key] !== undefined) await db.setSetting(key, manifest.settings[key]);
     }
     return result;

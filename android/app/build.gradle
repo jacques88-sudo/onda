@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.github.jacques88sudo.onda'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'io.github.jacques88sudo.onda'
+        minSdk 30
+        targetSdk 36
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
+        versionName "1.0.$versionCode"
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        // Signed afterwards, away from the repository: the key is not public.
+        release {
+            buildConfigField 'String', 'SITE', '"https://jacques88-sudo.github.io/onda/"'
+            manifestPlaceholders = [cleartext: 'false']
+        }
+        // For the tests: opens the copy of the site served by the computer.
+        debug {
+            buildConfigField 'String', 'SITE', '"http://localhost:8123/onda/"'
+            manifestPlaceholders = [cleartext: 'true']
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

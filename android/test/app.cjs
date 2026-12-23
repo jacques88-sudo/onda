@@ -1,0 +1,257 @@
+/** Drives the app on an emulated phone, as the listener would. */
+const { _android } = require("playwright-core");
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const http = require("node:http");
+const path = require("node:path");
+
+const [music, out] = process.argv.slice(2);
+const APP = "io.github.jacques88sudo.onda";
+const site = path.resolve("dist");
+const sh = (command) => execFileSync("adb", ["shell", command], { encoding: "utf8" });
+const adb = (...args) => execFileSync("adb", args, { encoding: "utf8" });
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const log = (...parts) => console.log(...parts);
+
+let failed = 0;
+function check(name, ok, detail = "") {
+  if (!ok) failed++;
+  log(ok ? "OK  " : "FAIL", name, detail);
+}
+
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+const server = http.createServer((request, answer) => {
+  const url = decodeURIComponent(request.url.split("?")[0]);
+  if (url.includes("__onda")) log("LEAK", url);
+  let file = path.join(site, url.replace(/^\/onda/, "") || "/");
+  if (file.endsWith("/")) file += "index.html";
+  const found = fs.existsSync(file) && fs.statSync(file).isFile();
+  answer.writeHead(found ? 200 : 404, { "content-type": TYPES[path.extname(file)] ?? (found ? "application/octet-stream" : "text/html") });
+  answer.end(fs.readFileSync(found ? file : path.join(site, "404.html")));
+});
+
+const shot = (name) => {
+  sh(`screencap -p /data/local/tmp/s.png`);
+  adb("pull", "/data/local/tmp/s.png", `${out}/${name}.png`);
+};
+function screen() {
+  for (let i = 0; i < 4; i++) {
+    try {
+      sh("uiautomator dump /data/local/tmp/ui.xml");
+      return sh("cat /data/local/tmp/ui.xml");
+    } catch {
+      // The screen was still moving.
+    }
+  }
+  return "";
+}
+/** Taps what carries this text or id on the phone's own windows. */
+async function tap(pattern, tries = 10) {
+  for (let i = 0; i < tries; i++) {
+    const node = (screen().match(/<node [^>]*>/g) ?? []).find((n) => pattern.test(n));
+    const box = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+    if (box) {
+      const [x1, y1, x2, y2] = box.slice(1).map(Number);
+      sh(`input tap ${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`);
+      return true;
+    }
+    await wait(1000);
+  }
+  return false;
+}
+
+const session = () => {
+  const text = sh("dumpsys media_session");
+  const at = text.indexOf(`package=${APP}`);
+  const part = at < 0 ? "" : text.slice(at, at + 1800);
+  return {
+    state: part.match(/state=(?:PlaybackState \{state=)?(\w+)/)?.[1] ?? "none",
+    about: part.match(/description=(.*)/)?.[1] ?? "",
+  };
+};
+const playing = () => /PLAYING|^3$/.test(session().state);
+
+(async () => {
+  fs.mkdirSync(out, { recursive: true });
+  server.listen(8123);
+  adb("reverse", "tcp:8123", "tcp:8123");
+  adb("push", music, "/sdcard/");
+  sh("content call --uri content://media --method scan_volume --arg external_primary");
+  await wait(3000);
+  log("files", sh("find /sdcard/Music -name '*.mp3' -o -name '*.flac' | wc -l").trim());
+  adb("install", "-r", "android/app/build/outputs/apk/debug/app-debug.apk");
+  adb("logcat", "-c");
+  const [device] = await _android.devices();
+  log("webview", sh("dumpsys webviewupdate | grep -i 'current webview'").trim());
+
+  const start = async () => {
+    sh(`am start -W -n ${APP}/.MainActivity`);
+    const view = await device.webView({ pkg: APP });
+    const page = await view.page();
+    page.on("pageerror", (error) => log("PAGE ERROR", error.message));
+    page.on("console", (m) => m.type() === "error" && log("CONSOLE", m.text().slice(0, 200)));
+    return page;
+  };
+  const tracks = (page) =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const open = indexedDB.open("onda");
+          open.onsuccess = () => {
+            const all = open.result.transaction("tracks").objectStore("tracks").getAll();
+            all.onsuccess = () => resolve(all.result);
+          };
+        }),
+    );
+
+  let page = await start();
+  await wait(5000);
+  shot("1-permission");
+  check("asks for the music by itself", await tap(/permission_allow_button"/));
+  await wait(1000);
+  check("asks nothing else", !/permission_allow/.test(screen()));
+  let songs = [];
+  for (let i = 0; i < 40 && songs.length < 40; i++) {
+    await wait(1000);
+    songs = await tracks(page);
+  }
+  const one = songs.find((t) => t.title.startsWith("Brano 3.5"));
+  check("reads every song", songs.length === 40, String(songs.length));
+  check("reads the tags", one?.artist === "Artista 3" && one?.cover_id && Math.round(one?.duration_seconds) === 25, JSON.stringify(one));
+  await wait(2500);
+  shot("2-home");
+
+  const bytes = await page.evaluate(async (song) => {
+    const url = `/onda/__onda/file/${song.path.split("/").map(encodeURIComponent).join("/")}`;
+    const whole = new Uint8Array(await (await fetch(url)).arrayBuffer());
+    const part = new Uint8Array(await (await fetch(`${url}?from=1000&to=5000`)).arrayBuffer());
+    const range = await fetch(url, { headers: { Range: "bytes=1000-4999" } });
+    const some = new Uint8Array(await range.arrayBuffer());
+    const same = (a) => a.length === 4000 && a.every((b, i) => b === whole[1000 + i]);
+    const out = await fetch("/onda/__onda/file/..%2F..%2FDownload%2Fx").then((r) => r.status);
+    return { whole: whole.length, size: song.size_bytes, part: same(part), range: same(some), status: range.status, out };
+  }, one);
+  check("serves files", bytes.whole === bytes.size && bytes.part && bytes.range && bytes.out !== 200, JSON.stringify(bytes));
+
+  // Plays from the page, as a tap does.
+  await page.evaluate(() => {
+    const play = HTMLMediaElement.prototype.play;
+    window.decks = new Set();
+    HTMLMediaElement.prototype.play = function () {
+      window.decks.add(this);
+      return play.call(this);
+    };
+  });
+  const audio = () =>
+    page.evaluate(() => [...window.decks].filter((a) => !a.paused).map((a) => ({ at: a.currentTime, of: a.duration, src: decodeURIComponent(a.src).split("/").pop() })));
+  await page.locator('a[href$="/playlists"]').first().click();
+  await page.getByRole("link", { name: /^Natale/ }).first().click();
+  const t0 = Date.now();
+  await page.getByRole("button", { name: "Riproduci", exact: true }).first().click();
+  let now = [];
+  while (Date.now() - t0 < 8000 && !(now[0]?.at > 0)) now = await audio();
+  check("plays", now[0]?.at > 0 && now[0]?.of > 20, `${Date.now() - t0} ms ${JSON.stringify(now)}`);
+  await wait(2500);
+  check("tells Android", playing(), JSON.stringify(session()));
+  const service = sh(`dumpsys activity services ${APP}`);
+  check("stays in the foreground", /isForeground=true/.test(service), service.match(/isForeground=.*/)?.[0]);
+  log("focus", sh("dumpsys audio | grep -A6 -i 'audio focus stack'").trim());
+  shot("3-playing");
+  sh("cmd statusbar expand-notifications");
+  await wait(2000);
+  shot("4-controls");
+  sh("cmd statusbar collapse");
+
+  // The screen goes off: one song ends and the next begins.
+  const before = session().about;
+  sh("input keyevent 223");
+  await wait(50000);
+  log("screen", sh("dumpsys power | grep mWakefulness=").trim());
+  check("plays on with the screen off", playing() && session().about !== before, `${before} -> ${session().about}`);
+  const press = async (code) => {
+    sh(`input keyevent ${code}`);
+    await wait(2500);
+  };
+  const third = session().about;
+  await press(87);
+  check("next from the car", playing() && session().about !== third, session().about);
+  await press(127);
+  check("pause from the car", !playing(), session().state);
+  await wait(20000);
+  await press(126);
+  check("play from the car, screen off", playing(), JSON.stringify(session()));
+  sh("input keyevent 224");
+  sh("wm dismiss-keyguard");
+  await wait(1500);
+  shot("5-back");
+
+  // Moving inside a song.
+  const seek = await page.evaluate(async () => {
+    const a = [...window.decks].find((d) => !d.paused);
+    a.currentTime = 15;
+    await new Promise((r) => setTimeout(r, 1500));
+    return a.currentTime;
+  });
+  check("seeks", seek > 15 && seek < 18, String(seek));
+  sh("am broadcast -a android.media.AUDIO_BECOMING_NOISY || true");
+  sh("input keyevent 4");
+  await wait(1000);
+  sh("input keyevent 3");
+  await wait(3000);
+  check("plays behind other apps", playing());
+
+  // Taking the playlists along.
+  page = await start();
+  await press(127);
+  await page.evaluate(() => {
+    location.href = "/onda/settings";
+  });
+  await wait(3000);
+  await page.getByText("Solo playlist, preferiti e informazioni").click();
+  await wait(6000);
+  const saved = sh("ls -l /sdcard/Download").trim();
+  check("saves the backup among the downloads", /onda-informazioni.*zip/.test(saved), saved);
+  await page.getByText("Ripristina da un backup").click();
+  await wait(4000);
+  shot("6-choose");
+  check("chooses a file", await tap(/text="onda-informazioni/, 5));
+  let restored = false;
+  for (let i = 0; i < 15 && !restored; i++) {
+    await wait(1000);
+    restored = (await page.getByText("Ripristino completato").count()) > 0;
+  }
+  shot("7-restored");
+  check("brings the backup back", restored);
+
+  // Closed and opened again: no request. The second time without a connection.
+  for (const online of [true, false]) {
+    sh(`am force-stop ${APP}`);
+    if (!online) adb("reverse", "--remove-all");
+    page = await start();
+    await wait(5000);
+    const ui = screen();
+    shot(online ? "8-again" : "9-offline");
+    const name = online ? "opens again" : "opens without a connection";
+    check(name, !/permission_allow/.test(ui) && !(await page.getByText("Tocca qui per").count()) && (await tracks(page)).length === 40);
+  }
+  await page.locator('a[href$="/playlists"]').first().click();
+  await page.getByRole("link", { name: /^Natale/ }).first().click();
+  await page.getByRole("button", { name: "Riproduci", exact: true }).first().click();
+  await wait(3000);
+  check("plays without a connection", playing());
+  await press(127);
+})()
+  .catch((error) => {
+    failed++;
+    log("STOPPED", error.stack);
+    try {
+      shot("stopped");
+    } catch {
+      // Nothing to see.
+    }
+  })
+  .finally(() => {
+    fs.writeFileSync(`${out}/logcat.txt`, adb("logcat", "-d", "-t", "3000"));
+    log(failed ? `${failed} FAILED` : "ALL GOOD");
+    process.exit(failed ? 1 : 0);
+  });

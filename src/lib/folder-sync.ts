@@ -1,6 +1,7 @@
 import { addFolderTrack, getStoredFile, linkTrackToFile, listTracks, type Track } from "@/lib/db";
 import { getHidden, rememberFiles, type FsDir, type FsFile } from "@/lib/folder";
-import { hasAudioName, newTrack, readAudioFile, saveCover, type ReadTrack } from "@/lib/import";
+import { hasAudioName } from "@/lib/audio-types";
+import { newTrack, readAudioFile, saveCover, type ReadTrack } from "@/lib/import";
 import { duplicateIndex } from "@/lib/music";
 
 export interface FolderFile {

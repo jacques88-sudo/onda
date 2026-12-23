@@ -1,30 +1,11 @@
+import { hasAudioName, mimeOf } from "@/lib/audio-types";
 import { addTrack, putCover, type FileInfo, type Track } from "@/lib/db";
 import type { duplicateIndex } from "@/lib/music";
+import { playableUrl } from "@/lib/native";
 
 type KnownTracks = ReturnType<typeof duplicateIndex<Track>>;
 
-const AUDIO_EXT = ["mp3", "m4a", "aac", "flac", "wav", "ogg", "oga", "opus", "weba", "webm", "mp4"];
-
-const MIME_BY_EXT: Record<string, string> = {
-  mp3: "audio/mpeg",
-  m4a: "audio/mp4",
-  mp4: "audio/mp4",
-  aac: "audio/aac",
-  flac: "audio/flac",
-  wav: "audio/wav",
-  ogg: "audio/ogg",
-  oga: "audio/ogg",
-  opus: "audio/ogg",
-  weba: "audio/webm",
-  webm: "audio/webm",
-};
-
 export class ImportError extends Error {}
-
-function extensionOf(name: string): string {
-  const dot = name.lastIndexOf(".");
-  return dot >= 0 ? name.slice(dot + 1).toLowerCase() : "";
-}
 
 function titleFromFilename(name: string): string {
   const dot = name.lastIndexOf(".");
@@ -32,15 +13,13 @@ function titleFromFilename(name: string): string {
   return base.replace(/^\d{1,3}\s*[-.)]\s*/, "") || base || "Senza titolo";
 }
 
-export const hasAudioName = (name: string) => AUDIO_EXT.includes(extensionOf(name));
-
 export function isAudioFile(file: File): boolean {
   return file.type.startsWith("audio/") || hasAudioName(file.name);
 }
 
 function probeDuration(file: Blob): Promise<number> {
   return new Promise((resolve) => {
-    const url = URL.createObjectURL(file);
+    const url = playableUrl(file);
     const audio = new Audio();
     let settled = false;
     const done = (value: number) => {
@@ -91,7 +70,6 @@ function loadReader() {
 
 /** Reads what the tags of an audio file say, falling back to its name. Saves nothing. */
 export async function readAudioFile(file: File): Promise<ReadTrack> {
-  const ext = extensionOf(file.name);
   const info: ReadTrack["info"] = {
     title: titleFromFilename(file.name),
     artist: "",
@@ -100,7 +78,7 @@ export async function readAudioFile(file: File): Promise<ReadTrack> {
     duration_seconds: 0,
     track_no: null,
     year: null,
-    mime_type: file.type.startsWith("audio/") ? file.type : (MIME_BY_EXT[ext] ?? "audio/mpeg"),
+    mime_type: file.type.startsWith("audio/") ? file.type : mimeOf(file.name),
     size_bytes: file.size,
   };
   let picture: Blob | null = null;

@@ -1,3 +1,4 @@
+import { isNative } from "@/lib/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArchiveRestore, BarChart3, ChevronDown, ChevronRight, ChevronUp, FileArchive, FolderSearch, HardDriveDownload, Sparkles } from "lucide-react";
@@ -184,7 +185,9 @@ function BackupCard() {
         description:
           parts > 1
             ? `Diviso in ${parts} file: conservali tutti insieme, servono tutti per il ripristino.`
-            : "Conserva il file in un posto sicuro, fuori da questo dispositivo.",
+            : isNative
+              ? "È nella cartella Download del telefono: copialo anche in un posto sicuro."
+              : "Conserva il file in un posto sicuro, fuori da questo dispositivo.",
         duration: 8000,
       });
     } catch (error) {
