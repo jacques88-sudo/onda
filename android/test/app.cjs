@@ -129,7 +129,7 @@ const playing = () => /PLAYING|^3$/.test(session().state);
     const some = new Uint8Array(await range.arrayBuffer());
     const same = (a) => a.length === 4000 && a.every((b, i) => b === whole[1000 + i]);
     const out = await fetch("/onda/__onda/file/..%2F..%2FDownload%2Fx").then((r) => r.status);
-    return { whole: whole.length, size: song.size_bytes, part: same(part), range: same(some), status: range.status, out };
+    return { whole: whole.length, size: song.size_bytes, part: same(part), range: same(some), got: some.length, at: whole.findIndex((_, i) => some.length > 20 && some.subarray(0, 20).every((b, n) => b === whole[i + n])), told: range.headers.get("content-range"), length: range.headers.get("content-length"), status: range.status, out };
   }, one);
   check("serves files", bytes.whole === bytes.size && bytes.part && bytes.range && bytes.out !== 200, JSON.stringify(bytes));
 
@@ -144,10 +144,10 @@ const playing = () => /PLAYING|^3$/.test(session().state);
   });
   const audio = () =>
     page.evaluate(() => [...window.decks].filter((a) => !a.paused).map((a) => ({ at: a.currentTime, of: a.duration, src: decodeURIComponent(a.src).split("/").pop() })));
-  await page.locator('a[href$="/playlists"]').first().click();
-  await page.getByRole("link", { name: /^Natale/ }).first().click();
+  await page.locator('a[href$="/playlists"]:visible').first().click();
+  await page.locator("main a:visible", { hasText: /^Natale/ }).first().click();
   const t0 = Date.now();
-  await page.getByRole("button", { name: "Riproduci", exact: true }).first().click();
+  await page.getByRole("button", { name: "Riproduci", exact: true }).filter({ visible: true }).first().click();
   let now = [];
   while (Date.now() - t0 < 8000 && !(now[0]?.at > 0)) now = await audio();
   check("plays", now[0]?.at > 0 && now[0]?.of > 20, `${Date.now() - t0} ms ${JSON.stringify(now)}`);
@@ -234,9 +234,9 @@ const playing = () => /PLAYING|^3$/.test(session().state);
     const name = online ? "opens again" : "opens without a connection";
     check(name, !/permission_allow/.test(ui) && !(await page.getByText("Tocca qui per").count()) && (await tracks(page)).length === 40);
   }
-  await page.locator('a[href$="/playlists"]').first().click();
-  await page.getByRole("link", { name: /^Natale/ }).first().click();
-  await page.getByRole("button", { name: "Riproduci", exact: true }).first().click();
+  await page.locator('a[href$="/playlists"]:visible').first().click();
+  await page.locator("main a:visible", { hasText: /^Natale/ }).first().click();
+  await page.getByRole("button", { name: "Riproduci", exact: true }).filter({ visible: true }).first().click();
   await wait(3000);
   check("plays without a connection", playing());
   await press(127);
