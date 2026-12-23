@@ -22,6 +22,9 @@ interface NativeBridge {
   /** Whether the car can wake Onda up when it comes back. Missing in the first versions. */
   meetsCar?(): boolean;
   askForCar?(): void;
+  /** Whether the phone was told to keep Onda still when out of sight. Missing in the first versions. */
+  limited?(): boolean;
+  openSettings?(): void;
   /** What the lock screen and the car show. */
   track(json: string): void;
   artwork(base64: string): void;
@@ -268,6 +271,10 @@ export const tellStopped = () => bridge?.stopped?.();
 /** Undefined where Onda cannot be woken up by the car: in a browser, or in an old app. */
 export const meetsCar = () => bridge?.meetsCar?.();
 export const askForCar = () => bridge?.askForCar?.();
+
+/** With "Con restrizioni" for the battery, Android silences Onda when the screen is off. */
+export const batteryLimited = () => bridge?.limited?.() ?? false;
+export const openAppSettings = () => bridge?.openSettings?.();
 
 async function toBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {

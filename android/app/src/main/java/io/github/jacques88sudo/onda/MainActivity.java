@@ -115,10 +115,7 @@ public final class MainActivity extends Activity {
             return;
         }
         if (asked && !shouldShowRequestPermissionRationale(Library.permission())) {
-            startActivity(
-                    new Intent(
-                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            Uri.fromParts("package", getPackageName(), null)));
+            openSettings();
             player.allowed(false);
             return;
         }
@@ -126,14 +123,19 @@ public final class MainActivity extends Activity {
         requestPermissions(new String[] {Library.permission()}, ASK_MUSIC);
     }
 
+    /** The page of Onda in the settings of the phone: permissions, battery. */
+    void openSettings() {
+        startActivity(
+                new Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", getPackageName(), null)));
+    }
+
     /** The car can be recognised when it comes back only with this permission. */
     void askForCar() {
         if (player.meetsCar()) return;
         if (askedCar && !shouldShowRequestPermissionRationale(Player.CAR)) {
-            startActivity(
-                    new Intent(
-                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            Uri.fromParts("package", getPackageName(), null)));
+            openSettings();
             return;
         }
         askedCar = true;

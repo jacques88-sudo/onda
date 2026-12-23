@@ -1,6 +1,7 @@
 package io.github.jacques88sudo.onda;
 
 import android.Manifest;
+import android.app.ActivityManager;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
@@ -441,6 +442,19 @@ final class Player {
             main.post(
                     () -> {
                         if (activity != null) activity.askForCar();
+                    });
+        }
+
+        @JavascriptInterface
+        public boolean limited() {
+            return app.getSystemService(ActivityManager.class).isBackgroundRestricted();
+        }
+
+        @JavascriptInterface
+        public void openSettings() {
+            main.post(
+                    () -> {
+                        if (activity != null) activity.openSettings();
                     });
         }
 

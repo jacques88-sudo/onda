@@ -2,6 +2,7 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { Compass, Disc3, Heart, Headphones, ListMusic, Plus } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 
+import { BatteryNotice } from "@/components/BatteryNotice";
 import { Cover } from "@/components/Cover";
 import { ImportButton } from "@/components/ImportButton";
 import { ListSkeleton, Page } from "@/components/PageParts";
@@ -78,6 +79,7 @@ function Home() {
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">Tutto il tuo mondo musicale</p>
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Bentornato</h1>
       </header>
+      <BatteryNotice />
       <nav aria-label="Accessi rapidi" className="home-quick-grid">
         <Link to="/local" className="home-quick-card"><span className="quick-art"><Headphones /></span><span>I tuoi brani</span></Link>
         <Link to="/favorites" className="home-quick-card"><span className="quick-art quick-favorites"><Heart /></span><span>Preferiti</span></Link>

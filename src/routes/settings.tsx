@@ -18,6 +18,7 @@ import {
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
+import { BatteryNotice } from "@/components/BatteryNotice";
 import { ImportButton } from "@/components/ImportButton";
 import { Page, PageTitle } from "@/components/PageParts";
 import { SoundControls } from "@/components/SoundControls";
@@ -489,6 +490,7 @@ function SettingsPage() {
   return (
     <Page>
       <PageTitle title="Impostazioni" subtitle="Tutto resta su questo dispositivo" />
+      <BatteryNotice />
       <FolderCard />
       <BackupCard />
       <Card title="Libreria" text="Metti in ordine i dati dei brani e guarda cosa ascolti di più.">

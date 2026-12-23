@@ -137,7 +137,7 @@ async function again(page, tracks) {
   // A song arrives from the computer while Onda is open.
   sh("input keyevent 3");
   await wait(30000);
-  const from = sh("find /sdcard/Music -name '*.mp3' | grep -i natale | head -1").trim();
+  const from = sh("find /sdcard/Music -name '*.mp3' | head -1").trim();
   // Put where Android does not notice it by itself, as may happen by cable.
   const real = from.replace("/sdcard", "/data/media/0");
   const added = real.replace(/[^/]*$/, "Nuovo.mp3");
@@ -350,6 +350,20 @@ async function speaker(page, tracks, reopen, limits) {
   page = await reopen();
   await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
   await wait(6000);
+  if (limits === "restricted") {
+    // Nothing can be heard like this with the screen off: Onda has to say so.
+    const notice = page.getByText("Il telefono limita Onda").filter({ visible: true });
+    check("says that the phone limits it", (await notice.count()) === 1);
+    shot("20-limited");
+    await button("Apri le impostazioni").click();
+    await wait(4000);
+    shot("21-settings");
+    check("opens the settings", /settings/i.test(sh("dumpsys window | grep mCurrentFocus")));
+    sh(`cmd appops set ${APP} RUN_ANY_IN_BACKGROUND allow`);
+    sh(`am start -W -n ${APP}/.MainActivity`);
+    await wait(4000);
+    check("and is quiet once it is allowed", (await notice.count()) === 0);
+  }
   sh("input keyevent 3");
   await wait(1000);
   sh("input keyevent 223");
