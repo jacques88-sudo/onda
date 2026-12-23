@@ -16,6 +16,11 @@ interface NativeBridge {
   wasPlaying?(): boolean;
   /** The music stopped without anybody asking. Missing in the first versions. */
   stopped?(): void;
+  /** The notifications of Shazam. Missing in the first versions. */
+  hearing?(): boolean;
+  openHearing?(about: boolean): void;
+  heard?(): string;
+  heardDone?(count: number): void;
   /** What the lock screen and the car show. */
   track(json: string): void;
   artwork(base64: string): void;
@@ -239,6 +244,16 @@ export class NativeDir {
 export const takeShared = () => bridge?.shared?.() ?? "";
 /** True when "Condividi" of other apps can bring songs here. */
 export const canReceive = bridge?.shared !== undefined;
+
+/** True when the app can pick up the songs recognised by Shazam. */
+export const canHear = bridge?.heard !== undefined;
+/** Whether the listener gave access to the notifications. */
+export const hearing = () => bridge?.hearing?.() ?? false;
+/** Opens the setting of the phone for it, or the page about Onda among the apps. */
+export const openHearing = (about: boolean) => bridge?.openHearing?.(about);
+/** The notifications of Shazam still to be read; they stay there until `heardDone`. */
+export const waitingHeard = () => bridge?.heard?.() ?? "[]";
+export const heardDone = (count: number) => bridge?.heardDone?.(count);
 
 /** The page of a song on Shazam or Spotify, which a browser would not let another site read. */
 export async function readSongPage(url: string): Promise<string> {

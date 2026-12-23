@@ -121,6 +121,61 @@ async function again(page, tracks) {
   check("plays", playing());
   shot(`9-${part}`);
   sh("cmd media_session dispatch pause");
+  if (part === "again") await shazam(page);
+}
+
+/** Songs recognised by Shazam while Onda is open, then while it is closed. */
+async function shazam(page) {
+  const card = (tag, title, text) => sh(`cmd notification post -t '${title}' ${tag} '${text}'`);
+  const list = (on) => on.locator("main li p.font-medium").allInnerTexts();
+  const until = async (test) => {
+    for (let i = 0; i < 20; i++) {
+      if (await test()) return true;
+      await wait(1000);
+    }
+    return false;
+  };
+  const go = (on) =>
+    on.evaluate(() => {
+      history.pushState({}, "", "/onda/discover?tab=wanted");
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
+  await go(page);
+  const button = page.getByRole("button", { name: "Collega Shazam" });
+  check("offers to connect Shazam", await until(async () => (await button.count()) > 0));
+  card("a", "Valerie", "Amy Winehouse");
+  await wait(2000);
+  const early = await page.evaluate(() => window.OndaNative.heard());
+  check("reads nothing without access", early === "[]", early);
+  await button.click();
+  await wait(3000);
+  const top = sh("dumpsys activity activities | grep -m1 -i ResumedActivity");
+  check("opens the setting", /settings/i.test(top), top.trim());
+  shot("12-setting");
+  sh(`cmd notification allow_listener ${APP}/${APP}.ShazamListener`);
+  sh(`am start -W -n ${APP}/.MainActivity`);
+  const linked = page.getByText("Shazam è collegato");
+  check("connects", await until(async () => (await linked.count()) > 0));
+  card("b", "Shazam", "Tocca per scoprire cosa suona");
+  card("c", "Creep", "Radiohead");
+  const creep = await until(async () => (await list(page)).includes("Creep"));
+  check("takes the song of Shazam", creep, (await list(page)).join(" | "));
+  shot("13-shazam");
+  sh("input keyevent 3");
+  await wait(1000);
+  sh(`am kill ${APP}`);
+  await wait(3000);
+  log("closed", sh(`pidof ${APP} || echo gone`).trim());
+  card("d", "Shazam", "In riproduzione: Cloudbusting di Kate Bush");
+  await wait(3000);
+  sh(`am start -W -n ${APP}/.MainActivity`);
+  await wait(6000);
+  const [device] = await _android.devices();
+  const now = await (await device.webView({ pkg: APP })).page();
+  await go(now);
+  const kate = await until(async () => (await list(now)).some((n) => /Cloudbusting/.test(n)));
+  check("takes a song heard while closed", kate, (await list(now)).join(" | "));
+  shot("14-closed");
 }
 
 /** Many songs with the screen off, then everything that can stop them on a journey. */

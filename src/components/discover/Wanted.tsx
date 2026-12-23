@@ -3,6 +3,7 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import type { Preview } from "@/components/discover/preview";
+import { ShazamCard } from "@/components/discover/ShazamCard";
 import { SongRow } from "@/components/discover/SongRow";
 import { EmptyState, ListSkeleton } from "@/components/PageParts";
 import { Button } from "@/components/ui/button";
@@ -54,6 +55,7 @@ export function Wanted({ preview }: { preview: Preview }) {
   );
   return (
     <>
+      <ShazamCard />
       {songs.length === 0 ? (
         <EmptyState
           icon={<BookmarkPlus />}
