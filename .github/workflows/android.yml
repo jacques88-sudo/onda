@@ -66,11 +66,16 @@ jobs:
   try:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: ${{ matrix.minutes || 12 }}
     strategy:
       fail-fast: false
       matrix:
         part: [first, again, long, car, starts, offline, published]
+        api: [35]
+        include:
+          # Android takes ten minutes to forget who was playing.
+          - { part: pocket, api: 36, minutes: 28 }
+          - { part: return, api: 36, minutes: 28 }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v6
@@ -88,14 +93,15 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         env:
           NODE_PATH: /tmp/tools/node_modules
+          LIMIT: ${{ matrix.minutes && 1140 || 480 }}
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_7
           disable-animations: true
           emulator-options: -no-window -gpu guest -no-audio -no-boot-anim -no-snapshot
-          script: bash -c 'timeout -k 5 480 node android/test/app.cjs ${{ matrix.part }} /tmp/Music out > out/test-${{ matrix.part }}.txt 2>&1'
+          script: bash -c 'timeout -k 5 $LIMIT node android/test/app.cjs ${{ matrix.part }} /tmp/Music out > out/test-${{ matrix.part }}.txt 2>&1'
       - if: always()
         uses: actions/upload-artifact@v5
         with:

@@ -18,11 +18,14 @@ const adb = (...args) => execFileSync("adb", args, run);
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const log = (...parts) => console.log(...parts);
 
-setTimeout(() => {
-  log("STUCK");
-  shot(`stuck-${part}`);
-  process.exit(1);
-}, 460000);
+setTimeout(
+  () => {
+    log("STUCK");
+    shot(`stuck-${part}`);
+    process.exit(1);
+  },
+  Number(process.env.LIMIT ?? 480) * 1000 - 20000,
+);
 
 let failed = 0;
 /** What Shazam's "Condividi" sends. */
@@ -230,6 +233,68 @@ async function long(page, tracks) {
   shot("11-after");
 }
 
+/**
+ * The music stopped for more than ten minutes, with the phone in a pocket: by then Android has
+ * taken from Onda the right to be heard. "pocket" goes on with the button, "return" with the car.
+ */
+async function pocket(page, tracks) {
+  await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
+  for (let i = 0; i < 90 && (await tracks(page)).length < 40; i++) await wait(1000);
+  await page.evaluate(() => {
+    history.pushState({}, "", "/onda/playlists/auto/added");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  const button = page.getByRole("button", { name: "Riproduci", exact: true });
+  await button.filter({ visible: true }).first().click();
+  await wait(4000);
+  const front = () => /isForeground=true/.test(sh(`dumpsys activity services ${APP}`));
+  const pretend = (what) => page.evaluate((w) => window.OndaNative.pretend(w, "Auto"), what);
+  await pretend("found");
+  await wait(3000);
+  sh("input keyevent 3");
+  await wait(1000);
+  sh("input keyevent 223");
+  // Long enough for the next song to have begun with the screen off.
+  await wait(30000);
+  check("plays", playing() && front(), `${sh("getprop ro.build.version.sdk").trim()} ${front()}`);
+  if (part === "return") {
+    await pretend("lost");
+    await pretend("unplugged");
+  } else sh("cmd media_session dispatch pause");
+  await wait(3000);
+  check("stops", !playing());
+  for (let i = 0; i < 11; i++) {
+    await wait(59000);
+    log("minute", i + 1, "in the foreground:", front());
+  }
+  if (part === "return") {
+    sh(`cmd deviceidle tempwhitelist -d 10000 ${APP}`);
+    const near = `am broadcast -n ${APP}/.CarReceiver -a pretend --es pretend Auto`;
+    sh(near);
+    await wait(5000);
+    sh(`${near} --ez sound true`);
+  } else sh("cmd media_session dispatch play");
+  let after = 0;
+  while (after < 25 && !playing()) {
+    await wait(1000);
+    after++;
+  }
+  check("goes on after a long time", playing(), `${after} s`);
+  const heard = [];
+  for (let i = 0; i < 40; i++) {
+    heard.push(playing());
+    await wait(1000);
+  }
+  check(
+    "and keeps going, song after song",
+    heard.every(Boolean),
+    `${heard.filter(Boolean).length}/40`,
+  );
+  check("in the foreground", front());
+  log(await page.evaluate(() => localStorage.getItem("onda-diary")));
+  log(sh("dumpsys audio | grep -iE 'harden|DENIED' | tail -20 || true").trim());
+}
+
 /** The car goes away and comes back, also after Android has closed Onda. */
 async function car(page, tracks) {
   await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
@@ -303,7 +368,7 @@ async function car(page, tracks) {
   check("the car opens Onda", await until(() => pid() !== "", 10));
   await wait(3000);
   check("quiet until the sound is there", !playing());
-  sh(near);
+  sh(`${near} --ez sound true`);
   const back = await until(playing, 60);
   check("goes on by itself after being closed", back, `${song} -> ${session().about}`);
   check("with the same song", session().about === song);
@@ -433,6 +498,7 @@ async function published() {
   let page = await start();
   if (part === "long") return long(page, tracks);
   if (part === "car") return car(page, tracks);
+  if (part === "pocket" || part === "return") return pocket(page, tracks);
   if (part !== "first") {
     // The first time, left alone to read the music.
     await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
