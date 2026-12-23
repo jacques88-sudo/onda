@@ -1,11 +1,12 @@
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3' to '/sdcard/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3': remote secure_mkdirs() failed: No such file or directory
-[  0%] /sdcard/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3: 33%
-/tmp/Music/: 40 files pushed, 0 skipped. 4.1 MB/s (8358447 bytes in 1.964s)
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3' to '/sdcard/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 23.1 MB/s (8358447 bytes in 0.346s)
+adb: error: failed to read copy response: EOF
+/tmp/Music/: 40 files pushed, 0 skipped. 1.5 MB/s (8358447 bytes in 5.391s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
 OK   keeps the site on the phone workbox-precache-v2-http://localhost:8123/onda/ 112
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 31.3 MB/s (210250 bytes in 0.006s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 15.8 MB/s (209096 bytes in 0.013s)
 OK   opens again without asking 40
 STOPPED locator.click: Timeout 30000ms exceeded.
 Call log:
@@ -17,8 +18,6 @@ Call log:
     - scrolling into view if needed
     - done scrolling
     - performing click action
-    - click action done
-    - waiting for scheduled navigations to finish
 
     at again (/home/runner/work/onda/onda/android/test/app.cjs:111:6)
 error: closed
@@ -32,7 +31,7 @@ node:internal/child_process:1191
     at spawnSync (node:child_process:996:24)
     at execFileSync (node:child_process:1039:15)
     at adb (/home/runner/work/onda/onda/android/test/app.cjs:17:26)
-    at /home/runner/work/onda/onda/android/test/app.cjs:381:51
+    at /home/runner/work/onda/onda/android/test/app.cjs:383:51
     at <anonymous> {
   errno: -110,
   code: 'ETIMEDOUT',
@@ -43,7 +42,7 @@ node:internal/child_process:1191
   status: null,
   signal: 'SIGTERM',
   output: [ null, '', '- waiting for device -\n' ],
-  pid: 4961,
+  pid: 5058,
   stdout: '',
   stderr: '- waiting for device -\n'
 }

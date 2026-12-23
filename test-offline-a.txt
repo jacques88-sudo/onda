@@ -1,0 +1,49 @@
+/tmp/Music/: 40 files pushed, 0 skipped. 1.3 MB/s (8358447 bytes in 6.174s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+OK   keeps the site on the phone workbox-precache-v2-http://localhost:8123/onda/ 112
+ERROR: null root node returned by UiTestAutomationBridge.
+cat: /data/local/tmp/ui.xml: No such file or directory
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 45.2 MB/s (210059 bytes in 0.004s)
+OK   opens again without asking 40
+adb: device 'emulator-5554' not found
+STOPPED Error: Command failed: adb shell dumpsys media_session
+adb: device 'emulator-5554' not found
+
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at checkExecSyncError (node:child_process:1010:11)
+    at execFileSync (node:child_process:1046:15)
+    at sh (/home/runner/work/onda/onda/android/test/app.cjs:16:25)
+    at session (/home/runner/work/onda/onda/android/test/app.cjs:84:16)
+    at playing (/home/runner/work/onda/onda/android/test/app.cjs:92:42)
+    at again (/home/runner/work/onda/onda/android/test/app.cjs:113:18)
+adb: device 'emulator-5554' not found
+- waiting for device -
+node:internal/child_process:1191
+    result.error = new ErrnoException(result.error, 'spawnSync ' + options.file);
+                   ^
+
+<ref *1> Error: spawnSync adb ETIMEDOUT
+    at Object.spawnSync (node:internal/child_process:1191:20)
+    at spawnSync (node:child_process:996:24)
+    at execFileSync (node:child_process:1039:15)
+    at adb (/home/runner/work/onda/onda/android/test/app.cjs:17:26)
+    at /home/runner/work/onda/onda/android/test/app.cjs:383:51
+    at <anonymous> {
+  errno: -110,
+  code: 'ETIMEDOUT',
+  syscall: 'spawnSync adb',
+  path: 'adb',
+  spawnargs: [ 'logcat', '-d', '-t', '3000' ],
+  error: [Circular *1],
+  status: null,
+  signal: 'SIGTERM',
+  output: [ null, '', '- waiting for device -\n' ],
+  pid: 5375,
+  stdout: '',
+  stderr: '- waiting for device -\n'
+}
+
+Node.js v24.24.0

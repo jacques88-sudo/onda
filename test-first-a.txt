@@ -1,0 +1,57 @@
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 24.8 MB/s (8358447 bytes in 0.322s)
+adb: error: failed to read copy response: EOF
+/tmp/Music/: 40 files pushed, 0 skipped. 2.0 MB/s (8358447 bytes in 3.983s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 18.3 MB/s (56103 bytes in 0.003s)
+OK   asks for the music by itself 
+OK   asks nothing else 
+OK   reads every song 40
+OK   reads the tags {"title":"Brano 3.5 #100% & più","artist":"Artista 3","album":"Album è 3","genres":["Pop"],"duration_seconds":25,"track_no":5,"year":1983,"mime_type":"audio/flac","size_bytes":313330,"cover_id":"168e84c03cd999d40a3074705b5da6a4ccf0a2633db5ec5c2909e0f19462c42a","id":"35c1338b-8f91-460f-934a-07ebe7ab7ed2","cover_checked":true,"liked":false,"created_at":1797990052000,"path":"Stranieri/A/Artista 3/Album è 3_/05 Brano 3.5 #100% & più.flac","file_modified":1797990052000}
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 23.7 MB/s (223791 bytes in 0.009s)
+CONSOLE Failed to load resource: the server responded with a status of 403 (Forbidden)
+OK   serves files {"whole":313330,"size":313330,"part":true,"range":true,"got":4000,"at":311,"told":"bytes 1000-4999/313330","length":"4000","status":206,"out":403}
+STOPPED locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Riproduci', exact: true }).filter({ visible: true }).first()
+    - locator resolved to <button type="button" class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm cursor-pointer transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 shadow hover:bg-primary/90 h-10 rounded-full bg-brand px-6 font-semibold text-primary-foreground shadow-glow hover:opacity-90">…</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - performing click action
+    - click action done
+    - waiting for scheduled navigations to finish
+
+    at /home/runner/work/onda/onda/android/test/app.cjs:289:6
+error: closed
+- waiting for device -
+node:internal/child_process:1191
+    result.error = new ErrnoException(result.error, 'spawnSync ' + options.file);
+                   ^
+
+<ref *1> Error: spawnSync adb ETIMEDOUT
+    at Object.spawnSync (node:internal/child_process:1191:20)
+    at spawnSync (node:child_process:996:24)
+    at execFileSync (node:child_process:1039:15)
+    at adb (/home/runner/work/onda/onda/android/test/app.cjs:17:26)
+    at /home/runner/work/onda/onda/android/test/app.cjs:383:51
+    at <anonymous> {
+  errno: -110,
+  code: 'ETIMEDOUT',
+  syscall: 'spawnSync adb',
+  path: 'adb',
+  spawnargs: [ 'logcat', '-d', '-t', '3000' ],
+  error: [Circular *1],
+  status: null,
+  signal: 'SIGTERM',
+  output: [ null, '', '- waiting for device -\n' ],
+  pid: 5148,
+  stdout: '',
+  stderr: '- waiting for device -\n'
+}
+
+Node.js v24.24.0

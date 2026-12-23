@@ -1,0 +1,10 @@
+/tmp/Music/: 40 files pushed, 0 skipped. 1.8 MB/s (8358447 bytes in 4.504s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+OK   keeps the site on the phone workbox-precache-v2-http://localhost:8123/onda/ 112
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 28.2 MB/s (206436 bytes in 0.007s)
+OK   opens again without asking 40
+OK   plays 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 12.6 MB/s (229961 bytes in 0.017s)
+ALL GOOD

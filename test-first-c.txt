@@ -1,0 +1,17 @@
+/tmp/Music/: 40 files pushed, 0 skipped. 1.3 MB/s (8358447 bytes in 6.015s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 15.7 MB/s (150550 bytes in 0.009s)
+FAIL asks for the music by itself 
+OK   asks nothing else 
+FAIL reads every song 0
+FAIL reads the tags 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 131.4 MB/s (149948 bytes in 0.001s)
+STOPPED page.evaluate: TypeError: Cannot read properties of undefined (reading 'path')
+    at eval (eval at evaluate (:290:30), <anonymous>:2:43)
+    at UtilityScript.evaluate (<anonymous>:292:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /home/runner/work/onda/onda/android/test/app.cjs:231:28
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 45.6 MB/s (149948 bytes in 0.003s)
+4 FAILED
