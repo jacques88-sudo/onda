@@ -1,0 +1,12 @@
+ls: /sdcard/Music: No such file or directory
+/tmp/Music/: 40 files pushed, 0 skipped. 0.3 MB/s (8358447 bytes in 24.444s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)
+OK   plays 37 true
+OK   stops 
+minute 1 in the foreground: true
+minute 2 in the foreground: true
+minute 3 in the foreground: true
+minute 4 in the foreground: true
+minute 5 in the foreground: true
