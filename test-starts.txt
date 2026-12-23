@@ -1,7 +1,4 @@
-ls: /sdcard/Music: No such file or directory
-/tmp/Music/: 40 files pushed, 0 skipped. 1.6 MB/s (8358447 bytes in 5.104s)
+/tmp/Music/: 40 files pushed, 0 skipped. 1.6 MB/s (8358447 bytes in 4.861s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
-OK   opens many times 3388 2373 2277 2459 2125 1792 1742 1646 1909 1992 2305 1406 1800 1604 1855 1524 2031 2016
-ALL GOOD
