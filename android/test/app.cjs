@@ -312,11 +312,14 @@ async function pocket(page, tracks) {
 }
 
 /** Short pauses with the screen off, as with a loudspeaker: Onda must be heard every time. */
-async function speaker(page, tracks, reopen) {
+async function speaker(page, tracks, reopen, limits) {
   await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
   for (let i = 0; i < 90 && (await tracks(page)).length < 40; i++) await wait(1000);
   // From Android 17 on, whoever is out of sight and not in the foreground is not heard.
   log("hardening", sh("cmd audio set-enable-hardening enable 2>&1 || true").trim().slice(0, 100));
+  // What the battery settings of a real phone may do to Onda.
+  if (limits === "restricted") sh(`cmd appops set ${APP} RUN_ANY_IN_BACKGROUND ignore`);
+  if (limits === "saver") sh("dumpsys battery unplug; cmd power set-mode 1");
   const front = () => /isForeground=true/.test(sh(`dumpsys activity services ${APP}`));
   const button = (name) =>
     page.getByRole("button", { name, exact: true }).filter({ visible: true }).first();
@@ -591,6 +594,7 @@ async function published() {
   if (part === "long") return long(page, tracks);
   if (part === "car") return car(page, tracks);
   if (part === "speaker") return speaker(page, tracks, reopen);
+  if (part === "restricted" || part === "saver") return speaker(page, tracks, reopen, part);
   if (part === "pocket" || part === "return") return pocket(page, tracks);
   if (part !== "first") {
     // The first time, left alone to read the music.

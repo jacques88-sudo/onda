@@ -1,5 +1,6 @@
 package io.github.jacques88sudo.onda;
 
+import android.app.ActivityManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -290,11 +291,38 @@ final class Playback {
      * if instead nothing else is heard on the phone, it was a hiccup and the music goes on.
      */
     void stopped() {
+        remote.note(conditions());
         if (!left.isEmpty()) return;
         long now = SystemClock.elapsedRealtime();
         if (now - restarts < 60_000) return;
         awake.acquire(40_000);
         listenFor(++wait, now, 0);
+    }
+
+    /** How the phone was treating Onda, which only the phone in the pocket can tell. */
+    private String conditions() {
+        PlaybackService service = PlaybackService.running;
+        ActivityManager.RunningAppProcessInfo process =
+                new ActivityManager.RunningAppProcessInfo();
+        ActivityManager.getMyMemoryState(process);
+        PowerManager power = context.getSystemService(PowerManager.class);
+        boolean limited =
+                context.getSystemService(ActivityManager.class).isBackgroundRestricted();
+        boolean free = power.isIgnoringBatteryOptimizations(context.getPackageName());
+        return "telefono: Android "
+                + Build.VERSION.SDK_INT
+                + ", primo piano "
+                + (service != null && service.inFront() ? "sì" : "no")
+                + " ("
+                + process.importance
+                + "), batteria "
+                + (limited ? "con restrizioni" : free ? "senza restrizioni" : "ottimizzata")
+                + ", risparmio energetico "
+                + (power.isPowerSaveMode() ? "acceso" : "spento")
+                + ", altri suoni "
+                + (audio.isMusicActive() ? "sì" : "no")
+                + ", modo "
+                + audio.getMode();
     }
 
     /** Looks every two seconds, for a while: the last notes stay in the phone for some time. */
