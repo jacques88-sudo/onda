@@ -1,0 +1,32 @@
+ls: /sdcard/Music: No such file or directory
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 32.4 MB/s (8358447 bytes in 0.246s)
+adb: error: failed to read copy response: EOF
+not ready Command failed: adb push /tmp/Music /sdcard/
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
+/tmp/Music/: 40 files pushed, 0 skipped. 0.4 MB/s (8358447 bytes in 21.565s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)
+OK   plays 37 true
+OK   stops 
+minute 1 in the foreground: true
+minute 2 in the foreground: true
+minute 3 in the foreground: true
+minute 4 in the foreground: true
+minute 5 in the foreground: true
+minute 6 in the foreground: true
+minute 7 in the foreground: true
+minute 8 in the foreground: true
+minute 9 in the foreground: true
+minute 10 in the foreground: true
+minute 11 in the foreground: false
+OK   goes on after a long time 0 s
+OK   and keeps going, song after song 40/40
+OK   in the foreground 
+null
+mHardeningOverride=0
+## Hardening enforcement
+	android.media.audio.autoPublicVolumeApiHardening:true
+	android.media.audio.Flags.registerVolumeCallbackApiHardening:true
+ALL GOOD
