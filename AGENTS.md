@@ -10,4 +10,5 @@ Static single-page app (Vite, React, TanStack Router). No server, no accounts, n
 - Listener choices, the last listening session and play counts also live in IndexedDB (`settings`, `plays` and `history` stores), read through `src/hooks/use-settings.ts`: backups must carry everything a new device needs.
 - The music folder (`src/lib/folder.ts`, `folder-sync.ts`) is read in place, never copied and never written to. Tracks with a `path` belong to it. Nothing is removed from the library unless the whole folder was read; above 10% the listener is asked. Fields in `edited` are never overwritten by the file.
 - Albums are told apart with `albumIdOf`, not by name: same title by different artists means different albums, except Disney films.
+- `npm run test:pages` (`e2e/pages.mjs`) opens every page of the build at phone size, with an invented library, and fails on script errors, content cut off by the screen and WCAG AA problems; GitHub runs it before publishing. A new page or panel goes in its list.
 - The equalizer graph (`src/lib/audio-graph.ts`) is created only once the listener turns it on: routing audio through Web Audio can stop background playback on iOS.

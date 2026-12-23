@@ -161,8 +161,8 @@
   --muted-foreground: oklch(0.73 0.022 305);
   --accent: oklch(0.34 0.035 65);
   --accent-foreground: oklch(0.97 0.008 80);
-  --destructive: oklch(0.66 0.21 22);
-  --destructive-foreground: oklch(0.98 0.005 80);
+  --destructive: oklch(0.71 0.18 22);
+  --destructive-foreground: oklch(0.2 0.03 25);
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 14%);
   --ring: var(--primary);
@@ -439,7 +439,6 @@
 .library-filters input, .library-filters [role="combobox"] { border-radius: 8px; min-width: 0; }
 .library-filters [role="combobox"] > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .library-page .bg-brand { box-shadow: none; }
-.library-page button.bg-brand { border-radius: 8px; }
 .compact-player { border-top: 2px solid var(--primary); animation: sheet-up 240ms cubic-bezier(0.2, 0.85, 0.25, 1); }
 .thin-progress { transform-origin: left; transition: transform 260ms linear; }
 .player-sheet { visibility: hidden; transform: translate3d(0, 100%, 0); will-change: transform; contain: strict; }
@@ -471,7 +470,8 @@
 .home-media-row { display: grid; grid-auto-flow: column; grid-auto-columns: 150px; justify-content: start; gap: 16px; overflow-x: auto; overscroll-behavior-inline: contain; padding: 3px 3px 12px; scroll-snap-type: x proximity; }
 .home-media-row > li { min-width: 0; scroll-snap-align: start; }
 .media-card { display: block; border-radius: 8px; }
-.media-card:focus-visible, .home-quick-card:focus-visible, .favorite-art, .new-playlist-art { aspect-ratio: 1; width: 100%; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: linear-gradient(135deg, var(--primary), var(--primary-glow)); color: var(--primary-foreground); }
+.media-card:focus-visible, .home-quick-card:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.favorite-art, .new-playlist-art { aspect-ratio: 1; width: 100%; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: linear-gradient(135deg, var(--primary), var(--primary-glow)); color: var(--primary-foreground); }
 .new-playlist-art { background: var(--secondary); color: var(--muted-foreground); }
 .home-welcome { margin-top: 36px; padding: 28px; border-radius: 20px; background: var(--card); border: 1px solid var(--border); }
 .search-chip { display: inline-flex; align-items: center; min-height: 34px; padding: 5px 12px; border: 1px solid var(--input); border-radius: 999px; color: var(--muted-foreground); font-size: 13px; }

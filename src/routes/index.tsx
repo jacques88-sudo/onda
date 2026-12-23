@@ -1,5 +1,5 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { Compass, Disc3, Heart, Headphones, ListMusic, Plus } from "lucide-react";
+import { Disc3, Heart, Headphones, Plus } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 
 import { BatteryNotice } from "@/components/BatteryNotice";
@@ -10,7 +10,7 @@ import { usePlayer } from "@/components/player/PlayerProvider";
 import { useArtistImages, usePlaylists, usePlays, useTracks } from "@/hooks/use-library";
 import { useHomeLayout, usePlaylistCovers } from "@/hooks/use-settings";
 import { artistKey } from "@/lib/db";
-import { albumOf, artistOf, autoPlaylistTracks, countLabel, groupAlbums, groupArtists, type Track } from "@/lib/music";
+import { albumIdOf, albumOf, artistOf, autoPlaylistTracks, countLabel, groupAlbums, groupArtists, type Track } from "@/lib/music";
 import { HOME_SECTIONS, type HomeSectionId } from "@/lib/settings";
 
 export const Route = createFileRoute("/")({
@@ -43,6 +43,8 @@ function HomeSection({ title, more, children }: { title: string; more: ReactNode
   </section>;
 }
 
+/** Places after "I tuoi brani" and "Preferiti": playlists first, then the last albums heard. */
+const SHORTCUTS = 6;
 const MORE = "shrink-0 rounded text-sm font-medium text-primary";
 
 /** A row of tracks that start playing when touched. */
@@ -71,6 +73,12 @@ function Home() {
   const liked = tracks.filter(t => t.liked);
   const byId = new Map(tracks.map(t => [t.id, t]));
   const recent = useMemo(() => autoPlaylistTracks("recent", tracks, plays, 12), [tracks, plays]);
+  const lastAlbums = useMemo(() => {
+    const seen = new Map<string, Track>();
+    for (const track of autoPlaylistTracks("recent", tracks, plays, 60))
+      if (track.album.trim() && !seen.has(albumIdOf(track))) seen.set(albumIdOf(track), track);
+    return [...seen.values()];
+  }, [tracks, plays]);
   const top = useMemo(() => autoPlaylistTracks("top", tracks, plays, 12), [tracks, plays]);
 
   return <div className="home-screen">
@@ -83,15 +91,16 @@ function Home() {
       <nav aria-label="Accessi rapidi" className="home-quick-grid">
         <Link to="/local" className="home-quick-card"><span className="quick-art"><Headphones /></span><span>I tuoi brani</span></Link>
         <Link to="/favorites" className="home-quick-card"><span className="quick-art quick-favorites"><Heart /></span><span>Preferiti</span></Link>
-        <Link to="/discover" className="home-quick-card"><span className="quick-art"><Compass /></span><span>Scopri</span></Link>
-        {playlists.slice(0, 4).map(playlist => {
+        {playlists.slice(0, SHORTCUTS / 2).map(playlist => {
           const first = playlist.trackIds.map(id => byId.get(id)).find(Boolean);
           return <Link key={playlist.id} to="/playlists/$playlistId" params={{ playlistId: playlist.id }} className="home-quick-card">
             <Cover coverId={covers[playlist.id] ?? first?.cover_id} seed={playlist.name} className="size-14 rounded-none" /><span>{playlist.name}</span>
           </Link>;
         })}
-        <Link to="/albums" className="home-quick-card"><span className="quick-art"><Disc3 /></span><span>Il tuo scaffale</span></Link>
-        <Link to="/playlists" className="home-quick-card"><span className="quick-art"><ListMusic /></span><span>Le tue playlist</span></Link>
+        {lastAlbums.slice(0, SHORTCUTS - Math.min(playlists.length, SHORTCUTS / 2)).map(track =>
+          <Link key={albumIdOf(track)} to="/albums/$album" params={{ album: albumIdOf(track) }} className="home-quick-card">
+            <Cover coverId={track.cover_id} seed={albumOf(track)} className="size-14 rounded-none" /><span>{albumOf(track)}</span>
+          </Link>)}
       </nav>
       {isLoading ? <ListSkeleton /> : tracks.length === 0 ? (
         <section className="home-welcome">
