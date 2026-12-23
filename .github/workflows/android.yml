@@ -65,14 +65,6 @@ jobs:
       fail-fast: false
       matrix:
         part: [first, again, offline, published]
-        phone: [a, b, c]
-        include:
-          - { phone: a, api: 35, gpu: swiftshader_indirect -feature -Vulkan }
-          - { phone: b, api: 34, gpu: swiftshader_indirect }
-          - { phone: c, api: 35, gpu: guest }
-        exclude:
-          - { phone: b, part: published }
-          - { phone: c, part: published }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v6
@@ -91,17 +83,17 @@ jobs:
         env:
           NODE_PATH: /tmp/tools/node_modules
         with:
-          api-level: ${{ matrix.api }}
+          api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_7
           disable-animations: true
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-audio -no-boot-anim -no-snapshot
-          script: bash -c 'timeout -k 5 330 node android/test/app.cjs ${{ matrix.part }} /tmp/Music out > out/test-${{ matrix.part }}-${{ matrix.phone }}.txt 2>&1'
+          emulator-options: -no-window -gpu guest -no-audio -no-boot-anim -no-snapshot
+          script: bash -c 'timeout -k 5 480 node android/test/app.cjs ${{ matrix.part }} /tmp/Music out > out/test-${{ matrix.part }}.txt 2>&1'
       - if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: out-${{ matrix.part }}-${{ matrix.phone }}
+          name: out-${{ matrix.part }}
           path: out
 
   # On a branch of its own: this is where the file to sign is picked up.

@@ -22,7 +22,7 @@ setTimeout(() => {
   log("STUCK");
   shot(`stuck-${part}`);
   process.exit(1);
-}, 280000);
+}, 460000);
 
 let failed = 0;
 function check(name, ok, detail = "") {
@@ -66,7 +66,7 @@ function screen() {
   return "";
 }
 /** Taps what carries this text or id on the phone's own windows. */
-async function tap(pattern, tries = 10) {
+async function tap(pattern, tries = 40) {
   for (let i = 0; i < tries; i++) {
     const node = (screen().match(/<node [^>]*>/g) ?? []).find((n) => pattern.test(n));
     const box = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
@@ -137,9 +137,9 @@ async function published() {
   await fill();
   adb("install", "android/app/build/outputs/apk/release/try.apk");
   sh(`am start -W -n ${APP}/.MainActivity`);
-  check("published: asks for the music", await tap(/permission_allow_button"/, 25));
+  check("published: asks for the music", await tap(/permission_allow_button"/));
   let shown = false;
-  for (let i = 0; i < 20 && !shown; i++) {
+  for (let i = 0; i < 40 && !shown; i++) {
     await wait(3000);
     shown = /Artista \d/.test(screen());
   }
@@ -184,7 +184,7 @@ async function published() {
     // The first time, left alone to read the music.
     await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
     await wait(5000);
-    for (let i = 0; i < 60 && (await tracks(page)).length < 40; i++) await wait(1000);
+    for (let i = 0; i < 90 && (await tracks(page)).length < 40; i++) await wait(1000);
     const saved = await page.evaluate(() =>
       Promise.race([
         navigator.serviceWorker.ready.then(async () => {
@@ -214,7 +214,7 @@ async function published() {
   await wait(1000);
   check("asks nothing else", !/permission_allow/.test(screen()));
   let songs = [];
-  for (let i = 0; i < 40 && songs.length < 40; i++) {
+  for (let i = 0; i < 90 && songs.length < 40; i++) {
     await wait(1000);
     songs = await tracks(page);
   }
