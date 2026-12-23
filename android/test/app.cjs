@@ -25,6 +25,9 @@ setTimeout(() => {
 }, 460000);
 
 let failed = 0;
+/** What Shazam's "Condividi" sends. */
+const SHARE = `-a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "'Ho usato Shazam per scoprire Sinnerman di Nina Simone. https://www.shazam.com/track/1'"`;
+
 function check(name, ok, detail = "") {
   if (!ok) failed++;
   log(ok ? "OK  " : "FAIL", name, detail);
@@ -159,8 +162,8 @@ async function published() {
   let [device] = await _android.devices();
   log("webview", sh("dumpsys webviewupdate | grep -i 'current webview'").trim());
 
-  const start = async () => {
-    sh(`am start -W -n ${APP}/.MainActivity`);
+  const start = async (how = "") => {
+    sh(`am start -W ${how} -n ${APP}/.MainActivity`);
     const view = await device.webView({ pkg: APP });
     const page = await view.page();
     page.on("pageerror", (error) => log("PAGE ERROR", error.message));
@@ -205,7 +208,15 @@ async function published() {
       adb("reverse", "--remove-all");
     }
     [device] = await _android.devices();
-    page = await start();
+    if (part === "offline") return again(await start(), tracks);
+    // This time another app opens it, with "Condividi".
+    page = await start(SHARE);
+    const song = page.getByText("Sinnerman", { exact: true }).first();
+    const got = await song.waitFor({ timeout: 20000 }).then(
+      () => true,
+      () => false,
+    );
+    check("opens on a shared song", got, page.url());
     return again(page, tracks);
   }
   await wait(5000);
@@ -348,9 +359,7 @@ async function published() {
   check("plays behind other apps", playing());
 
   // "Condividi" of another app, while this one is open.
-  sh(
-    `am start -a android.intent.action.SEND -t text/plain -n ${APP}/.MainActivity --es android.intent.extra.TEXT "'Ho usato Shazam per scoprire Sinnerman di Nina Simone. https://www.shazam.com/track/1'"`,
-  );
+  sh(`am start ${SHARE} -n ${APP}/.MainActivity`);
   await wait(4000);
   check(
     "receives a shared song",
