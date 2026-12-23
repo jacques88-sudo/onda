@@ -1,0 +1,45 @@
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3' to '/sdcard/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 66.8 MB/s (8358447 bytes in 0.119s)
+adb: error: failed to read copy response: EOF
+/tmp/Music/: 40 files pushed, 0 skipped. 1.8 MB/s (8358447 bytes in 4.329s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 23.1 MB/s (182834 bytes in 0.008s)
+OK   asks for the music by itself 
+OK   asks nothing else 
+OK   reads every song 40
+OK   reads the tags {"title":"Brano 3.5 #100% & più","artist":"Artista 3","album":"Album è 3","genres":["Pop"],"duration_seconds":25,"track_no":5,"year":1983,"mime_type":"audio/flac","size_bytes":313330,"cover_id":"168e84c03cd999d40a3074705b5da6a4ccf0a2633db5ec5c2909e0f19462c42a","id":"eccbfa8b-7cbf-40a6-9ea2-00eccb452601","cover_checked":true,"liked":false,"created_at":1797990612000,"path":"Stranieri/A/Artista 3/Album è 3_/05 Brano 3.5 #100% & più.flac","file_modified":1797990612000}
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 32.2 MB/s (211483 bytes in 0.006s)
+CONSOLE Failed to load resource: the server responded with a status of 403 (Forbidden)
+OK   serves files {"whole":313330,"size":313330,"part":true,"range":true,"got":4000,"at":311,"told":"bytes 1000-4999/313330","length":"4000","status":206,"out":403}
+OK   plays 945 ms [{"at":0.003226,"of":22.047347,"src":"02 Brano 1.2 #100% & più.mp3"}]
+OK   tells Android {"state":"PLAYING","about":"Brano 1.2 #100% & più, Artista 1, Album è 1"}
+OK   stays in the foreground isForeground=true foregroundId=1 types=0x00000002 foregroundNoti=Notification(channel=music shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE|NO_DISMISS color=0x00000000 category=transport actions=3 vis=PUBLIC)
+focus Audio Focus stack entries (last is top of stack):
+  source:android.os.BinderProxy@1577019 -- pack: io.github.jacques88sudo.onda -- client: android.media.AudioManager@96713acorg.chromium.content.browser.AudioFocusDelegate@be9f875 -- gain: GAIN -- flags:  -- loss: none -- notified: true -- limbofalse -- uid: 10209 -- attr: AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null -- sdk:36
+
+
+No external focus policy
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 2.2 MB/s (230437 bytes in 0.101s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 34.4 MB/s (231189 bytes in 0.006s)
+screen mWakefulness=Asleep
+OK   plays on with the screen off Brano 1.2 #100% & più, Artista 1, Album è 1 -> Brano 1.5 #100% & più, Artista 1, Album è 1
+buttons go to Media button session is io.github.jacques88sudo.onda/Onda/7 (userId=0)
+press next 
+OK   next from the car Brano 1.1 #100% & più, Artista 1, Album è 1
+press pause 
+OK   pause from the car PAUSED
+press play 
+OK   play from the car, screen off {"state":"PLAYING","about":"Brano 1.1 #100% & più, Artista 1, Album è 1"}
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 106.7 MB/s (245241 bytes in 0.002s)
+OK   seeks 16.400432
+OK   plays behind other apps 
+press pause 
+OK   saves the backup among the downloads total 40
+-rwxrwx--- 1 u0_a197 media_rw 36554 2026-12-23 01:54 onda-informazioni-2026-12-23.zip
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 11.3 MB/s (82976 bytes in 0.007s)
+OK   chooses a file 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 183.0 MB/s (277902 bytes in 0.001s)
+OK   brings the backup back 
+ALL GOOD

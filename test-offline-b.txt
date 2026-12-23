@@ -1,9 +1,0 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 1.5 MB/s (8358447 bytes in 5.254s)
-files 40
-webview Current WebView Update Service state
-  Current WebView package (name, version): (com.google.android.webview, 113.0.5672.136)
-STOPPED page.evaluate: Target page, context or browser has been closed
-    at tracks (/home/runner/work/onda/onda/android/test/app.cjs:171:10)
-    at /home/runner/work/onda/onda/android/test/app.cjs:187:38
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 24.9 MB/s (58575 bytes in 0.002s)
-1 FAILED
