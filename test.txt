@@ -1,35 +1,20 @@
-/tmp/Music/: 41 files pushed, 0 skipped. 3.1 MB/s (8358457 bytes in 2.611s)
-files 40
-webview Current WebView Update Service state
-  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 32.5 MB/s (57277 bytes in 0.002s)
-OK   asks for the music by itself 
-OK   asks nothing else 
-OK   reads every song 40
-OK   reads the tags {"title":"Brano 3.5 #100% & più","artist":"Artista 3","album":"Album è 3","genres":["Pop"],"duration_seconds":25,"track_no":5,"year":1983,"mime_type":"audio/flac","size_bytes":313330,"cover_id":"168e84c03cd999d40a3074705b5da6a4ccf0a2633db5ec5c2909e0f19462c42a","id":"c26f7fdc-5ae2-43ac-aaca-525be074b7e7","cover_checked":true,"liked":false,"created_at":1797985290000,"path":"Stranieri/A/Artista 3/Album è 3_/05 Brano 3.5 #100% & più.flac","file_modified":1797985290000}
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 29.7 MB/s (210123 bytes in 0.007s)
-CONSOLE Failed to load resource: the server responded with a status of 403 (Forbidden)
-FAIL serves files {"whole":313330,"size":313330,"part":true,"range":false,"got":312330,"at":311,"told":"bytes 1000-4999/313330","length":"4000","status":206,"out":403}
-OK   plays 2781 ms [{"at":0.142879,"of":23.04,"src":"03 Brano 1.3 #100% & più.mp3"}]
-OK   tells Android {"state":"PLAYING","about":"Brano 1.3 #100% & più, Artista 1, Album è 1"}
-OK   stays in the foreground isForeground=true foregroundId=1 types=0x00000002 foregroundNoti=Notification(channel=music shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE|NO_DISMISS color=0x00000000 category=transport actions=3 vis=PUBLIC)
-focus Audio Focus stack entries (last is top of stack):
-  source:android.os.BinderProxy@bdeb70c -- pack: io.github.jacques88sudo.onda -- client: android.media.AudioManager@6697b24org.chromium.content.browser.AudioFocusDelegate@46968d -- gain: GAIN -- flags:  -- loss: none -- notified: true -- limbofalse -- uid: 10209 -- attr: AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null -- sdk:36
+adb: error: failed to copy '/tmp/Music/leggimi.txt' to '/sdcard/Music/leggimi.txt': remote couldn't create file: Operation not permitted
+/tmp/Music/: 41 files pushed, 0 skipped. 32.8 MB/s (8358457 bytes in 0.243s)
+adb: error: failed to read copy response: EOF
+STOPPED Error: Command failed: adb push /tmp/Music /sdcard/
+adb: error: failed to copy '/tmp/Music/leggimi.txt' to '/sdcard/Music/leggimi.txt': remote couldn't create file: Operation not permitted
+/tmp/Music/: 41 files pushed, 0 skipped. 32.8 MB/s (8358457 bytes in 0.243s)
+adb: error: failed to read copy response: EOF
 
-
-No external focus policy
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 3.4 MB/s (230677 bytes in 0.064s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 97.7 MB/s (232713 bytes in 0.002s)
-screen mWakefulness=Asleep
-OK   plays on with the screen off Brano 1.3 #100% & più, Artista 1, Album è 1 -> Brano 1.1 #100% & più, Artista 1, Album è 1
-OK   next from the car Brano 1.2 #100% & più, Artista 1, Album è 1
-FAIL pause from the car PLAYING
-FAIL play from the car, screen off {"state":"PAUSED","about":"Brano 1.4 #100% & più, Artista 1, Album è 1"}
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 21.4 MB/s (20983 bytes in 0.001s)
-STOPPED page.evaluate: TypeError: Cannot set properties of undefined (setting 'currentTime')
-    at eval (eval at evaluate (:290:30), <anonymous>:3:19)
-    at UtilityScript.evaluate (<anonymous>:292:16)
-    at UtilityScript.<anonymous> (<anonymous>:1:44)
-    at /home/runner/work/onda/onda/android/test/app.cjs:189:27
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 94.2 MB/s (230045 bytes in 0.002s)
-4 FAILED
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at adb (/home/runner/work/onda/onda/android/test/app.cjs:12:26)
+    at /home/runner/work/onda/onda/android/test/app.cjs:78:3
+    at Object.<anonymous> (/home/runner/work/onda/onda/android/test/app.cjs:243:3)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 0.3 MB/s (15580 bytes in 0.048s)
+1 FAILED
