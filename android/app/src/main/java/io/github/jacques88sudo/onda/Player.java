@@ -112,7 +112,11 @@ final class Player {
                                 return library.answer(request);
                             }
                         });
-        load();
+    }
+
+    /** Without the window, which would be the first to open the site. */
+    void start() {
+        if (web == null) load();
     }
 
     private void load() {
@@ -149,7 +153,9 @@ final class Player {
         this.activity = activity;
         this.frame = frame;
         around.setBaseContext(activity);
-        join();
+        // Drawn inside the window from the start, if there was no reason to open it before.
+        if (web == null) load();
+        else join();
     }
 
     private void join() {
@@ -203,7 +209,7 @@ final class Player {
         main.removeCallbacksAndMessages(null);
         if (frame != null) frame.removeView(web);
         playback.release();
-        web.destroy();
+        if (web != null) web.destroy();
         web = null;
         if (current == this) current = null;
     }

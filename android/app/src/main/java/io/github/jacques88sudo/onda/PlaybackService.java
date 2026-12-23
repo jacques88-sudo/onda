@@ -69,6 +69,7 @@ public final class PlaybackService extends Service {
         show();
         if (closed && (CAR.equals(press) || "play".equals(press))) {
             Player player = Player.get(this);
+            player.start();
             player.playback.stayAwake();
             player.closeIfUseless();
             player.playback.woken(press);
