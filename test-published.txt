@@ -1,7 +1,9 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 2.0 MB/s (8358447 bytes in 3.913s)
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
+[  0%] /sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac: 21%
+/tmp/Music/: 40 files pushed, 0 skipped. 1.5 MB/s (8358447 bytes in 5.301s)
 files 40
 All files should be loaded. Notifying the device.
 OK   published: asks for the music 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 132.3 MB/s (212496 bytes in 0.002s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 21.0 MB/s (211277 bytes in 0.010s)
 OK   published: shows the library 
 ALL GOOD
