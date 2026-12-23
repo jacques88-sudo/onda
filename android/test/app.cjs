@@ -1,11 +1,14 @@
-/** Drives the app on an emulated phone, as the listener would. */
+/**
+ * Drives the app on an emulated phone, as the listener would. Three parts, each in a process of
+ * its own: "first" installs and listens, "again" and "offline" open the app a second time.
+ */
 const { _android } = require("playwright-core");
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
 
-const [music, out] = process.argv.slice(2);
+const [part, music, out] = process.argv.slice(2);
 const APP = "io.github.jacques88sudo.onda";
 const site = path.resolve("dist");
 const sh = (command) => execFileSync("adb", ["shell", command], { encoding: "utf8" });
@@ -13,20 +16,35 @@ const adb = (...args) => execFileSync("adb", args, { encoding: "utf8" });
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const log = (...parts) => console.log(...parts);
 
+setTimeout(() => {
+  log("STUCK");
+  shot(`stuck-${part}`);
+  process.exit(1);
+}, 280000);
+
 let failed = 0;
 function check(name, ok, detail = "") {
   if (!ok) failed++;
   log(ok ? "OK  " : "FAIL", name, detail);
 }
 
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+const TYPES = {
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".webmanifest": "application/manifest+json",
+};
 const server = http.createServer((request, answer) => {
   const url = decodeURIComponent(request.url.split("?")[0]);
   if (url.includes("__onda")) log("LEAK", url);
   let file = path.join(site, url.replace(/^\/onda/, "") || "/");
   if (file.endsWith("/")) file += "index.html";
   const found = fs.existsSync(file) && fs.statSync(file).isFile();
-  answer.writeHead(found ? 200 : 404, { "content-type": TYPES[path.extname(file)] ?? (found ? "application/octet-stream" : "text/html") });
+  answer.writeHead(found ? 200 : 404, {
+    "content-type": TYPES[path.extname(file)] ?? (found ? "application/octet-stream" : "text/html"),
+  });
   answer.end(fs.readFileSync(found ? file : path.join(site, "404.html")));
 });
 
@@ -71,16 +89,57 @@ const session = () => {
 };
 const playing = () => /PLAYING|^3$/.test(session().state);
 
+/** Closed and opened again: no request, and the music is still there. */
+async function again(page, tracks) {
+  await wait(5000);
+  const ui = screen();
+  shot(`8-${part}`);
+  const count = (await tracks(page)).length;
+  const asks = /permission_allow/.test(ui) || (await page.getByText("Tocca qui per").count()) > 0;
+  check("opens again without asking", !asks && count === 40, String(count));
+  await page.locator('a[href$="/playlists"]:visible').first().click();
+  await page
+    .locator("main a:visible", { hasText: /^Natale/ })
+    .first()
+    .click();
+  await page
+    .getByRole("button", { name: "Riproduci", exact: true })
+    .filter({ visible: true })
+    .first()
+    .click();
+  await wait(3000);
+  check("plays", playing());
+  shot(`9-${part}`);
+  sh("cmd media_session dispatch pause");
+}
+
+/** The app as it is given out, with the published site. */
+async function published() {
+  adb("uninstall", APP);
+  adb("install", "/tmp/release.apk");
+  sh(`am start -W -n ${APP}/.MainActivity`);
+  check("published: asks for the music", await tap(/permission_allow_button"/, 25));
+  await wait(12000);
+  shot("10-published");
+  check("published: shows the library", /Artista \d/.test(screen()));
+}
+
 (async () => {
+  if (part === "published") return published();
   fs.mkdirSync(out, { recursive: true });
   server.listen(8123);
-  adb("reverse", "tcp:8123", "tcp:8123");
-  adb("push", music, "/sdcard/");
-  sh("content call --uri content://media --method scan_volume --arg external_primary");
-  await wait(3000);
-  log("files", sh("find /sdcard/Music -name '*.mp3' -o -name '*.flac' | wc -l").trim());
-  adb("install", "-r", "android/app/build/outputs/apk/debug/app-debug.apk");
-  adb("logcat", "-c");
+  if (part === "offline") adb("reverse", "--remove-all");
+  else adb("reverse", "tcp:8123", "tcp:8123");
+  if (part === "first") {
+    adb("push", music, "/sdcard/");
+    sh("content call --uri content://media --method scan_volume --arg external_primary");
+    await wait(3000);
+    log("files", sh("find /sdcard/Music -name '*.mp3' -o -name '*.flac' | wc -l").trim());
+    adb("install", "-r", "android/app/build/outputs/apk/debug/app-debug.apk");
+    adb("logcat", "-c");
+  } else {
+    sh(`am force-stop ${APP}`);
+  }
   let [device] = await _android.devices();
   log("webview", sh("dumpsys webviewupdate | grep -i 'current webview'").trim());
 
@@ -105,6 +164,7 @@ const playing = () => /PLAYING|^3$/.test(session().state);
     );
 
   let page = await start();
+  if (part !== "first") return again(page, tracks);
   await wait(5000);
   shot("1-permission");
   check("asks for the music by itself", await tap(/permission_allow_button"/));
@@ -117,7 +177,11 @@ const playing = () => /PLAYING|^3$/.test(session().state);
   }
   const one = songs.find((t) => t.title.startsWith("Brano 3.5"));
   check("reads every song", songs.length === 40, String(songs.length));
-  check("reads the tags", one?.artist === "Artista 3" && one?.cover_id && Math.round(one?.duration_seconds) === 25, JSON.stringify(one));
+  check(
+    "reads the tags",
+    one?.artist === "Artista 3" && one?.cover_id && Math.round(one?.duration_seconds) === 25,
+    JSON.stringify(one),
+  );
   await wait(2500);
   shot("2-home");
 
@@ -129,9 +193,26 @@ const playing = () => /PLAYING|^3$/.test(session().state);
     const some = new Uint8Array(await range.arrayBuffer());
     const same = (a) => a.length === 4000 && a.every((b, i) => b === whole[1000 + i]);
     const out = await fetch("/onda/__onda/file/..%2F..%2FDownload%2Fx").then((r) => r.status);
-    return { whole: whole.length, size: song.size_bytes, part: same(part), range: same(some), got: some.length, at: whole.findIndex((_, i) => some.length > 20 && some.subarray(0, 20).every((b, n) => b === whole[i + n])), told: range.headers.get("content-range"), length: range.headers.get("content-length"), status: range.status, out };
+    return {
+      whole: whole.length,
+      size: song.size_bytes,
+      part: same(part),
+      range: same(some),
+      got: some.length,
+      at: whole.findIndex(
+        (_, i) => some.length > 20 && some.subarray(0, 20).every((b, n) => b === whole[i + n]),
+      ),
+      told: range.headers.get("content-range"),
+      length: range.headers.get("content-length"),
+      status: range.status,
+      out,
+    };
   }, one);
-  check("serves files", bytes.whole === bytes.size && bytes.part && bytes.range && bytes.out !== 200, JSON.stringify(bytes));
+  check(
+    "serves files",
+    bytes.whole === bytes.size && bytes.part && bytes.range && bytes.out !== 200,
+    JSON.stringify(bytes),
+  );
 
   // Plays from the page, as a tap does.
   await page.evaluate(() => {
@@ -143,18 +224,37 @@ const playing = () => /PLAYING|^3$/.test(session().state);
     };
   });
   const audio = () =>
-    page.evaluate(() => [...window.decks].filter((a) => !a.paused).map((a) => ({ at: a.currentTime, of: a.duration, src: decodeURIComponent(a.src).split("/").pop() })));
+    page.evaluate(() =>
+      [...window.decks]
+        .filter((a) => !a.paused)
+        .map((a) => ({
+          at: a.currentTime,
+          of: a.duration,
+          src: decodeURIComponent(a.src).split("/").pop(),
+        })),
+    );
   await page.locator('a[href$="/playlists"]:visible').first().click();
-  await page.locator("main a:visible", { hasText: /^Natale/ }).first().click();
+  await page
+    .locator("main a:visible", { hasText: /^Natale/ })
+    .first()
+    .click();
   const t0 = Date.now();
-  await page.getByRole("button", { name: "Riproduci", exact: true }).filter({ visible: true }).first().click();
+  await page
+    .getByRole("button", { name: "Riproduci", exact: true })
+    .filter({ visible: true })
+    .first()
+    .click();
   let now = [];
   while (Date.now() - t0 < 8000 && !(now[0]?.at > 0)) now = await audio();
   check("plays", now[0]?.at > 0 && now[0]?.of > 20, `${Date.now() - t0} ms ${JSON.stringify(now)}`);
   await wait(2500);
   check("tells Android", playing(), JSON.stringify(session()));
   const service = sh(`dumpsys activity services ${APP}`);
-  check("stays in the foreground", /isForeground=true/.test(service), service.match(/isForeground=.*/)?.[0]);
+  check(
+    "stays in the foreground",
+    /isForeground=true/.test(service),
+    service.match(/isForeground=.*/)?.[0],
+  );
   log("focus", sh("dumpsys audio | grep -A6 -i 'audio focus stack'").trim());
   shot("3-playing");
   sh("cmd statusbar expand-notifications");
@@ -167,7 +267,11 @@ const playing = () => /PLAYING|^3$/.test(session().state);
   sh("input keyevent 223");
   await wait(30000);
   log("screen", sh("dumpsys power | grep mWakefulness=").trim());
-  check("plays on with the screen off", playing() && session().about !== before, `${before} -> ${session().about}`);
+  check(
+    "plays on with the screen off",
+    playing() && session().about !== before,
+    `${before} -> ${session().about}`,
+  );
   const press = async (code) => {
     log("press", code, sh(`cmd media_session dispatch ${code}`).trim());
     await wait(2500);
@@ -222,38 +326,18 @@ const playing = () => /PLAYING|^3$/.test(session().state);
   }
   shot("7-restored");
   check("brings the backup back", restored);
-
-  // Closed and opened again: no request. The second time without a connection.
-  for (const online of [true, false]) {
-    sh(`am force-stop ${APP}`);
-    await device.close().catch(() => undefined);
-    if (!online) adb("reverse", "--remove", "tcp:8123");
-    [device] = await _android.devices();
-    page = await start();
-    await wait(5000);
-    const ui = screen();
-    shot(online ? "8-again" : "9-offline");
-    const name = online ? "opens again" : "opens without a connection";
-    check(name, !/permission_allow/.test(ui) && !(await page.getByText("Tocca qui per").count()) && (await tracks(page)).length === 40);
-  }
-  await page.locator('a[href$="/playlists"]:visible').first().click();
-  await page.locator("main a:visible", { hasText: /^Natale/ }).first().click();
-  await page.getByRole("button", { name: "Riproduci", exact: true }).filter({ visible: true }).first().click();
-  await wait(3000);
-  check("plays without a connection", playing());
-  await press("pause");
 })()
   .catch((error) => {
     failed++;
     log("STOPPED", error.stack);
     try {
-      shot("stopped");
+      shot(`stopped-${part}`);
     } catch {
       // Nothing to see.
     }
   })
   .finally(() => {
-    fs.writeFileSync(`${out}/logcat.txt`, adb("logcat", "-d", "-t", "3000"));
+    fs.writeFileSync(`${out}/logcat-${part}.txt`, adb("logcat", "-d", "-t", "3000"));
     log(failed ? `${failed} FAILED` : "ALL GOOD");
     process.exit(failed ? 1 : 0);
   });

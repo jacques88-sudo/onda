@@ -151,7 +151,8 @@ function BackupCard() {
     void (async () => {
       try {
         const estimate = await navigator.storage.estimate();
-        const kept = await navigator.storage.persisted();
+        // The space of an app is never cleared by itself.
+        const kept = isNative || (await navigator.storage.persisted());
         setSpace({ usage: estimate.usage ?? 0, quota: estimate.quota ?? 0, kept });
       } catch {
         setSpace(null);
