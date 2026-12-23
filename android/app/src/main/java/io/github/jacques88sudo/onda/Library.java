@@ -3,10 +3,15 @@ package io.github.jacques88sudo.onda;
 import android.Manifest;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.database.ContentObserver;
 import android.database.Cursor;
+import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.util.JsonWriter;
 import android.webkit.WebResourceRequest;
@@ -29,12 +34,49 @@ final class Library {
     /** Addresses under the site that never leave the phone. */
     private static final String PLACE = Uri.parse(BuildConfig.SITE).getPath() + "__onda/";
 
+    private static final long SCANS = 30_000;
+
     private final Context context;
+    private final Handler later = new Handler(Looper.getMainLooper());
+    private final Runnable changed;
+    private final ContentObserver observer;
+    private long scannedAt = -SCANS;
     private final File music =
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC);
 
-    Library(Context context) {
+    /** Hears of songs that come, go or change, once they have stopped doing it. */
+    Library(Context context, Runnable changed) {
         this.context = context;
+        this.changed = changed;
+        observer =
+                new ContentObserver(later) {
+                    @Override
+                    public void onChange(boolean self) {
+                        later.removeCallbacks(changed);
+                        later.postDelayed(changed, 3000);
+                    }
+                };
+        context.getContentResolver()
+                .registerContentObserver(
+                        MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
+                        true,
+                        observer);
+    }
+
+    void close() {
+        context.getContentResolver().unregisterContentObserver(observer);
+        later.removeCallbacks(changed);
+    }
+
+    /**
+     * Android lists only the files it has noticed, and may miss some that come by cable. It is
+     * asked to look again; if it finds any, the observer hears of it.
+     */
+    private synchronized void scan() {
+        long now = SystemClock.elapsedRealtime();
+        if (now - scannedAt < SCANS) return;
+        scannedAt = now;
+        MediaScannerConnection.scanFile(context, new String[] {music.getPath()}, null, null);
     }
 
     static String permission() {
@@ -65,6 +107,7 @@ final class Library {
     }
 
     private WebResourceResponse list() throws IOException {
+        scan();
         ByteArrayOutputStream out = new ByteArrayOutputStream(1 << 18);
         String[] columns = {
             MediaStore.MediaColumns.DATA,

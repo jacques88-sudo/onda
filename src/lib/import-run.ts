@@ -6,6 +6,7 @@ import { deleteTracks, listTracks, type Track } from "@/lib/db";
 import { folderAllowed, getFolder } from "@/lib/folder";
 import { shouldAskBeforeRemoving, syncFolder } from "@/lib/folder-sync";
 import { importTrack, ImportError } from "@/lib/import";
+import { note } from "@/lib/diary";
 import { countLabel, duplicateIndex } from "@/lib/music";
 
 let busy = false;
@@ -28,7 +29,7 @@ export function useImportBusy(): boolean {
   );
 }
 
-const importRunning = () => busy;
+export const importRunning = () => busy;
 
 /** Copies the files into the library. */
 export async function runImport(files: File[], queryClient: QueryClient): Promise<void> {
@@ -110,6 +111,9 @@ export async function removeMissing(queryClient: QueryClient): Promise<void> {
   }
 }
 
+/** The last check written in the diary: the same again would only take room. */
+let noted = "";
+
 /** Follows what changed in the music folder. `quiet` speaks only when something did. */
 export async function runFolderSync(queryClient: QueryClient, quiet = false): Promise<void> {
   const dir = await getFolder();
@@ -163,6 +167,9 @@ export async function runFolderSync(queryClient: QueryClient, quiet = false): Pr
       removed > 0 ? `tolti: ${removed}` : "",
     ].filter(Boolean);
     const options = { ...(id === undefined ? {} : { id }) };
+    const about = `cartella: ${report.found} file, non letti ${report.unreadable}${parts.length > 0 ? `, ${parts.join(", ")}` : ""}`;
+    if (about !== noted) note(about);
+    noted = about;
     if (report.unreadable > 0) {
       toast.warning("Cartella letta solo in parte", {
         ...options,
@@ -184,6 +191,7 @@ export async function runFolderSync(queryClient: QueryClient, quiet = false): Pr
       });
     }
   } catch (error) {
+    note(`cartella non letta: ${String(error)}`);
     const full = error instanceof DOMException && error.name === "QuotaExceededError";
     if (id !== undefined || full) {
       toast.error(full ? "Spazio sul dispositivo esaurito" : "Non riesco a leggere la cartella", {

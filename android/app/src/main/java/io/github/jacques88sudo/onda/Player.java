@@ -86,7 +86,8 @@ final class Player {
         this.app = app;
         plain = new ContextThemeWrapper(app, R.style.Onda);
         around = new MutableContextWrapper(plain);
-        library = new Library(app);
+        library =
+                new Library(app, () -> run("window.dispatchEvent(new Event('onda:music'))"));
         downloads = new Downloads(app.getContentResolver());
         playback =
                 new Playback(
@@ -209,6 +210,7 @@ final class Player {
         main.removeCallbacksAndMessages(null);
         if (frame != null) frame.removeView(web);
         playback.release();
+        library.close();
         if (web != null) web.destroy();
         web = null;
         if (current == this) current = null;

@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useFolder } from "@/lib/folder";
 import {
+  importRunning,
   keepMissing,
   removeMissing,
   runFolderSync,
@@ -26,8 +27,12 @@ import { isNative, NativeDir } from "@/lib/native";
 const needsPermission = async () =>
   isNative && (await new NativeDir().queryPermission()) !== "granted";
 
-/** The folder is checked by itself once each time the app opens. */
-let checked = false;
+/**
+ * The folder is checked by itself when the app opens, and when the listener comes back to it: on
+ * the phone it can stay open for days, while songs arrive from the computer.
+ */
+const EVERY = 30_000;
+let checked = 0;
 
 /** Keeps the library in step with the music folder and asks when only the listener can decide. */
 export function FolderSync() {
@@ -37,10 +42,34 @@ export function FolderSync() {
   const missing = useMissingTracks();
 
   useEffect(() => {
-    if (checked) return;
-    checked = true;
-    // The app asks for the music as soon as it opens the first time.
-    void needsPermission().then((ask) => runFolderSync(queryClient, !ask));
+    let news = false;
+    const look = async () => {
+      if (document.hidden || importRunning()) return;
+      if (!news && checked > 0 && Date.now() - checked < EVERY) return;
+      news = false;
+      const first = checked === 0;
+      checked = Date.now();
+      // The app asks for the music as soon as it opens the first time.
+      const ask = first && (await needsPermission());
+      await runFolderSync(queryClient, !ask);
+    };
+    const back = () => void look();
+    // Opened by the car with the phone in a pocket, it looks when somebody does.
+    back();
+    // The Android app hears of the songs that arrive.
+    const onNews = () => {
+      news = true;
+      back();
+    };
+    // What arrived during a check waits for the next.
+    const timer = setInterval(() => news && back(), 5000);
+    document.addEventListener("visibilitychange", back);
+    window.addEventListener("onda:music", onNews);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", back);
+      window.removeEventListener("onda:music", onNews);
+    };
   }, [queryClient]);
 
   // Playing a track can reopen the folder too: look at it then.

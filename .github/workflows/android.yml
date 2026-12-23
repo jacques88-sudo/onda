@@ -73,10 +73,10 @@ jobs:
         part: [first, again, long, car, starts, offline, published]
         api: [35]
         include:
-          - { part: speaker, api: 36 }
+          - { part: speaker, api: '37.0' }
           # Android takes ten minutes to forget who was playing.
-          - { part: pocket, api: 36, minutes: 28 }
-          - { part: return, api: 36, minutes: 28 }
+          - { part: pocket, api: '37.0', minutes: 28 }
+          - { part: return, api: '37.0', minutes: 28 }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v6
