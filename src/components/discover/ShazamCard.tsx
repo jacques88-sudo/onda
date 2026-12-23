@@ -69,7 +69,7 @@ export function ShazamCard() {
           <p className="mt-1 text-sm text-pretty text-muted-foreground">
             {on
               ? "Avvia Shazam dalla tendina del telefono: il brano riconosciuto entra qui da solo, anche se Onda è chiusa."
-              : "I brani che riconosci dalla tendina del telefono entrano qui da soli. Android chiede l'accesso a tutte le notifiche: Onda legge solo quelle di Shazam e non manda niente fuori."}
+              : "I brani che riconosci dalla tendina del telefono entrano qui da soli. Android chiede l'accesso a tutte le notifiche: Onda legge solo quelle di Shazam, e dal telefono escono solo titolo e artista, per cercare la copertina su Deezer."}
           </p>
         </div>
       </div>
