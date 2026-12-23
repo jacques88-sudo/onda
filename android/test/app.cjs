@@ -12,7 +12,7 @@ const path = require("node:path");
 const [part, music, out] = process.argv.slice(2);
 const APP = "io.github.jacques88sudo.onda";
 const site = path.resolve("dist");
-const run = { encoding: "utf8", timeout: 60000 };
+const run = { maxBuffer: 1 << 26, encoding: "utf8", timeout: 60000 };
 const sh = (command) => execFileSync("adb", ["shell", command], run);
 const adb = (...args) => execFileSync("adb", args, run);
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -222,15 +222,16 @@ async function long(page, tracks) {
 }
 
 /** Opened for the first time, over and over: it must always answer at once. */
-async function starts(start) {
+async function starts() {
   const times = [];
   const end = Date.now() + 200000;
   while (Date.now() < end) {
     await wait(4000);
     sh(`pm clear ${APP}`);
     const from = Date.now();
-    await start().catch((error) => log("start", error.message.slice(0, 200)));
+    sh(`am start -W -n ${APP}/.MainActivity`);
     times.push(Date.now() - from);
+    await wait(1500);
     sh("input tap 500 300");
     sh("input keyevent 24");
     const ui = screen();
@@ -306,8 +307,8 @@ async function published() {
         }),
     );
 
+  if (part === "starts") return starts();
   let page = await start();
-  if (part === "starts") return starts(start);
   if (part === "long") return long(page, tracks);
   if (part !== "first") {
     // The first time, left alone to read the music.
