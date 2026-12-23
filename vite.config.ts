@@ -11,6 +11,7 @@ const base = process.env["BASE_PATH"] ?? "/";
 
 export default defineConfig({
   base,
+  define: { "import.meta.env.VITE_BUILT": JSON.stringify(new Date().toISOString()) },
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
   plugins: [
     tanstackRouter({ target: "react", autoCodeSplitting: true }),

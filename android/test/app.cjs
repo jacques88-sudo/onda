@@ -257,6 +257,8 @@ async function car(page, tracks) {
       () => false,
     ),
   );
+  const version = await page.getByText("Versione dell'app").innerText();
+  check("tells its version", /1\.2\.\d+/.test(version), version.replace(/\n/g, " "));
   shot("12-car");
   await go("/onda/playlists/auto/added");
   await page
@@ -330,8 +332,11 @@ async function car(page, tracks) {
   shot("13-joined");
   sh("cmd media_session dispatch pause");
   await wait(3000);
-  const shown = screen();
-  check("and shows Onda", /Scaffale/.test(shown), shown.length);
+  sh("input swipe 500 1500 500 900 300");
+  await wait(1500);
+  // The page tells what it shows only some time after the first question.
+  const shown = await until(() => /Scaffale/.test(screen()), 10);
+  check("and shows Onda", shown, shown || screen().slice(0, 1500));
   shot("14-later");
 }
 

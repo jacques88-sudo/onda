@@ -1,4 +1,4 @@
-import { askForCar, isNative, meetsCar } from "@/lib/native";
+import { appVersion, askForCar, isNative, meetsCar } from "@/lib/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -465,6 +465,25 @@ function DiaryCard() {
   );
 }
 
+/** What to read out when something does not work. */
+function Version() {
+  const built = new Date(String(import.meta.env["VITE_BUILT"])).toLocaleString("it-IT", {
+    dateStyle: "long",
+    timeStyle: "short",
+  });
+  return (
+    <p className="mb-5 px-4 text-center text-sm text-muted-foreground">
+      {isNative && (
+        <>
+          <span className="font-semibold">Versione dell'app: {appVersion() || "vecchia"}</span>
+          <br />
+        </>
+      )}
+      Pagine aggiornate il {built}
+    </p>
+  );
+}
+
 function SettingsPage() {
   return (
     <Page>
@@ -511,6 +530,7 @@ function SettingsPage() {
       <CarCard />
       <DiaryCard />
       <HomeCard />
+      <Version />
     </Page>
   );
 }

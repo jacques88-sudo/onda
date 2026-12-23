@@ -284,6 +284,14 @@ final class Player {
 
     private final class Pages extends WebViewClient {
         @Override
+        public void onPageStarted(WebView view, String url, Bitmap icon) {
+            // The site opens afresh: until it has the last song again, the buttons wait.
+            synchronized (Player.this) {
+                if (view == web) ready = false;
+            }
+        }
+
+        @Override
         public WebResourceResponse shouldInterceptRequest(
                 WebView view, WebResourceRequest request) {
             return library.answer(request);
@@ -384,6 +392,11 @@ final class Player {
         @JavascriptInterface
         public boolean wasPlaying() {
             return arrived();
+        }
+
+        @JavascriptInterface
+        public String version() {
+            return BuildConfig.VERSION_NAME;
         }
 
         /** Whether the car can wake Onda up when it comes back. */

@@ -16,6 +16,8 @@ interface NativeBridge {
   wasPlaying?(): boolean;
   /** The music stopped without anybody asking. Missing in the first versions. */
   stopped?(): void;
+  /** Missing in the first versions. */
+  version?(): string;
   /** Whether the car can wake Onda up when it comes back. Missing in the first versions. */
   meetsCar?(): boolean;
   askForCar?(): void;
@@ -43,6 +45,9 @@ const bridge = typeof window === "undefined" ? undefined : window.OndaNative;
 
 /** True inside the Android app. */
 export const isNative = bridge !== undefined;
+
+/** Version of the Android app, or nothing in those that could not tell yet. */
+export const appVersion = () => bridge?.version?.() ?? "";
 
 const base = `${import.meta.env.BASE_URL}__onda/`;
 
