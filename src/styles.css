@@ -439,7 +439,6 @@
 .library-filters input, .library-filters [role="combobox"] { border-radius: 8px; min-width: 0; }
 .library-filters [role="combobox"] > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .library-page .bg-brand { box-shadow: none; }
-.library-page button.bg-brand { border-radius: 8px; }
 .compact-player { border-top: 2px solid var(--primary); animation: sheet-up 240ms cubic-bezier(0.2, 0.85, 0.25, 1); }
 .thin-progress { transform-origin: left; transition: transform 260ms linear; }
 .player-sheet { visibility: hidden; transform: translate3d(0, 100%, 0); will-change: transform; contain: strict; }
