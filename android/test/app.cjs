@@ -121,11 +121,12 @@ async function again(page, tracks) {
   check("plays", playing());
   shot(`9-${part}`);
   sh("cmd media_session dispatch pause");
-  if (part === "again") await shazam(page);
 }
 
 /** Songs recognised by Shazam while Onda is open, then while it is closed. */
-async function shazam(page) {
+async function shazam(page, tracks) {
+  await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
+  for (let i = 0; i < 90 && (await tracks(page)).length < 40; i++) await wait(1000);
   const card = (tag, title, text) => sh(`cmd notification post -t '${title}' ${tag} '${text}'`);
   const list = (on) => on.locator("main li p.font-medium").allInnerTexts();
   const until = async (test) => {
@@ -160,6 +161,11 @@ async function shazam(page) {
   card("c", "Creep", "Radiohead");
   const creep = await until(async () => (await list(page)).includes("Creep"));
   check("takes the song of Shazam", creep, (await list(page)).join(" | "));
+  // As on the listener's own phone.
+  card("e", "Christmas Time (Don'\\''t Let the Bells End)", "The Darkness");
+  const bells = await until(async () => (await list(page)).some((n) => /Bells End/.test(n)));
+  check("takes the song of the picture", bells, (await list(page)).join(" | "));
+  await wait(3000);
   shot("13-shazam");
   sh("input keyevent 3");
   await wait(1000);
@@ -304,14 +310,16 @@ async function fill() {
   // Just after starting, the phone is not always ready to take files.
   for (let tries = 0; ; tries++) {
     try {
+      sh("ls /sdcard/Music || mkdir -p /sdcard/Music");
       adb("push", music, "/sdcard/");
+      sh("content call --uri content://media --method scan_volume --arg external_primary");
       break;
     } catch (error) {
+      log("not ready", error.message.slice(0, 120));
       if (tries === 10) throw error;
       await wait(5000);
     }
   }
-  sh("content call --uri content://media --method scan_volume --arg external_primary");
   await wait(3000);
   log("files", sh("find /sdcard/Music -name '*.mp3' -o -name '*.flac' | wc -l").trim());
 }
@@ -366,6 +374,7 @@ async function published() {
   if (part === "starts") return starts();
   let page = await start();
   if (part === "long") return long(page, tracks);
+  if (part === "shazam") return shazam(page, tracks);
   if (part !== "first") {
     // The first time, left alone to read the music.
     await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });

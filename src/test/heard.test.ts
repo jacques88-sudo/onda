@@ -25,6 +25,14 @@ describe("notifiche di Shazam", () => {
     }
   });
 
+  it("riconosce la notifica vista sul telefono", async () => {
+    const song = { title: "Christmas Time (Don't Let the Bells End)", artist: "The Darkness" };
+    const found = await recognise(card(song.title, song.artist), async () => ({
+      data: [{ id: 9, title: song.title, artist: { name: song.artist }, album: { title: "x" } }],
+    }));
+    expect(found).toMatchObject(song);
+  });
+
   it("lascia stare gli avvisi senza brano", async () => {
     expect(readings(card("Shazam", "Tocca per scoprire cosa suona"))).toEqual([]);
     expect(readings(card("Auto Shazam è attivo", "Tocca per disattivare"))).toEqual([]);
