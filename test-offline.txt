@@ -1,0 +1,21 @@
+/tmp/Music/: 40 files pushed, 0 skipped. 1.3 MB/s (8358447 bytes in 6.191s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+OK   keeps the site on the phone workbox-precache-v2-http://localhost:8123/onda/ 112
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 15.7 MB/s (201069 bytes in 0.012s)
+OK   opens again without asking 40
+OK   plays 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 53.9 MB/s (204509 bytes in 0.004s)
+cp: bad '': No such file or directory
+STOPPED Error: Command failed: adb shell su 0 cp "" "Nuovo.mp3" && su 0 chown media_rw:media_rw "Nuovo.mp3"
+cp: bad '': No such file or directory
+
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at checkExecSyncError (node:child_process:1010:11)
+    at execFileSync (node:child_process:1046:15)
+    at sh (/home/runner/work/onda/onda/android/test/app.cjs:16:25)
+    at again (/home/runner/work/onda/onda/android/test/app.cjs:144:3)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 78.8 MB/s (1377912 bytes in 0.017s)
+1 FAILED

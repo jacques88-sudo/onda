@@ -1,0 +1,16 @@
+/tmp/Music/: 40 files pushed, 0 skipped. 2.8 MB/s (8358447 bytes in 2.800s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+OK   plays on, song after song, with the screen off 8 songs, silent 0
+CONSOLE Failed to load resource: the server responded with a status of 404 (Not Found)
+OK   starts again after broken sound ["23/12/26, 18:06:53: cartella: 40 file, non letti 0, aggiunti: 40","23/12/26, 18:09:33: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1"]
+OK   stops when paused from outside 
+OK   goes on if nothing else is heard ["23/12/26, 18:06:53: cartella: 40 file, non letti 0, aggiunti: 40","23/12/26, 18:09:33: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1","23/12/26, 18:09:36: messo in pausa dal telefono a 3 s","23/12/26, 18:09:50: nessun altro suono da 14 s, la musica riprende"]
+OK   stays quiet with the car off PAUSED
+OK   goes on when the car is back ["23/12/26, 18:06:53: cartella: 40 file, non letti 0, aggiunti: 40","23/12/26, 18:09:33: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1","23/12/26, 18:09:36: messo in pausa dal telefono a 3 s","23/12/26, 18:09:50: nessun altro suono da 14 s, la musica riprende","23/12/26, 18:09:55: uscita audio scollegata, pausa","23/12/26, 18:10:09: stesso Bluetooth ricollegato, la musica riprende"]
+OK   stays paused if the listener paused it PAUSED
+OK   goes on after the page is lost Brano 7.2 #100% & più, Artista 7, Album è 7
+OK   and keeps going Brano 7.2 #100% & più, Artista 7, Album è 7
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 51.9 MB/s (215824 bytes in 0.004s)
+ALL GOOD
