@@ -228,6 +228,7 @@ async function starts() {
   while (Date.now() < end) {
     await wait(4000);
     sh(`pm clear ${APP}`);
+    await wait(1000);
     const from = Date.now();
     sh(`am start -W -n ${APP}/.MainActivity`);
     times.push(Date.now() - from);

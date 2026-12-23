@@ -44,6 +44,7 @@ final class Playback {
     boolean playing;
     private long duration;
     private boolean listening;
+    private boolean watching;
     private final AudioManager audio;
     private final Handler later = new Handler(Looper.getMainLooper());
     /** Keeps the phone awake while the site answers a button or starts the music again. */
@@ -96,7 +97,6 @@ final class Playback {
                 context.getSystemService(PowerManager.class)
                         .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "onda:button");
         awake.setReferenceCounted(false);
-        audio.registerAudioDeviceCallback(devices, later);
         session = new MediaSession(context, "Onda");
         session.setSessionActivity(PlaybackService.open(context));
         session.setCallback(
@@ -275,6 +275,11 @@ final class Playback {
         boolean changed = now != playing;
         playing = now;
         if (now) left = "";
+        if (now && !watching) {
+            // Only from the first song on: opening the app must not wait for this.
+            watching = true;
+            audio.registerAudioDeviceCallback(devices, later);
+        }
         long length = Math.round(seconds * 1000);
         if (length != duration) {
             duration = length;
@@ -327,7 +332,7 @@ final class Playback {
 
     void release() {
         listen(false);
-        audio.unregisterAudioDeviceCallback(devices);
+        if (watching) audio.unregisterAudioDeviceCallback(devices);
         later.removeCallbacksAndMessages(null);
         session.release();
         if (current == this) current = null;
