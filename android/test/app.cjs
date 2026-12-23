@@ -221,6 +221,27 @@ async function long(page, tracks) {
   shot("11-after");
 }
 
+/** Opened for the first time, over and over: it must always answer at once. */
+async function starts(start) {
+  const times = [];
+  const end = Date.now() + 200000;
+  while (Date.now() < end) {
+    await wait(4000);
+    sh(`pm clear ${APP}`);
+    const from = Date.now();
+    await start().catch((error) => log("start", error.message.slice(0, 200)));
+    times.push(Date.now() - from);
+    sh("input tap 500 300");
+    sh("input keyevent 24");
+    const ui = screen();
+    if (/isn.t responding/.test(ui)) {
+      check("answers", false, `after ${times.length} times`);
+      break;
+    }
+  }
+  check("opens many times", times.length > 5, times.join(" "));
+}
+
 /** Copies the music on the phone, as from a computer. */
 async function fill() {
   // Just after starting, the phone is not always ready to take files.
@@ -286,6 +307,7 @@ async function published() {
     );
 
   let page = await start();
+  if (part === "starts") return starts(start);
   if (part === "long") return long(page, tracks);
   if (part !== "first") {
     // The first time, left alone to read the music.
@@ -505,7 +527,17 @@ async function published() {
     }
   })
   .finally(() => {
-    fs.writeFileSync(`${out}/logcat-${part}.txt`, adb("logcat", "-d", "-t", "3000"));
+    fs.writeFileSync(`${out}/logcat-${part}.txt`, adb("logcat", "-d", "-t", "12000"));
+    // Where the app was, if Android found it slow to answer.
+    const slow = sh("dumpsys activity lastanr");
+    if (slow.includes(APP)) {
+      log("ANR", slow.slice(0, 600));
+      failed++;
+      fs.writeFileSync(
+        `${out}/anr-${part}.txt`,
+        `${slow}\n${sh("dumpsys dropbox --print data_app_anr | head -c 400000")}`,
+      );
+    }
     log(failed ? `${failed} FAILED` : "ALL GOOD");
     process.exit(failed ? 1 : 0);
   });
