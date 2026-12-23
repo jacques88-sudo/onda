@@ -1,7 +1,7 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 1.8 MB/s (8358447 bytes in 4.326s)
+/tmp/Music/: 40 files pushed, 0 skipped. 2.9 MB/s (8358447 bytes in 2.773s)
 files 40
 All files should be loaded. Notifying the device.
 OK   published: asks for the music 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 17.2 MB/s (206110 bytes in 0.011s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 28.3 MB/s (211013 bytes in 0.007s)
 OK   published: shows the library 
 ALL GOOD
