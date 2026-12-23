@@ -1,0 +1,12 @@
+ls: /sdcard/Music: No such file or directory
+/tmp/Music/: 40 files pushed, 0 skipped. 1.0 MB/s (8358447 bytes in 7.990s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+OK   keeps the site on the phone workbox-precache-v2-http://localhost:8123/onda/ 112
+OK   opens on a shared song http://localhost:8123/onda/discover?tab=wanted
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 42.4 MB/s (150578 bytes in 0.003s)
+OK   opens again without asking 40
+OK   plays 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 90.6 MB/s (230055 bytes in 0.002s)
+ALL GOOD
