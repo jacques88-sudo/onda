@@ -64,10 +64,12 @@ export function FolderSync() {
     // What arrived during a check waits for the next.
     const timer = setInterval(() => news && back(), 5000);
     document.addEventListener("visibilitychange", back);
+    window.addEventListener("onda:seen", back);
     window.addEventListener("onda:music", onNews);
     return () => {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", back);
+      window.removeEventListener("onda:seen", back);
       window.removeEventListener("onda:music", onNews);
     };
   }, [queryClient]);

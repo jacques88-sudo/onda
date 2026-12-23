@@ -29,6 +29,7 @@ import {
   type RepeatMode,
 } from "@/lib/queue";
 import { tellStopped, wasPlaying } from "@/lib/native";
+import { wasRefreshed } from "@/lib/pwa";
 import { makeRadio, relatedArtists } from "@/lib/radio";
 import { Watch } from "@/lib/watch";
 
@@ -485,8 +486,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             const source = session.source.flatMap((id) => byId.get(id) ?? []);
             const where = readPosition(position);
             // The page was closed by Android in the middle of a song: it goes on by itself.
-            const goes = wasPlaying();
-            if (goes) note("pagina riaperta da Android, la musica riprende");
+            const refreshed = wasRefreshed();
+            const closed = wasPlaying();
+            const goes = refreshed || closed;
+            if (closed) note("pagina riaperta da Android, la musica riprende");
             autoplayRef.current = goes;
             pendingSeek.current = where && where.id === current.id ? where : null;
             update({

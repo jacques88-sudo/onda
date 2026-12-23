@@ -6,6 +6,8 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.MutableContextWrapper;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -140,6 +142,20 @@ final class Player {
         web.loadUrl(BuildConfig.SITE);
     }
 
+    /** True once after a new version was installed over an old one. */
+    private boolean updated() {
+        SharedPreferences memory = app.getSharedPreferences("app", Context.MODE_PRIVATE);
+        try {
+            PackageInfo own =
+                    app.getPackageManager().getPackageInfo(app.getPackageName(), 0);
+            if (memory.getLong("installed", 0) == own.lastUpdateTime) return false;
+            memory.edit().putLong("installed", own.lastUpdateTime).apply();
+            return own.firstInstallTime != own.lastUpdateTime;
+        } catch (PackageManager.NameNotFoundException impossible) {
+            return false;
+        }
+    }
+
     /** Without a window the page would be drawn for no room at all, and partly stay so. */
     private void size() {
         DisplayMetrics phone = app.getResources().getDisplayMetrics();
@@ -166,6 +182,11 @@ final class Player {
         frame.addView(web);
         // Born without a window, it may not know yet whether the phone is dark.
         web.dispatchConfigurationChanged(activity.getResources().getConfiguration());
+    }
+
+    /** The site is not always told that the window is back. */
+    void seen() {
+        run("window.dispatchEvent(new Event('onda:seen'))");
     }
 
     /** The window goes away; the music does not need it. */
@@ -316,6 +337,17 @@ final class Player {
             synchronized (Player.this) {
                 if (view == web) ready = false;
             }
+        }
+
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            // The page kept on the phone is the one of before: a new app starts with a new page.
+            if (!updated() || !ours(Uri.parse(url))) return;
+            view.evaluateJavascript(
+                    "navigator.serviceWorker?.addEventListener('controllerchange', () => {"
+                            + "if (navigator.mediaSession?.playbackState !== 'playing')"
+                            + " location.reload()}, {once: true})",
+                    null);
         }
 
         @Override

@@ -149,6 +149,17 @@ async function again(page, tracks) {
     now = (await tracks(page)).length;
   }
   check("notices a new song when seen again", now === 41, `${now} ${from}`);
+
+  // What "Aggiorna" does when a new version of the site comes in the middle of a song.
+  sh("cmd media_session dispatch play");
+  await wait(5000);
+  check("plays before changing version", playing());
+  await page.evaluate(() => {
+    sessionStorage.setItem("onda-goes-on", "1");
+    location.reload();
+  });
+  await wait(12000);
+  check("goes on after changing version", playing());
 }
 
 /** Many songs with the screen off, then everything that can stop them on a journey. */

@@ -8,14 +8,17 @@ import { batteryLimited, openAppSettings } from "@/lib/native";
 export function BatteryNotice() {
   const [limited, setLimited] = useState(batteryLimited);
   useEffect(() => {
+    // The setting is changed in a window of Android, which does not tell when it closes.
     const look = () => setLimited(batteryLimited());
+    const timer = setInterval(look, limited ? 1000 : 30_000);
+    window.addEventListener("onda:seen", look);
     document.addEventListener("visibilitychange", look);
-    window.addEventListener("focus", look);
     return () => {
+      clearInterval(timer);
+      window.removeEventListener("onda:seen", look);
       document.removeEventListener("visibilitychange", look);
-      window.removeEventListener("focus", look);
     };
-  }, []);
+  }, [limited]);
   if (!limited) return null;
   return (
     <section

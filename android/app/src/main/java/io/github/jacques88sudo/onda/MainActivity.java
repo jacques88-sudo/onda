@@ -123,6 +123,12 @@ public final class MainActivity extends Activity {
         requestPermissions(new String[] {Library.permission()}, ASK_MUSIC);
     }
 
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (player != null) player.seen();
+    }
+
     /** The page of Onda in the settings of the phone: permissions, battery. */
     void openSettings() {
         startActivity(
