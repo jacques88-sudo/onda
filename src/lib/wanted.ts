@@ -66,6 +66,10 @@ export function readShazam(text: string): Found | null {
   };
 }
 
+/** The list as other services read it: a song on each line. */
+export const asLines = (songs: readonly { artist: string; title: string }[]) =>
+  songs.map(({ artist, title }) => tidy([artist, title].filter(Boolean).join(" - "))).join("\n");
+
 /** Reads one line: "artist - title", a sentence from Shazam, or just some words. */
 export function readLine(line: string): Found | null {
   const said = readShazam(line);

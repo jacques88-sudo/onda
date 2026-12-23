@@ -49,6 +49,7 @@ const PAGES = [
   ["filtri", "/albums", tap(/^filtri/i)],
   ["novita", "/discover", (page) => page.getByText("Novità", { exact: true }).click()],
   ["da-avere", "/discover?tab=wanted"],
+  ["su-spotify", "/discover", tap(/^playlist su spotify/i)],
   ["playlist-nuova", "/playlists", tap(/^nuova$/i)],
   ["playlist-regole", "/playlists", tap(/nuova playlist intelligente/i)],
   ["playlist-aggiungi", "/playlists/p1", tap(/aggiungi brani/i)],

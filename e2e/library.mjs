@@ -44,6 +44,18 @@ const WORDS = [
 ];
 const DAY = 86_400_000;
 
+const suggestion = (id, artist) => ({
+  id,
+  title: `${WORDS[id % 10]} d'inverno`,
+  artist,
+  album: "Un altro disco",
+  cover: "",
+  seconds: 200,
+  because: ARTISTS[id % ARTISTS.length],
+  fresh: id % 3 > 0,
+  looked: true,
+});
+
 export function library(now) {
   const tracks = [];
   ARTISTS.forEach((artist, a) => {
@@ -95,11 +107,19 @@ export function library(now) {
     ],
     plays: ids.slice(0, 40).map((id, i) => ({ id, count: 40 - i, last_played: now - i * DAY })),
     history: ids.slice(0, 40).map((track_id, i) => ({ track_id, at: now - i * DAY })),
+    // The list of "Scopri" and the songs to have. Made long ago, it stays as no network answers.
+    discover: {
+      week: "2020-01-06",
+      songs: ARTISTS.map((artist, i) => suggestion(i + 1, `${artist} Junior`)),
+      saved: ARTISTS.slice(0, 5).map((artist, i) => suggestion(i + 101, `${artist} Senior`)),
+      proposed: [],
+      recentSeeds: [],
+    },
   };
 }
 
 /** Runs in the page: fills the storage the app has just created. */
-export async function fill({ tracks, playlists, plays, history }) {
+export async function fill({ tracks, playlists, plays, history, discover }) {
   const db = await new Promise((resolve, reject) => {
     const ask = indexedDB.open("onda");
     ask.onsuccess = () => resolve(ask.result);
@@ -135,7 +155,7 @@ export async function fill({ tracks, playlists, plays, history }) {
   const song = new Blob([wav], { type: "audio/wav" });
 
   const tx = db.transaction(
-    ["tracks", "files", "covers", "playlists", "plays", "history"],
+    ["tracks", "files", "covers", "playlists", "plays", "history", "settings"],
     "readwrite",
   );
   tracks.forEach((t) => tx.objectStore("tracks").put(t));
@@ -144,6 +164,7 @@ export async function fill({ tracks, playlists, plays, history }) {
   playlists.forEach((p) => tx.objectStore("playlists").put(p));
   plays.forEach((p) => tx.objectStore("plays").put(p));
   history.forEach((h) => tx.objectStore("history").add(h));
+  tx.objectStore("settings").put(discover, "discover");
   await new Promise((resolve, reject) => {
     tx.oncomplete = resolve;
     tx.onerror = () => reject(tx.error);

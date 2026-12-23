@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import type { Preview } from "@/components/discover/preview";
 import { SongRow } from "@/components/discover/SongRow";
+import { ToSpotify } from "@/components/discover/ToSpotify";
 import { EmptyState, ListSkeleton } from "@/components/PageParts";
 import { Button } from "@/components/ui/button";
 import {
@@ -72,6 +73,9 @@ export function Wanted({ preview }: { preview: Preview }) {
               {countLabel(songs.length)}. Quando li aggiungi alla libreria spariscono da soli.
             </p>
             {button}
+          </div>
+          <div className="mb-3">
+            <ToSpotify songs={songs} />
           </div>
           <ul className="grid gap-1">
             {songs.slice(0, limit).map((song) => (

@@ -4,6 +4,7 @@ import type { Suggestion } from "@/lib/discover";
 import type { Track } from "@/lib/music";
 import {
   addWanted,
+  asLines,
   lookUpWanted,
   ownedCheck,
   putLookedUp,
@@ -122,5 +123,12 @@ describe("Da avere", () => {
       looked: true,
     });
     expect(sourceOf("https://open.spotify.com/x")).toBe("spotify");
+  });
+
+  it("scrive l'elenco come lo rilegge", () => {
+    const songs = [song("Nina Simone", "Sinnerman"), song("Talk Talk", "It's My Life")];
+    const text = asLines([...songs, song("", "Solo\ntitolo")]);
+    expect(text).toBe("Nina Simone - Sinnerman\nTalk Talk - It's My Life\nSolo titolo");
+    expect(text.split("\n").slice(0, 2).map(readLine)).toEqual(songs);
   });
 });

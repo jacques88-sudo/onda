@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePreview, type Preview } from "@/components/discover/preview";
 import { Releases } from "@/components/discover/Releases";
 import { SongRow } from "@/components/discover/SongRow";
+import { ToSpotify } from "@/components/discover/ToSpotify";
 import { Wanted } from "@/components/discover/Wanted";
 import { EmptyState, ListSkeleton, Page, PageTitle } from "@/components/PageParts";
 import { Button } from "@/components/ui/button";
@@ -148,10 +149,11 @@ function SongsForYou({ preview }: { preview: Preview }) {
         />
       ) : songs.length > 0 ? (
         <>
-          <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-            <p className="text-sm text-muted-foreground">
-              Ogni lunedì trovi una lista nuova. Tocca la copertina per un assaggio di 30 secondi.
-            </p>
+          <p className="mb-3 text-sm text-muted-foreground">
+            Ogni lunedì trovi una lista nuova. Tocca la copertina per un assaggio di 30 secondi.
+          </p>
+          <div className="mb-3 flex flex-wrap gap-2">
+            <ToSpotify songs={songs} />
             <Button
               type="button"
               variant="secondary"
