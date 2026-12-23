@@ -68,7 +68,8 @@ const shot = (name) => {
 function screen() {
   for (let i = 0; i < 4; i++) {
     try {
-      sh("uiautomator dump /data/local/tmp/ui.xml");
+      // When it fails it says so quietly, and the picture of before would be read again.
+      sh("rm -f /data/local/tmp/ui.xml; uiautomator dump /data/local/tmp/ui.xml");
       return sh("cat /data/local/tmp/ui.xml");
     } catch {
       // The screen was still moving.

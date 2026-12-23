@@ -1,6 +1,7 @@
 package io.github.jacques88sudo.onda;
 
 import android.app.ActivityManager;
+import android.app.usage.UsageStatsManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -202,7 +203,7 @@ final class Playback {
         // Whoever presses a button decides, whatever was about to happen.
         wait++;
         awake.acquire(15_000);
-        if (!action.equals("play") || playing || !toFront()) {
+        if (!action.equals("play") || playing || !toFront(false)) {
             remote.press(action, value);
             return;
         }
@@ -218,11 +219,11 @@ final class Playback {
     /**
      * Ten minutes after a pause Android takes the service away from the foreground, and from
      * then on refuses the sound to whoever is out of sight: it has to go back there first.
-     * False if it was there already.
+     * False if it was there already. A sound just refused asks for it in any case.
      */
-    boolean toFront() {
+    boolean toFront(boolean refused) {
         PlaybackService service = PlaybackService.running;
-        if (service != null && service.inFront()) return false;
+        if (!refused && service != null && service.inFront()) return false;
         remote.note("Onda torna in primo piano prima di suonare");
         if (!PlaybackService.wake(context, PlaybackService.FRONT)) {
             remote.note("Android non lascia tornare Onda in primo piano");
@@ -317,6 +318,8 @@ final class Playback {
                 + process.importance
                 + "), batteria "
                 + (limited ? "con restrizioni" : free ? "senza restrizioni" : "ottimizzata")
+                + ", gruppo "
+                + context.getSystemService(UsageStatsManager.class).getAppStandbyBucket()
                 + ", risparmio energetico "
                 + (power.isPowerSaveMode() ? "acceso" : "spento")
                 + ", altri suoni "

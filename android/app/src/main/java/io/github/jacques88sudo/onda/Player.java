@@ -302,7 +302,7 @@ final class Player {
                         reopen(true);
                     } else {
                         note("play senza effetto, riprovo");
-                        playback.toFront();
+                        playback.toFront(true);
                         main.postDelayed(
                                 () -> {
                                     if (mine == presses && web != null && !playback.playing) {

@@ -30,8 +30,8 @@ export function BatteryNotice() {
         <div>
           <h2 className="font-bold">Il telefono limita Onda</h2>
           <p className="mt-1 text-sm text-pretty text-muted-foreground">
-            A schermo spento la musica può fermarsi e non ripartire. Apri le impostazioni, tocca
-            Batteria e scegli “Senza restrizioni”.
+            A schermo spento la musica può fermarsi e non ripartire. Apri le impostazioni e tocca
+            Batteria: scegli “Senza restrizioni”, oppure spegni la sospensione avanzata.
           </p>
         </div>
       </div>
