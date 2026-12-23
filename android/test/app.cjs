@@ -275,7 +275,7 @@ async function car(page, tracks) {
   await pretend("lost");
   await wait(3000);
   await pretend("found");
-  check("goes on after the pause of the car", await until(playing, 15));
+  check("goes on after the pause of the car", await until(playing, 40));
 
   const pid = () => sh(`pidof ${APP} || true`).trim();
   const kill = async () => {
@@ -302,7 +302,7 @@ async function car(page, tracks) {
   await wait(3000);
   check("quiet until the sound is there", !playing());
   sh(near);
-  const back = await until(playing, 45);
+  const back = await until(playing, 60);
   check("goes on by itself after being closed", back, `${song} -> ${session().about}`);
   check("with the same song", session().about === song);
   await wait(4000);
@@ -327,8 +327,12 @@ async function car(page, tracks) {
     await wait(1000);
   }
   check("the window joins the music", audible.every(Boolean), audible.join(" "));
-  check("and shows Onda", /Scaffale/.test(screen()));
   shot("13-joined");
+  sh("cmd media_session dispatch pause");
+  await wait(3000);
+  const shown = screen();
+  check("and shows Onda", /Scaffale/.test(shown), shown.length);
+  shot("14-later");
 }
 
 /** Opened for the first time, over and over: it must always answer at once. */

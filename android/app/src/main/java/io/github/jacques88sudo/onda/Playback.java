@@ -222,13 +222,24 @@ final class Playback {
         if (playing) return;
         awake.acquire(60_000);
         // The sound needs a moment to move over to the car.
+        goOnIn(name, 2000, 30);
+    }
+
+    /** Waits for the phone to be silent, unless another app is playing for good. */
+    private void goOnIn(String name, long pause, int tries) {
+        int mine = wait;
         later.postDelayed(
                 () -> {
-                    if (playing || !connected.equals(name) || audio.isMusicActive()) return;
+                    if (mine != wait || playing || !connected.equals(name)) return;
+                    if (!quiet()) {
+                        if (tries > 0) goOnIn(name, 1000, tries - 1);
+                        else remote.note("Bluetooth ricollegato, ma suona un'altra app");
+                        return;
+                    }
                     remote.note("stesso Bluetooth ricollegato, la musica riprende");
                     ask("play");
                 },
-                2000);
+                pause);
     }
 
     void lost(String name) {

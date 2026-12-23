@@ -1,7 +1,20 @@
 import { askForCar, isNative, meetsCar } from "@/lib/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArchiveRestore, BarChart3, Car, Check, ChevronDown, ChevronRight, ChevronUp, Copy, FileArchive, FolderSearch, HardDriveDownload, Sparkles } from "lucide-react";
+import {
+  ArchiveRestore,
+  BarChart3,
+  Car,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
+  Copy,
+  FileArchive,
+  FolderSearch,
+  HardDriveDownload,
+  Sparkles,
+} from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -32,9 +45,16 @@ export const Route = createFileRoute("/settings")({
   head: () => ({
     meta: [
       { title: "Impostazioni — Onda" },
-      { name: "description", content: "Backup e ripristino della libreria, pulizia, statistiche, suono e ordine della home di Onda." },
+      {
+        name: "description",
+        content:
+          "Backup e ripristino della libreria, pulizia, statistiche, suono e ordine della home di Onda.",
+      },
       { property: "og:title", content: "Impostazioni — Onda" },
-      { property: "og:description", content: "Metti al sicuro la tua libreria e regola il suono di Onda." },
+      {
+        property: "og:description",
+        content: "Metti al sicuro la tua libreria e regola il suono di Onda.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -44,7 +64,10 @@ export const Route = createFileRoute("/settings")({
 
 function Card({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className="mb-5 rounded-2xl border border-border bg-card p-4 sm:p-6">
+    <section
+      aria-label={title}
+      className="mb-5 rounded-2xl border border-border bg-card p-4 sm:p-6"
+    >
       <h2 className="text-xl font-bold">{title}</h2>
       <p className="mt-1 mb-5 text-sm text-pretty text-muted-foreground">{text}</p>
       {children}
@@ -80,7 +103,9 @@ function BigAction({
       {icon}
       <span className="grid gap-0.5">
         <span className="font-semibold">{title}</span>
-        <span className={cn("text-sm", tone === "primary" ? "opacity-85" : "text-muted-foreground")}>
+        <span
+          className={cn("text-sm", tone === "primary" ? "opacity-85" : "text-muted-foreground")}
+        >
           {text}
         </span>
       </span>
@@ -344,7 +369,9 @@ function HomeCard() {
               id={`home-${item.id}`}
               checked={item.visible}
               onCheckedChange={(visible) =>
-                void save(layout.map((other) => (other.id === item.id ? { ...other, visible } : other)))
+                void save(
+                  layout.map((other) => (other.id === item.id ? { ...other, visible } : other)),
+                )
               }
             />
           </li>
@@ -364,11 +391,16 @@ function LyricsCard() {
             Cerca i testi online
           </Label>
           <p className="mt-1 text-sm text-pretty text-muted-foreground">
-            Li prende da LRCLIB, un archivio gratuito, solo quando apri il testo. Dal telefono escono
-            titolo, artista, album e durata del brano, mai i file. I testi trovati restano salvati qui.
+            Li prende da LRCLIB, un archivio gratuito, solo quando apri il testo. Dal telefono
+            escono titolo, artista, album e durata del brano, mai i file. I testi trovati restano
+            salvati qui.
           </p>
         </div>
-        <Switch id="online-lyrics" checked={online} onCheckedChange={(value) => void setOnline(value)} />
+        <Switch
+          id="online-lyrics"
+          checked={online}
+          onCheckedChange={(value) => void setOnline(value)}
+        />
       </div>
     </Card>
   );
@@ -395,8 +427,8 @@ function CarCard() {
       ) : (
         <>
           <p className="text-sm text-pretty text-muted-foreground">
-            Il telefono ti chiederà il permesso per i dispositivi vicini. Serve solo a riconoscere la
-            tua macchina.
+            Il telefono ti chiederà il permesso per i dispositivi vicini. Serve solo a riconoscere
+            la tua macchina.
           </p>
           <Button className="justify-self-start" onClick={askForCar}>
             <Car /> Attiva
@@ -443,8 +475,18 @@ function SettingsPage() {
         <div className="grid gap-2">
           {(
             [
-              { to: "/cleanup", icon: Sparkles, title: "Pulizia della libreria", text: "Nomi scritti in più modi, brani senza anno o genere, possibili doppioni" },
-              { to: "/stats", icon: BarChart3, title: "Statistiche", text: "Artisti e album più ascoltati, tempo di ascolto e cronologia" },
+              {
+                to: "/cleanup",
+                icon: Sparkles,
+                title: "Pulizia della libreria",
+                text: "Nomi scritti in più modi, brani senza anno o genere, possibili doppioni",
+              },
+              {
+                to: "/stats",
+                icon: BarChart3,
+                title: "Statistiche",
+                text: "Artisti e album più ascoltati, tempo di ascolto e cronologia",
+              },
             ] as const
           ).map(({ to, icon: Icon, title, text }) => (
             <Link
