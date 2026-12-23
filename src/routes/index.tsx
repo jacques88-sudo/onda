@@ -84,8 +84,7 @@ function Home() {
   return <div className="home-screen">
     <Page>
       <header className="mb-6 pt-2">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">Tutto il tuo mondo musicale</p>
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Bentornato</h1>
+        <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">Bentornato</h1>
       </header>
       <BatteryNotice />
       <nav aria-label="Accessi rapidi" className="home-quick-grid">

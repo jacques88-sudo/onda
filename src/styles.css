@@ -529,3 +529,50 @@ button.album-tile { width: 100%; text-align: start; transition: opacity 0.2s; }
   .artist-tile { height: 140px; }
   .album-tiles { grid-auto-columns: 160px; margin-inline: 0; padding-inline: 2px; }
 }
+
+/* PROVA: aspetto senza riquadri */
+@media (prefers-color-scheme: dark) { :root {
+  --background: oklch(0.165 0.006 65); --card: oklch(0.225 0.008 65); --popover: oklch(0.255 0.009 65); --secondary: oklch(0.27 0.01 65);
+  --muted: oklch(0.25 0.009 65); --surface: oklch(0.23 0.008 65); --muted-foreground: oklch(0.74 0.012 75); --home-wash: oklch(0.25 0.045 65);
+} }
+.home-screen { background: linear-gradient(to bottom, var(--home-wash), var(--background) 320px); margin-top: -68px; padding-top: 68px; }
+@media (max-width: 767px) {
+  .mobile-library-header { background: none; border: 0; position: relative; z-index: 2; }
+  .mobile-library-header button { width: 44px; height: 44px; padding: 0; font-size: 0; background: none; box-shadow: none; color: var(--foreground); }
+  .mobile-library-header button svg { width: 22px; height: 22px; }
+  .mobile-library-header a[aria-label^="Apri"] { color: var(--foreground); }
+  main:has(.collection-hero) .mobile-library-header { display: none; }
+  .library-nav { border: 0; background: var(--background); backdrop-filter: none; }
+  .library-nav a[data-status="active"] { color: var(--foreground) !important; }
+  .library-nav a[data-status="active"] svg { color: var(--primary); }
+  .compact-player { margin: 0 8px; border: 0; outline: 1px solid var(--border); border-radius: 18px; background: var(--popover); box-shadow: 0 8px 24px -10px var(--shade-deep); }
+}
+.home-quick-grid { gap: 8px; }
+.home-quick-card { background: color-mix(in oklab, var(--foreground) 8%, transparent); border-radius: 12px; }
+.home-section h2 { font-size: 21px; }
+.media-card .rounded-lg, .favorite-art, .media-card > div { border-radius: 14px; }
+.library-page-title { border: 0; padding-bottom: 0; }
+.library-page .library-page-title h1 { font-size: 30px; }
+.library-page a.bg-card { background: none; padding: 6px 0; }
+.library-page a.bg-card .size-16 { width: 60px; height: 60px; }
+.library-page a.bg-card .shadow-glow { box-shadow: none; }
+.library-page a.bg-card .size-12.bg-secondary { width: 60px; height: 60px; }
+.library-page a.bg-card .size-12.bg-secondary svg { width: 24px; height: 24px; }
+.track-cards { gap: 2px; }
+.track-cards > li { border: 0; background: none; border-radius: 12px; padding: 2px 0; margin-inline: -8px; }
+@media (max-width: 639px) {
+  .collection-hero { position: relative; }
+  .hero-banner { height: 412px; border-radius: 0; background: none; }
+  .hero-banner-art { mask-image: linear-gradient(black 45%, transparent); }
+  .collection-hero h1 { position: relative; margin-top: -64px; padding-right: 0; font-size: 36px; font-weight: 700; line-height: 1.05; }
+  .hero-badge { display: none; }
+  .library-page .collection-hero button.bg-brand { order: 3; width: 60px; height: 60px; padding: 0; font-size: 0; margin-left: auto; }
+  .library-page .collection-hero button.bg-brand svg { width: 26px; height: 26px; }
+  .collection-hero > div:last-child { flex-wrap: nowrap; }
+  .collection-hero > div:last-child > div { display: contents; }
+  .library-page .collection-hero > div:last-child button:not(.bg-brand) { background: color-mix(in oklab, var(--foreground) 8%, transparent); height: 44px; padding-inline: 16px; font-size: 14px; }
+}
+.player-tint { opacity: 1; }
+.home-screen .library-page { padding-top: 4px; }
+.player-tint { transform: scale(1.15); filter: blur(24px) saturate(1.5) brightness(1.2); }
+@media (prefers-color-scheme: light) { .player-tint { filter: saturate(1.3); } }

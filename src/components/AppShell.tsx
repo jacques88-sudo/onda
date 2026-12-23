@@ -35,13 +35,10 @@ const NAV = [
 export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <span className="flex size-9 items-center justify-center rounded-xl bg-brand shadow-glow">
-        <svg viewBox="0 0 24 24" aria-hidden className="size-5 text-primary-foreground">
-          <g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-            <path d="M4 10v4M8 7.5v9M12 4.5v15M16 8.5v7M20 10.5v3" />
-          </g>
-        </svg>
-      </span>
+      <svg viewBox="0 60 512 400" aria-hidden className="h-7 w-9 text-primary">
+        <path d="M-10 416C62 416 92 372 92 262A164 164 0 0 1 420 262A123 123 0 0 1 174 262A82 82 0 0 1 338 262" fill="none" stroke="currentColor" strokeWidth="46" strokeLinecap="round" />
+        <circle cx="256" cy="262" r="27" fill="currentColor" />
+      </svg>
       <span className="font-display text-2xl font-bold tracking-tight">Onda</span>
     </span>
   );

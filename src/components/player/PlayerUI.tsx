@@ -627,7 +627,7 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
       )}
       <div
         aria-hidden
-        className="absolute inset-0 bg-linear-to-b from-background/30 via-background/70 to-background"
+        className="absolute inset-0 bg-linear-to-b from-transparent via-background/30 to-background/90"
       />
 
       <div className="pt-safe pb-safe relative mx-auto flex size-full max-w-md flex-col px-6">
@@ -647,7 +647,7 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
             <ChevronDown className="size-6!" />
           </Button>
           {showQueue ? (
-            <p className="truncate text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            <p className="truncate text-center text-sm font-medium text-muted-foreground">
               Coda
             </p>
           ) : (
@@ -656,7 +656,7 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
               params={{ album: albumIdOf(current) }}
               onClick={onClose}
               aria-label={`Apri l'album ${albumOf(current)}`}
-              className="truncate rounded text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+              className="truncate rounded text-center text-sm font-medium text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             >
               {albumOf(current)}
             </Link>
