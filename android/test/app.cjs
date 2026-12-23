@@ -584,6 +584,75 @@ async function published() {
   check("published: shows the library", shown);
 }
 
+/** Songs of others, heard inside the page with YouTube's own player. */
+async function youtube(page, tracks) {
+  await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
+  for (let i = 0; i < 90 && (await tracks(page)).length < 40; i++) await wait(1000);
+  page.on("frameattached", (f) => log("FRAME", f.url()));
+  page.on("framenavigated", (f) => log("FRAME TO", f.url().slice(0, 200)));
+  const own = await page.evaluate(async () => {
+    const db = await new Promise((r) => {
+      const open = indexedDB.open("onda");
+      open.onsuccess = () => r(open.result);
+    });
+    const monday = new Date();
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    const two = (n) => String(n).padStart(2, "0");
+    const week = `${monday.getFullYear()}-${two(monday.getMonth() + 1)}-${two(monday.getDate())}`;
+    const ids = ["jNQXAC9IVRw", "M7lc1UVf-VE", "aqz-KE-bpKQ"];
+    const songs = ids.map((id, i) => ({
+      id: 3135556 + i, title: `Video ${i}`, artist: "Prova", album: "A", cover: "", seconds: 200,
+      because: "x", fresh: true,
+    }));
+    const tx = db.transaction("settings", "readwrite");
+    const store = tx.objectStore("settings");
+    store.put({ week, songs, saved: songs, proposed: [], recentSeeds: [] }, "discover");
+    store.put("prova", "youtube-key");
+    store.put(
+      Object.fromEntries(ids.map((id, i) => [`prova|video ${i}`, { id, at: Date.now() }])),
+      "youtube-videos",
+    );
+    await new Promise((r) => (tx.oncomplete = r));
+    return week;
+  });
+  log("week", own);
+  await page.evaluate(() => location.assign("/onda/discover?tab=wanted"));
+  await wait(6000);
+  const at = () =>
+    page
+      .getByRole("region", { name: "Ascolto della lista" })
+      .innerText({ timeout: 3000 })
+      .catch((e) => `none ${e.message.slice(0, 80)}`);
+  await page.getByRole("button", { name: "Ascolta tutti" }).tap();
+  for (let i = 0; i < 24; i++) {
+    await wait(3000);
+    const inside = [];
+    for (const f of page.frames().filter((f) => /youtube/.test(f.url())))
+      inside.push(
+        await Promise.race([
+          f
+            .evaluate(() => {
+              const v = document.querySelector("video");
+              return `${v ? `${v.currentTime.toFixed(1)} paused ${v.paused}` : "no video"} | ${document.querySelector(".ytp-error")?.textContent ?? ""} | ${document.referrer}`;
+            })
+            .catch((e) => e.message.slice(0, 100)),
+          wait(2000).then(() => "late"),
+        ]),
+      );
+    log(i * 3, (await at()).replace(/\s+/g, " "), "::", inside.join(" ; "));
+    if ([1, 3, 6, 10, 16, 22].includes(i)) shot(`y-${i}`);
+  }
+  sh("input keyevent 3");
+  await wait(4000);
+  sh(`am start -W -n ${APP}/.MainActivity`);
+  await wait(3000);
+  log("after home", (await at()).replace(/\s+/g, " "), await page.getByRole("button", { name: "Riprendi" }).count());
+  shot("y-home");
+  await page.getByRole("button", { name: "Riprendi" }).tap().catch((e) => log(e.message.slice(0, 100)));
+  await wait(5000);
+  shot("y-again");
+}
+
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   if (part === "published") return published();
@@ -625,6 +694,7 @@ async function published() {
   if (part === "starts") return starts();
   let page = await start();
   if (part === "long") return long(page, tracks);
+  if (part === "youtube") return youtube(page, tracks);
   if (part === "car") return car(page, tracks);
   if (part === "speaker") return speaker(page, tracks, reopen);
   if (part === "restricted" || part === "saver") return speaker(page, tracks, reopen, part);

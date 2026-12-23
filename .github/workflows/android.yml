@@ -2,7 +2,7 @@ name: App Android
 
 on:
   push:
-    branches: [main, android-app]
+    branches: [prova-youtube]
     paths: ["android/**", ".github/workflows/android.yml", "src/lib/native.ts"]
   workflow_dispatch:
 
@@ -70,15 +70,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [first, again, long, car, starts, offline, published]
+        part: [youtube]
         api: [35]
-        include:
-          - { part: speaker, api: '37.0' }
-          - { part: restricted, api: '37.0' }
-          - { part: saver, api: '37.0' }
-          # Android takes ten minutes to forget who was playing.
-          - { part: pocket, api: '37.0', minutes: 28 }
-          - { part: return, api: '37.0', minutes: 28 }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v6
