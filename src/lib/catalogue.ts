@@ -46,6 +46,9 @@ export function deezer(path: string): Promise<unknown> {
     const answer = await jsonp(url);
     await new Promise((done) => setTimeout(done, 130));
     if (typeof answer === "object" && answer !== null && "error" in answer) {
+      // Too many questions, or busy: this one is worth asking again later.
+      const { code } = answer.error as { code?: number };
+      if (code === 4 || code === 700) throw new Error("deezer busy");
       throw new RefusedError("deezer refused");
     }
     return answer;

@@ -7,6 +7,9 @@ import { usePlayer } from "@/components/player/PlayerProvider";
 /** Plays the 30 second taste of one song at a time, with the listener's own music paused. */
 export function usePreview() {
   const player = usePlayer();
+  // Rows are not drawn again at every change, so what they hold must read the player as it is now.
+  const latest = useRef(player);
+  latest.current = player;
   const audio = useRef<HTMLAudioElement | null>(null);
   const [state, setState] = useState<{ id: string; loading: boolean } | null>(null);
   const wanted = useRef<string | null>(null);
@@ -28,7 +31,7 @@ export function usePreview() {
       return;
     }
     audio.current?.pause();
-    if (player.playing) player.toggle();
+    if (latest.current.playing) latest.current.toggle();
     wanted.current = id;
     setState({ id, loading: true });
     try {

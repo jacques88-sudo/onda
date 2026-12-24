@@ -6,6 +6,7 @@ import {
   MoreVertical,
   ThumbsDown,
 } from "lucide-react";
+import { memo } from "react";
 
 import { PreviewCover, type Preview } from "@/components/discover/preview";
 import { Button } from "@/components/ui/button";
@@ -17,15 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { previewUrl, type Suggestion } from "@/lib/discover";
 
-/** A song the listener does not have, with a taste of it and where to find it. */
-export function SongRow({
-  song,
-  note,
-  saved,
-  preview,
-  onToggle,
-  onDismiss,
-}: {
+interface RowProps {
   song: Suggestion;
   note: string;
   /** True when it is in "Da avere". */
@@ -33,7 +26,32 @@ export function SongRow({
   preview: Preview;
   onToggle: () => void;
   onDismiss?: () => void;
-}) {
+}
+
+const idOf = (song: Suggestion) => `song-${song.id}`;
+const SHOWN = ["id", "title", "artist", "album", "cover"] as const;
+
+/** Whether a row would look the same: a long list is saved many times while it fills in. */
+function sameRow(a: RowProps, b: RowProps): boolean {
+  const heard = ({ song, preview }: RowProps) =>
+    preview.state?.id === idOf(song) ? preview.state : null;
+  return (
+    a.note === b.note &&
+    a.saved === b.saved &&
+    heard(a) === heard(b) &&
+    SHOWN.every((field) => a.song[field] === b.song[field])
+  );
+}
+
+/** A song the listener does not have, with a taste of it and where to find it. */
+export const SongRow = memo(function SongRow({
+  song,
+  note,
+  saved,
+  preview,
+  onToggle,
+  onDismiss,
+}: RowProps) {
   const words = encodeURIComponent(`${song.artist} ${song.title}`.trim());
   const places = [
     ["YouTube", `https://www.youtube.com/results?search_query=${words}`],
@@ -46,10 +64,10 @@ export function SongRow({
     ],
   ] as const;
   return (
-    <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl p-2 hover:bg-accent/60">
+    <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl p-2 [contain-intrinsic-size:auto_6rem] [content-visibility:auto] hover:bg-accent/60">
       <PreviewCover
         preview={preview}
-        id={`song-${song.id}`}
+        id={idOf(song)}
         find={song.id > 0 ? () => previewUrl(song.id) : null}
         cover={song.cover}
         title={song.title}
@@ -110,4 +128,4 @@ export function SongRow({
       </div>
     </li>
   );
-}
+}, sameRow);

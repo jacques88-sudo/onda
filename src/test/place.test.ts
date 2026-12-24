@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import type { Suggestion } from "@/lib/discover";
-import { addWanted, placeSong } from "@/lib/wanted";
+import type { Track } from "@/lib/music";
+import { addWanted, ownedCheck, placeSong } from "@/lib/wanted";
 
 const song = { id: 5, title: "Lady (Hear Me Tonight)", artist: "Modjo", album: "Hits 2000" };
 const row = (album: number, title = "Lady (Hear Me Tonight)", artist = "Modjo") => ({
@@ -37,6 +38,17 @@ describe("l'album di una canzone", () => {
     const single = await placeSong(song as Suggestion, catalogue([row(1), row(3)]));
     expect(single.album).toBe("Lady (Hear Me Tonight)");
     expect((await placeSong(song as Suggestion, catalogue([]))).album).toBe("Hits 2000");
+  });
+  it("chi ha solo un remix non ha il brano, anche se si chiama Edit", () => {
+    const has = (title: string) =>
+      ownedCheck([{ artist: "Enya", title } as Track])({ artist: "Enya", title: "Only Time" });
+    expect(["Only Time (Remix)", "Only Time (Vijay & Sofia Edit)"].map(has)).toEqual([
+      false,
+      false,
+    ]);
+    expect(
+      ["Only Time (Radio Edit)", 'Only Time (7" edit)', "Only Time - Original Mix"].map(has),
+    ).toEqual([true, true, true]);
   });
   it("scritto da chi manda l'elenco non si cerca più", () => {
     const found = [{ artist: "Modjo", title: "Chillin'", album: "Modjo" }];

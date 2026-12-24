@@ -19,7 +19,16 @@ export interface Found {
 /** Without brackets, "- 2011 Remaster" and "feat."; names in other alphabets stay as they are. */
 const plain = (text: string) => songKey("", text).slice(1) || text.trim().toLowerCase();
 const holds = (text: string, part: string) => part !== "" && ` ${text} `.includes(` ${part} `);
-const isRemix = (title: string) => /remix/i.test(title);
+/** "Radio Edit" and "Original Mix" are the song itself; "Somebody's Edit" is a remix. */
+const SAME_SONG =
+  /^(radio|single|album|original|extended|video|short|full|club|dance|pop|stereo|mono|basic|main|ultimate|chr|inch|\d+)$/;
+const isRemix = (title: string) =>
+  /remix|bootleg|rework/i.test(title) ||
+  [...title.matchAll(/(?:[([]|\s-\s)([^()[\]]*)\b(?:edit|mix)\b/gi)].some(([, by]) =>
+    norm(by ?? "")
+      .split(" ")
+      .some((word) => word !== "" && !SAME_SONG.test(word)),
+  );
 
 type Named = Pick<Found, "artist" | "title">;
 
@@ -251,7 +260,7 @@ export function addWanted(
         id: --id,
         title: song.title,
         artist: song.artist,
-        album: song.album,
+        album: plainAlbum(song.album),
         cover: "",
         seconds: 0,
         because: "",
@@ -296,11 +305,14 @@ export async function lookUpWanted(
     if (!best || left < best.left) best = { left, row, artist };
   }
   if (!best) return { ...song, looked: true };
+  const title = str(best.row["title"]);
   const album = (best.row["album"] ?? {}) as Record<string, unknown>;
   return {
     ...song,
     id: best.row["id"] as number,
-    title: str(best.row["title"]),
+    // The same song written shorter is easier to read than "… - 2010 Remastered Version".
+    title:
+      plain(song.title) === plain(title) && title.length > song.title.length ? song.title : title,
     artist: best.artist,
     album: (song.placed && song.album) || str(album["title"]) || song.album,
     cover: str(album["cover_medium"]),

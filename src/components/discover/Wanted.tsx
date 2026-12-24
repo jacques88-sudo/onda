@@ -1,5 +1,13 @@
 import { BookmarkPlus, FileUp, Loader2, Plus } from "lucide-react";
-import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import { toast } from "sonner";
 
 import { ListenAllButton, ListenAllPanel, useListenAll } from "@/components/discover/ListenAll";
@@ -7,6 +15,7 @@ import type { Preview } from "@/components/discover/preview";
 import { SongRow } from "@/components/discover/SongRow";
 import { ToSpotify } from "@/components/discover/ToSpotify";
 import { EmptyState, ListSkeleton } from "@/components/PageParts";
+import { SearchField } from "@/components/SearchField";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,12 +28,15 @@ import {
 import { Label } from "@/components/ui/label";
 import { readHanded, useWanted } from "@/hooks/use-wanted";
 import type { Suggestion } from "@/lib/discover";
+import { norm } from "@/lib/lookup";
 import { countLabel } from "@/lib/music";
 import { canReceive } from "@/lib/native";
 import { readListFile, sourceOf, type Found } from "@/lib/wanted";
 
-/** Songs shown at first; the others are behind a button. */
+/** Songs drawn at first; the others come while scrolling. */
 const PAGE = 60;
+/** With fewer songs than these there is no need to look for one. */
+const FEW = 20;
 
 const FROM = { shazam: "Da Shazam", spotify: "Da Spotify", list: "Da un elenco" } as const;
 const noteOf = (song: Suggestion) => (song.from ? FROM[song.from] : "Da Scopri");
@@ -34,6 +46,31 @@ export function Wanted({ preview }: { preview: Preview }) {
   const listening = useListenAll(preview);
   const [adding, setAdding] = useState(false);
   const [limit, setLimit] = useState(PAGE);
+  const [q, setQ] = useState("");
+  const wanted = useDeferredValue(norm(q));
+  const found = useMemo(() => {
+    const words = wanted.split(" ").filter(Boolean);
+    if (words.length === 0) return songs;
+    return songs.filter((song) => {
+      const text = norm(`${song.artist} ${song.title} ${song.album}`);
+      return words.every((word) => text.includes(word));
+    });
+  }, [songs, wanted]);
+
+  const more = useRef<HTMLDivElement>(null);
+  const total = found.length;
+  useEffect(() => {
+    const node = more.current;
+    if (!node || limit >= total) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setLimit((n) => n + PAGE);
+      },
+      { rootMargin: "800px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [limit, total]);
 
   const remove = (song: Suggestion) => {
     let place = 0;
@@ -78,11 +115,17 @@ export function Wanted({ preview }: { preview: Preview }) {
             {button}
           </div>
           <div className="mb-3 flex flex-wrap gap-2">
-            <ListenAllButton listening={listening} songs={songs} />
-            <ToSpotify songs={songs} />
+            <ListenAllButton listening={listening} songs={found} />
+            <ToSpotify songs={found} />
           </div>
+          {(songs.length > FEW || q) && (
+            <SearchField value={q} onChange={setQ} label="Cerca in Da avere" />
+          )}
+          <p aria-live="polite" className="mb-2 px-1 text-sm text-muted-foreground empty:hidden">
+            {wanted && (total > 0 ? countLabel(total) : "Nessun brano trovato.")}
+          </p>
           <ul className="grid gap-1">
-            {songs.slice(0, limit).map((song) => (
+            {found.slice(0, limit).map((song) => (
               <SongRow
                 key={song.id}
                 song={song}
@@ -93,16 +136,7 @@ export function Wanted({ preview }: { preview: Preview }) {
               />
             ))}
           </ul>
-          {songs.length > limit && (
-            <Button
-              type="button"
-              variant="secondary"
-              className="mt-4 w-full rounded-full"
-              onClick={() => setLimit(limit + PAGE)}
-            >
-              Mostra altri brani
-            </Button>
-          )}
+          {total > limit && <div ref={more} aria-hidden className="h-1" />}
         </>
       )}
       <AddDialog open={adding} onClose={() => setAdding(false)} add={add} />
