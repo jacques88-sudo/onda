@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
 
 import { useOnline, useTracks } from "@/hooks/use-library";
@@ -13,7 +13,14 @@ import {
 } from "@/lib/discover";
 import { deezer } from "@/lib/catalogue";
 import { getSetting, setSetting } from "@/lib/db";
-import { fetchHanded, HANDED, normalizeHanded, notHanded } from "@/lib/handed";
+import {
+  fetchHanded,
+  HANDED,
+  normalizeHanded,
+  notHanded,
+  takeBack,
+  withoutRemix,
+} from "@/lib/handed";
 import { str } from "@/lib/lookup";
 import { countLabel } from "@/lib/music";
 import { isNative, readSongPage, takeShared } from "@/lib/native";
@@ -167,6 +174,8 @@ export function useWantedInbox(): void {
   }, [ready, add, navigate]);
 
   const filled = ready && tracks.length > 0;
+  const library = useRef(tracks);
+  library.current = tracks;
   useEffect(() => {
     if (!isNative || !filled) return;
     const receive = async () => {
@@ -175,11 +184,13 @@ export function useWantedInbox(): void {
       receiving = true;
       try {
         const list = await fetchHanded();
-        if (list.length === 0) return;
+        if (list.songs.length === 0) return;
         listRead = Date.now();
         const next = notHanded(list, normalizeHanded(await getSetting(HANDED)));
-        if (next.songs.length === 0) return;
-        await add(next.songs, "shazam", true);
+        if (next.withdrawn.length > 0) await change((saved) => takeBack(saved, next.withdrawn));
+        const isOwned = ownedCheck(library.current);
+        const songs = next.songs.filter((song) => !isOwned(withoutRemix(song)));
+        if (songs.length > 0) await add(songs, "shazam", true);
         await setSetting(HANDED, next.handed);
       } catch {
         // Not remembered as handed over: they come the next time.
@@ -195,7 +206,7 @@ export function useWantedInbox(): void {
       window.removeEventListener("online", onLook);
       document.removeEventListener("visibilitychange", onLook);
     };
-  }, [filled, add]);
+  }, [filled, add, change]);
 
   const waiting = ready ? toLookUp(discover.saved) : [];
   const due = online && waiting.length > 0;
