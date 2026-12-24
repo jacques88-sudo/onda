@@ -1,48 +1,21 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 1.3 MB/s (8358447 bytes in 6.018s)
+ls: /sdcard/Music: No such file or directory
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 33.4 MB/s (8358447 bytes in 0.239s)
+adb: error: failed to read copy response: EOF
+not ready Command failed: adb push /tmp/Music /sdcard/
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
+/tmp/Music/: 40 files pushed, 0 skipped. 1.5 MB/s (8358447 bytes in 5.234s)
+not ready spawnSync adb ETIMEDOUT
+/tmp/Music/: 40 files pushed, 0 skipped. 4.3 MB/s (8358447 bytes in 1.842s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
-week 2026-12-21
-FRAME TO http://localhost:8123/onda/discover?tab=wanted
-FRAME TO http://localhost:8123/onda/discover?tab=wanted
-FRAME 
-FRAME TO about:blank
-FRAME TO https://www.youtube.com/embed/jNQXAC9IVRw?autoplay=1&playsinline=1&rel=0&origin=http%3A%2F%2Flocalhost%3A8123&enablejsapi=1&widgetid=1&forigin=http%3A%2F%2Flocalhost%3A8123%2Fonda%2Fdiscover%3Ftab%3Dw
-CONSOLE YT {"event":"initialDelivery","info":{"apiInterface":["cueVideoById","loadVideoById","cueVideoByUrl","loadVideoByUrl","playVideo","pauseVideo","stopVideo","clearVideo","getVideoBytesL
-FRAME 
-FRAME TO about:blank
-0 Video 0 Prova 1 di 3 :: 0.0 paused true |  "" | http://localhost:8123/
-3 Video 0 Prova 1 di 3 :: 0.0 paused true |  "" | http://localhost:8123/
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 10.7 MB/s (193033 bytes in 0.017s)
-CONSOLE Failed to load resource: the server responded with a status of 403 ()
-6 Video 0 Prova 1 di 3 :: 0.0 paused true |  "" | http://localhost:8123/
-9 Video 0 Prova 1 di 3 :: 0.0 paused true |  "" | http://localhost:8123/
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 174.3 MB/s (193007 bytes in 0.001s)
-titles 1 [
-  'I brani che vorresti nella tua libreria',
-  'Video 0',
-  'Prova',
-  '1 di 3',
-  '3 brani. Quando li aggiungi alla libreria spariscono da soli.',
-  'Video 0',
-  'Prova',
-  'Da Scopri',
-  'Video 1',
-  'Prova',
-  'Da Scopri',
-  'Video 2',
-  'Prova',
-  'Da Scopri'
-]
-CONSOLE Failed to load resource: the server responded with a status of 403 ()
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 121.9 MB/s (188275 bytes in 0.001s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 18.8 MB/s (161545 bytes in 0.008s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 152.0 MB/s (155343 bytes in 0.001s)
-FRAME TO http://localhost:8123/onda/albums
-FRAME TO http://localhost:8123/onda/albums
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 27.5 MB/s (188433 bytes in 0.007s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 28.0 MB/s (188433 bytes in 0.006s)
-FRAME TO http://localhost:8123/onda/discover?tab=wanted
-FRAME TO http://localhost:8123/onda/discover?tab=wanted
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 170.5 MB/s (210830 bytes in 0.001s)
-ALL GOOD
+STOPPED page.evaluate: Target page, context or browser has been closed
+    at tracks (/home/runner/work/onda/onda/android/test/app.cjs:671:10)
+    at youtube (/home/runner/work/onda/onda/android/test/app.cjs:590:36)
+adb: device offline
+no picture stopped-youtube Command failed: adb shell screencap -p /data/local/tmp/s.png
+adb: device offline
+
+- waiting for device -
+1 FAILED
