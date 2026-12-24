@@ -11,11 +11,13 @@ export const HANDED = "handed-songs";
 
 export interface HandedList {
   songs: Found[];
+  /** Asked for by the listener, who has only a version that is not the right one. */
+  anyway: Found[];
   /** Songs handed over by mistake, to be taken back once. */
   withdrawn: Found[];
 }
 
-const EMPTY: HandedList = { songs: [], withdrawn: [] };
+const EMPTY: HandedList = { songs: [], anyway: [], withdrawn: [] };
 
 const readSongs = (value: unknown, key: string): Found[] =>
   rows(value, key).flatMap((s) => {
@@ -26,6 +28,8 @@ const readSongs = (value: unknown, key: string): Found[] =>
 
 export const readHandedList = (value: unknown): HandedList => ({
   songs: readSongs(value, "songs"),
+  // Apart from the others: earlier versions of Onda would drop them as already owned, for good.
+  anyway: readSongs(value, "anyway"),
   withdrawn: readSongs(value, "withdrawn"),
 });
 
@@ -44,7 +48,9 @@ export function notHanded(
   const fresh = (mark: string) => !known.has(mark) && known.add(mark) !== undefined;
   // Remembered apart: once taken back, the listener may still put the song in by hand.
   const withdrawn = list.withdrawn.filter((song) => fresh(`withdrawn|${keyOf(song)}`));
-  return { songs: list.songs.filter((song) => fresh(keyOf(song))), withdrawn, handed: [...known] };
+  const songs = list.songs.filter((song) => fresh(keyOf(song)));
+  const anyway = list.anyway.filter((song) => fresh(`anyway|${keyOf(song)}`));
+  return { songs, anyway, withdrawn, handed: [...known] };
 }
 
 /** The list without the songs taken back. */

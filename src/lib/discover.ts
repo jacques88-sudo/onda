@@ -28,6 +28,11 @@ export interface Suggestion {
   looked?: boolean;
   /** True once its album is the one it came out with, or the best that could be found. */
   placed?: boolean;
+  /**
+   * Asked for although the library has another version: the tracks there were then, by id, with
+   * their seconds. Only a different one counts as the song having arrived.
+   */
+  despite?: Record<string, number>;
 }
 
 export interface DiscoverState {
@@ -83,6 +88,15 @@ function readSuggestions(value: unknown): Suggestion[] {
         ...(SOURCES.has(str(v["from"])) ? { from: str(v["from"]) as WantedSource } : {}),
         ...(v["looked"] === true ? { looked: true } : {}),
         ...(v["placed"] === true ? { placed: true } : {}),
+        ...(isRecord(v["despite"])
+          ? {
+              despite: Object.fromEntries(
+                Object.entries(v["despite"]).filter(
+                  (e): e is [string, number] => typeof e[1] === "number",
+                ),
+              ),
+            }
+          : {}),
       },
     ];
   });

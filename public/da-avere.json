@@ -31,6 +31,11 @@
     { "artist": "Commodores", "title": "Easy" },
     { "artist": "2Pac", "title": "California Love" }
   ],
+  "anyway": [
+    { "artist": "Tom Jones", "title": "It's Not Unusual", "album": "Along Came Jones" },
+    { "artist": "Shania Twain", "title": "That Don't Impress Me Much", "album": "Come On Over" },
+    { "artist": "Level 42", "title": "Running in the Family", "album": "Running in the Family" }
+  ],
   "withdrawn": [
     { "artist": "Tiziano Ferro", "title": "Rojo Relativo" },
     { "artist": "The Blues Brothers", "title": "Think" },

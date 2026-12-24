@@ -12,6 +12,8 @@ export interface Found {
   /** Empty when a line does not say who sings. */
   artist: string;
   album: string;
+  /** Set for a song asked for in place of a version in the library: see Suggestion. */
+  despite?: Record<string, number>;
 }
 
 /* ---------- songs the listener already has ---------- */
@@ -32,26 +34,49 @@ const isRemix = (title: string) =>
 
 type Named = Pick<Found, "artist" | "title">;
 
-/** Tells whether a song is in the library, even when one of its several singers is missing. */
-export function ownedCheck(tracks: readonly Track[]): (song: Named) => boolean {
-  const byTitle = new Map<string, { artist: string; remix: boolean }[]>();
-  for (const { title, artist } of tracks) {
-    const key = plain(title);
+/** The tracks of the library that are a song, even when one of its several singers is missing. */
+export function versionsIn(tracks: readonly Track[]): (song: Named) => Track[] {
+  const byTitle = new Map<string, { artist: string; remix: boolean; track: Track }[]>();
+  for (const track of tracks) {
+    const key = plain(track.title);
     const list = byTitle.get(key) ?? [];
-    list.push({ artist: plain(artist), remix: isRemix(title) });
+    list.push({ artist: plain(track.artist), remix: isRemix(track.title), track });
     byTitle.set(key, list);
   }
-  const has = (title: string, artist: string) => {
+  const all = (title: string, artist: string) => {
     const singer = plain(artist);
-    return !!byTitle
-      .get(plain(title))
-      ?.some(
+    return (byTitle.get(plain(title)) ?? [])
+      .filter(
         (t) => t.remix === isRemix(title) && (holds(singer, t.artist) || holds(t.artist, singer)),
-      );
+      )
+      .map((t) => t.track);
   };
   // A list may say "title - artist" as well as "artist - title".
-  return ({ title, artist }) => artist !== "" && (has(title, artist) || has(artist, title));
+  return ({ title, artist }) =>
+    artist === "" ? [] : [...new Set([...all(title, artist), ...all(artist, title)])];
 }
+
+/** Seconds of difference between two readings of the same recording. */
+const SAME_LENGTH = 2;
+
+/** Tells whether a song is in the library, leaving out the versions it is meant to replace. */
+export function ownedCheck(
+  tracks: readonly Track[],
+): (song: Named & Pick<Suggestion, "despite">) => boolean {
+  const versions = versionsIn(tracks);
+  return (song) =>
+    versions(song).some((track) => {
+      const before = song.despite?.[track.id];
+      // The right file put in the place of the wrong one is still the same track.
+      return before === undefined || Math.abs(track.duration_seconds - before) > SAME_LENGTH;
+    });
+}
+
+/** The song as asked for although these versions of it are in the library. */
+export const insteadOf = (song: Found, versions: readonly Track[]): Found =>
+  versions.length === 0
+    ? song
+    : { ...song, despite: Object.fromEntries(versions.map((t) => [t.id, t.duration_seconds])) };
 
 /* ---------- reading what the listener hands over ---------- */
 
@@ -241,18 +266,22 @@ export interface Added {
 export function addWanted(
   saved: readonly Suggestion[],
   songs: readonly Found[],
-  isOwned: (song: Named) => boolean,
+  isOwned: (song: Found) => boolean,
   from: WantedSource,
 ): Added {
   const keys = new Set(saved.map((s) => songKey(s.artist, s.title)));
   let id = Math.min(0, ...saved.map((s) => s.id));
   const result: Added = { saved: [], added: 0, owned: 0, known: 0 };
+  /** Songs already in the list, now asked for in place of a version in the library. */
+  const asked = new Map<string, Suggestion["despite"]>();
   for (const song of songs) {
     const key = songKey(song.artist, song.title);
     if (isOwned(song)) result.owned++;
     // Names in other alphabets leave nothing to compare: better twice than lost.
-    else if (key !== "|" && keys.has(key)) result.known++;
-    else {
+    else if (key !== "|" && keys.has(key)) {
+      result.known++;
+      if (song.despite) asked.set(key, song.despite);
+    } else {
       keys.add(key);
       result.added++;
       result.saved.push({
@@ -268,10 +297,14 @@ export function addWanted(
         from,
         // Who wrote the album down knows it better than the catalogue.
         ...(song.album ? { placed: true } : {}),
+        ...(song.despite ? { despite: song.despite } : {}),
       });
     }
   }
-  result.saved.push(...saved);
+  for (const song of saved) {
+    const despite = asked.get(songKey(song.artist, song.title));
+    result.saved.push(despite ? { ...song, despite } : song);
+  }
   return result;
 }
 

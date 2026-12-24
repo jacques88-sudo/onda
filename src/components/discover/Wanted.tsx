@@ -39,7 +39,8 @@ const PAGE = 60;
 const FEW = 20;
 
 const FROM = { shazam: "Da Shazam", spotify: "Da Spotify", list: "Da un elenco" } as const;
-const noteOf = (song: Suggestion) => (song.from ? FROM[song.from] : "Da Scopri");
+const noteOf = (song: Suggestion) =>
+  song.despite ? "Al posto di quella che hai" : song.from ? FROM[song.from] : "Da Scopri";
 
 export function Wanted({ preview }: { preview: Preview }) {
   const { songs, ready, change, add } = useWanted();

@@ -26,6 +26,7 @@ import { countLabel } from "@/lib/music";
 import { isNative, readSongPage, takeShared } from "@/lib/native";
 import {
   addWanted,
+  insteadOf,
   linksOf,
   lookUpWanted,
   ownedCheck,
@@ -36,6 +37,7 @@ import {
   readShazam,
   sourceOf,
   toLookUp,
+  versionsIn,
   type Found,
 } from "@/lib/wanted";
 
@@ -208,6 +210,9 @@ export function useWantedInbox(): void {
         const isOwned = ownedCheck(library.current);
         const songs = next.songs.filter((song) => !isOwned(withoutRemix(song)));
         if (songs.length > 0) await add(songs, "shazam", true);
+        const versions = versionsIn(library.current);
+        const anyway = next.anyway.map((song) => insteadOf(song, versions(song)));
+        if (anyway.length > 0) await add(anyway, "list", true);
         await setSetting(HANDED, next.handed);
       } catch {
         // Not remembered as handed over: they come the next time.

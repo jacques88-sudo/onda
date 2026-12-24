@@ -2,8 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { normalizeHanded, notHanded, readHandedList, takeBack, withoutRemix } from "@/lib/handed";
+import { normalizeDiscover } from "@/lib/discover";
 import type { Track } from "@/lib/music";
-import { addWanted, ownedCheck } from "@/lib/wanted";
+import { addWanted, insteadOf, ownedCheck, versionsIn } from "@/lib/wanted";
 
 const list = readHandedList(JSON.parse(readFileSync("public/da-avere.json", "utf8")));
 const published = list.songs;
@@ -23,7 +24,7 @@ describe("i brani per Da avere preparati altrove", () => {
     expect(notHanded({ ...list, songs }, first.handed).songs).toEqual([songs[0]]);
   });
   it("quelli mandati per sbaglio si riprendono una volta, anche se il catalogo li ha riscritti", () => {
-    const old = { songs: [...published, ...list.withdrawn], withdrawn: [] };
+    const old = { songs: [...published, ...list.withdrawn], anyway: [], withdrawn: [] };
     const before = notHanded(old, []);
     const now = notHanded(list, before.handed);
     expect(now.songs).toEqual([]);
@@ -52,5 +53,30 @@ describe("i brani per Da avere preparati altrove", () => {
     expect([next.owned, next.known]).toEqual([0, 1]);
     expect(next.saved).toHaveLength(published.length);
     expect(next.saved.map((s) => s.title)).toContain("Just the Two of Us");
+  });
+  it("quelli chiesti apposta restano anche con una versione sbagliata, finché non arriva l'altra", () => {
+    const had = (id: string, title: string, duration_seconds: number, artist = "Tom Jones") =>
+      ({ id, title, artist, duration_seconds }) as Track;
+    const library = [
+      had("a", "It's Not Unusual", 120),
+      had("b", "That Don't Impress Me Much (Dance Mix)", 280, "Shania Twain"),
+      had("c", "Running in the Family (Mark King Home Recording)", 300, "Level 42"),
+    ];
+    const versions = versionsIn(library);
+    const next = notHanded(list, []);
+    const asked = next.anyway.map((song) => insteadOf(song, versions(song)));
+    expect(notHanded(list, next.handed).anyway).toEqual([]);
+    const { saved, added } = addWanted([], asked, ownedCheck(library), "list");
+    expect(added).toBe(next.anyway.length);
+    // Kept through a restart, and hidden only by another recording.
+    const [tom, ...others] = normalizeDiscover({ saved }).saved;
+    expect([tom!, ...others].filter(ownedCheck(library))).toEqual([]);
+    expect(ownedCheck([...library, had("d", "It's Not Unusual", 121)])(tom!)).toBe(true);
+    expect(ownedCheck([had("a", "It's Not Unusual", 135)])(tom!)).toBe(true);
+    expect(ownedCheck([had("a", "It's Not Unusual", 120.4)])(tom!)).toBe(false);
+    // Already in the list without saying so.
+    const plain = saved.map(({ despite: _despite, ...song }) => song);
+    const again = addWanted(plain, asked, ownedCheck(library), "list");
+    expect([again.added, again.saved.filter(ownedCheck(library)).length]).toEqual([0, 0]);
   });
 });
