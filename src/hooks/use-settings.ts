@@ -1,8 +1,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
 import { getSetting, setSetting } from "@/lib/db";
 import type { Track } from "@/lib/music";
+import { normalizeOutputs, outputNow, SOUND_OUTPUTS, watchOutput, type Output } from "@/lib/output";
 import { normalizeDiscover, type DiscoverState } from "@/lib/discover";
 import {
   normalizePlaylistCovers,
@@ -41,9 +42,29 @@ export function useSetting(key: string): [unknown, (value: unknown) => Promise<v
   return [data ?? null, save, data !== undefined];
 }
 
-export function useSound(): [SoundSettings, (value: SoundSettings) => Promise<void>] {
+/**
+ * The sound for the device that is playing now, where Onda knows it: each one keeps its own,
+ * and starts from the one chosen before there were any.
+ */
+export function useSound(): [
+  SoundSettings,
+  (value: SoundSettings) => Promise<void>,
+  Output | null,
+] {
+  const output = useSyncExternalStore(watchOutput, outputNow, () => null);
   const [raw, save] = useSetting("sound");
-  return [useMemo(() => normalizeSound(raw), [raw]), save];
+  const [all, saveAll] = useSetting(SOUND_OUTPUTS);
+  const outputs = useMemo(() => normalizeOutputs(all), [all]);
+  const own = output ? outputs[output.id]?.sound : undefined;
+  const sound = useMemo(() => own ?? normalizeSound(raw), [own, raw]);
+  const change = useCallback(
+    (value: SoundSettings) =>
+      output
+        ? saveAll({ ...outputs, [output.id]: { name: output.name, sound: value } })
+        : save(value),
+    [output, outputs, save, saveAll],
+  );
+  return [sound, change, output];
 }
 
 /** The list of the week; the last value is false until it has been read from the device. */

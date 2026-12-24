@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_title">Onda</string>
+    <string name="widget_text">Tocca per ascoltare</string>
+    <string name="widget_about">Il brano in ascolto, con copertina e tasti</string>
+</resources>

@@ -70,7 +70,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [first, again, long, car, starts, offline, published]
+        part: [first, again, long, car, widget, starts, offline, published]
         api: [35]
         include:
           - { part: speaker, api: '37.0' }

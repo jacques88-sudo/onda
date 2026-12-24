@@ -15,6 +15,8 @@ import android.os.IBinder;
 import android.os.PowerManager;
 import android.util.Log;
 
+import java.util.Set;
+
 /** Tells Android that music is playing, so it leaves the app alone when the screen is off. */
 public final class PlaybackService extends Service {
     private static final String CHANNEL = "music";
@@ -24,6 +26,9 @@ public final class PlaybackService extends Service {
     static final String CAR = "car";
     /** Only to be in the foreground. */
     static final String FRONT = "front";
+
+    /** The buttons of the widget, which stays there when Onda is closed. */
+    private static final Set<String> KEYS = Set.of("toggle", "previous", "next");
 
     static PlaybackService running;
     private PowerManager.WakeLock awake;
@@ -73,10 +78,13 @@ public final class PlaybackService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        String press = intent == null ? null : intent.getStringExtra(PRESS);
+        String press = intent == null ? "" : intent.getStringExtra(PRESS);
+        if (press == null) press = "";
         boolean closed = Player.current == null;
         // Before anything slow: Android gives a new service only a few seconds for this.
         show();
+        // Whatever button wakes it up, there is only one thing to do: go on.
+        if (closed && KEYS.contains(press)) press = "play";
         if (closed && (CAR.equals(press) || "play".equals(press))) {
             Player player = Player.get(this);
             player.start();
@@ -88,10 +96,14 @@ public final class PlaybackService extends Service {
         Playback playback = Playback.current;
         if (playback == null) {
             stopSelf();
-        } else if (press != null && !press.equals(CAR) && !press.equals(FRONT)) {
+        } else if (!press.isEmpty() && !press.equals(CAR) && !press.equals(FRONT)) {
             MediaController.TransportControls keys =
                     playback.session.getController().getTransportControls();
             switch (press) {
+                case "toggle" -> {
+                    if (playback.playing) keys.pause();
+                    else keys.play();
+                }
                 case "play" -> keys.play();
                 case "pause" -> keys.pause();
                 case "next" -> keys.skipToNext();

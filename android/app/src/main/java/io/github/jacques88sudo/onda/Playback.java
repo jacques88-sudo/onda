@@ -380,6 +380,7 @@ final class Playback {
         if (artwork != null) about.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, artwork);
         session.setMetadata(about.build());
         PlaybackService.refresh();
+        Widget.refresh(context);
     }
 
     void state(String state, double position, double seconds, double rate) {
@@ -418,6 +419,7 @@ final class Playback {
                                 now ? (float) rate : 0f)
                         .build());
         session.setActive(!none);
+        if (changed) Widget.refresh(context);
         listen(now);
         PlaybackService service = PlaybackService.running;
         // Android may refuse while the app is out of sight: the music still starts.
@@ -445,6 +447,7 @@ final class Playback {
         later.removeCallbacksAndMessages(null);
         session.release();
         if (current == this) current = null;
+        Widget.refresh(context);
         context.stopService(new Intent(context, PlaybackService.class));
     }
 }

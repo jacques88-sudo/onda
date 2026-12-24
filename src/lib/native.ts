@@ -25,6 +25,10 @@ interface NativeBridge {
   /** Whether the phone was told to keep Onda still when out of sight. Missing in the first versions. */
   limited?(): boolean;
   openSettings?(): void;
+  /** Where the sound comes out, as JSON. Missing in the first versions. */
+  output?(): string;
+  /** Offers to put the widget on the home screen. Missing in the first versions. */
+  addWidget?(): void;
   /** What the lock screen and the car show. */
   track(json: string): void;
   artwork(base64: string): void;
@@ -275,6 +279,12 @@ export const askForCar = () => bridge?.askForCar?.();
 /** With "Con restrizioni" for the battery, Android silences Onda when the screen is off. */
 export const batteryLimited = () => bridge?.limited?.() ?? false;
 export const openAppSettings = () => bridge?.openSettings?.();
+
+/** Where the sound comes out now; it changes with an "onda:output" event. */
+export const currentOutput = () => bridge?.output?.() ?? "";
+
+export const hasWidget = bridge?.addWidget !== undefined;
+export const addWidget = () => bridge?.addWidget?.();
 
 async function toBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {

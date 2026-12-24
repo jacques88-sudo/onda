@@ -26,6 +26,10 @@ export interface Track {
   file_modified?: number;
   /** Beats in a minute, once listened for; 0 when none were heard. */
   bpm?: number;
+  /** How loud it was recorded, in LUFS, once listened to. */
+  loud?: number;
+  /** How much goes on in it, to compare it with the others. */
+  energy?: number;
   /** Information the listener corrected by hand: the file never overwrites it. */
   edited?: EditedField[];
 }

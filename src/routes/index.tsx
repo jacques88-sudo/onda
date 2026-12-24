@@ -6,6 +6,7 @@ import { BatteryNotice } from "@/components/BatteryNotice";
 import { Cover } from "@/components/Cover";
 import { ImportButton } from "@/components/ImportButton";
 import { ListSkeleton, Page } from "@/components/PageParts";
+import { Moods } from "@/components/Moods";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import { useArtistImages, usePlaylists, usePlays, useTracks } from "@/hooks/use-library";
 import { useHomeLayout, usePlaylistCovers } from "@/hooks/use-settings";
@@ -110,6 +111,11 @@ function Home() {
         </section>
       ) : (() => {
         const sections: Record<HomeSectionId, ReactNode> = {
+          moods: (
+        <HomeSection key="moods" title={HOME_SECTIONS.moods} more={null}>
+          <Moods tracks={tracks} />
+        </HomeSection>
+          ),
           albums: (
         <HomeSection key="albums" title={HOME_SECTIONS.albums} more={<Link to="/albums" className={MORE}>Vedi tutto</Link>}>
           <ul className="home-media-row">

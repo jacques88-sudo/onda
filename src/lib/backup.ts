@@ -6,6 +6,7 @@ import { getTrackFile } from "@/lib/folder";
 import { duplicateIndex } from "@/lib/music";
 import { isNative, saveToDownloads } from "@/lib/native";
 import { normalizeDiscover, songKey } from "@/lib/discover";
+import { SOUND_OUTPUTS } from "@/lib/output";
 import { normalizePlaylistCovers, PLAYLIST_COVERS } from "@/lib/playlist-covers";
 import { normalizeFolders, PLAYLIST_FOLDERS } from "@/lib/playlist-folders";
 import { normalizeSmart } from "@/lib/smart";
@@ -109,6 +110,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
     artists,
     plays,
     sound,
+    outputs,
     home,
     playback,
     discover,
@@ -125,6 +127,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
     db.listArtistInfo(),
     db.listPlays(),
     db.getSetting("sound"),
+    db.getSetting(SOUND_OUTPUTS),
     db.getSetting("home"),
     db.getSetting("playback"),
     db.getSetting("discover"),
@@ -156,6 +159,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
       ...(playlistCovers ? { [PLAYLIST_COVERS]: playlistCovers } : {}),
       ...(folders ? { [PLAYLIST_FOLDERS]: folders } : {}),
       ...(sound ? { sound } : {}),
+      ...(outputs ? { [SOUND_OUTPUTS]: outputs } : {}),
       ...(home ? { home } : {}),
       ...(playback ? { playback } : {}),
     },
@@ -318,6 +322,8 @@ function mergeSetting(key: string, saved: unknown, here: unknown): unknown {
       ...now.filter((f) => !ids.has(f.id)),
     ];
   }
+  // A device met only here keeps its sound.
+  if (key === SOUND_OUTPUTS && isRecord(saved) && isRecord(here)) return { ...here, ...saved };
   if (key === "ready-playlists") {
     return [...new Set([saved, here].flatMap((list) => (Array.isArray(list) ? list : [])))];
   }
@@ -535,6 +541,7 @@ export async function restoreBackup(files: File[], onProgress: Progress): Promis
     );
     for (const key of [
       "sound",
+      SOUND_OUTPUTS,
       "home",
       "playback",
       "discover",

@@ -4,10 +4,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { patchTracks } from "@/lib/db";
-import { FolderLockedError, getTrackFile } from "@/lib/folder";
+import { FolderLockedError } from "@/lib/folder";
+import { hear, heardOf } from "@/lib/hear";
 import type { Track } from "@/lib/music";
-import { byTempo, tempoOfFile } from "@/lib/tempo";
+import { byTempo } from "@/lib/tempo";
+
+const bpmOf = (track: Track) => {
+  const { bpm } = heardOf(track);
+  return bpm === undefined ? {} : { bpm };
+};
 
 /** Puts songs in order of rhythm. The first time it listens to each of them, on the device. */
 export function TempoButton({
@@ -33,7 +38,7 @@ export function TempoButton({
   const listen = useCallback(
     async (list: readonly Track[], then?: (tracks: Track[]) => void) => {
       const mine = ++run.current;
-      const all = [...list];
+      const all = list.map((t) => ({ ...t, ...bpmOf(t) }));
       const todo = all.flatMap((t, i) => (t.bpm === undefined ? [i] : []));
       setProgress({ done: 0, of: todo.length });
       let unread = 0;
@@ -41,11 +46,8 @@ export function TempoButton({
         for (const [n, i] of todo.entries()) {
           const track = all[i]!;
           try {
-            const file = await getTrackFile(track, n === 0);
-            const bpm = await tempoOfFile(file, track.duration_seconds, track.mime_type);
+            const { bpm } = await hear(track, n === 0);
             all[i] = { ...track, bpm };
-            // Written one by one: whoever leaves halfway does not start again.
-            await patchTracks([track.id], { bpm });
           } catch (error) {
             if (error instanceof FolderLockedError) throw error;
             unread++;
@@ -68,7 +70,7 @@ export function TempoButton({
     [queryClient],
   );
 
-  const wanted = auto && tracks.some((t) => t.bpm === undefined);
+  const wanted = auto && tracks.some((t) => heardOf(t).bpm === undefined);
   const once = useRef(false);
   useEffect(() => {
     if (!wanted || once.current) return;

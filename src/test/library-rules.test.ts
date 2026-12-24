@@ -121,14 +121,14 @@ describe("backup diviso in parti", () => {
 });
 
 describe("impostazioni salvate", () => {
-  it("mantiene l'ordine scelto per la Home e aggiunge in fondo le sezioni nuove", () => {
+  it("mantiene l'ordine scelto per la Home e mette le sezioni nuove al loro posto", () => {
     const saved = [{ id: "artists", visible: false }, { id: "albums", visible: true }, { id: "boh" }];
-    expect(normalizeHome(saved).map((item) => item.id)).toEqual(["artists", "albums", "recent", "top", "playlists"]);
-    expect(normalizeHome(saved)[0]?.visible).toBe(false);
+    expect(normalizeHome(saved).map((item) => item.id)).toEqual(["moods", "artists", "recent", "top", "playlists", "albums"]);
+    expect(normalizeHome(saved)[1]?.visible).toBe(false);
   });
   it("scambia due sezioni vicine", () => {
     const moved = moveHomeItem(normalizeHome(null), 1, -1);
-    expect(moved.slice(0, 2).map((item) => item.id)).toEqual(["recent", "albums"]);
+    expect(moved.slice(0, 2).map((item) => item.id)).toEqual(["albums", "moods"]);
   });
   it("tiene l'equalizzatore entro ±12 dB e spento se non impostato", () => {
     expect(normalizeSound(null).eq).toBe(false);

@@ -11,6 +11,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { useHearing } from "@/hooks/use-hearing";
 import { useCoverUrl, useTracks } from "@/hooks/use-library";
 import { usePlayback, useSound } from "@/hooks/use-settings";
 import { applySound, resumeSound } from "@/lib/audio-graph";
@@ -18,6 +19,8 @@ import { Decks, overlapLength } from "@/lib/decks";
 import { note } from "@/lib/diary";
 import { getSetting, recordPlay, setSetting } from "@/lib/db";
 import { FileMissingError, FolderLockedError, forgetFiles, getTrackFile } from "@/lib/folder";
+import { heardOf } from "@/lib/hear";
+import { volumeFor } from "@/lib/loudness";
 import { artistOf, type Track } from "@/lib/music";
 import {
   countsAsPlay,
@@ -84,13 +87,20 @@ function readPosition(value: unknown): { id: string; position: number } | null {
   return { id, position };
 }
 
+/** Finds songs to go on with, other than those already in the queue. */
+type More = (had: ReadonlySet<string>, library: readonly Track[]) => Track[];
+
 interface PlayerApi extends Omit<QueueState, "source" | "nonce"> {
   current: Track | null;
   playing: boolean;
   loading: boolean;
   /** The two players; null until the page is mounted. */
   decks: Decks | null;
-  playTracks: (tracks: Track[], startIndex?: number, options?: { shuffle?: boolean }) => void;
+  playTracks: (
+    tracks: Track[],
+    startIndex?: number,
+    options?: { shuffle?: boolean; more?: More },
+  ) => void;
   /** Goes on from a track with others of the library close to it. */
   startRadio: (track: Track) => void;
   toggle: () => void;
@@ -144,6 +154,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const turn = useRef(0);
   /** When a finger last opened a track that may never be chosen. */
   const warmedAt = useRef(0);
+  /** Where the songs come from when the queue has no end. */
+  const more = useRef<More | null>(null);
   /** False only while the last session is being put back, so it does not start by itself. */
   const autoplayRef = useRef(true);
   /** True when the current track still has to be read, because the folder was closed. */
@@ -183,6 +195,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     (list, startIndex = 0, options) => {
       if (list.length === 0) return;
       autoplayRef.current = true;
+      more.current = options?.more ?? null;
       const shuffle = options?.shuffle ?? stateRef.current.shuffle;
       const start = Math.min(Math.max(startIndex, 0), list.length - 1);
       update({
@@ -276,6 +289,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         return;
       }
       autoplayRef.current = true;
+      more.current = null;
       const s = stateRef.current;
       // A song already being heard goes on: only what follows it changes.
       const same = s.queue[s.index]?.id === from.id;
@@ -526,7 +540,44 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer);
   }, [restored, state.queue, state.source, state.index, state.shuffle, state.repeat]);
 
-  /* ----- equalizer and loudness levelling ----- */
+  /* ----- a queue without an end grows before it gets there ----- */
+
+  useEffect(() => {
+    if (!more.current || state.queue.length - state.index > 5) return;
+    const { queue, source } = stateRef.current;
+    const next = more.current(new Set(queue.map((t) => t.id)), tracksRef.current);
+    // A song is in the queue once: when they are over, those heard long ago come back.
+    const ahead = new Set(queue.slice(state.index).map((t) => t.id));
+    const fresh = next.filter((t) => !ahead.has(t.id));
+    if (fresh.length === 0) return;
+    const ids = new Set(fresh.map((t) => t.id));
+    const kept = queue.filter((t) => !ids.has(t.id));
+    update({
+      queue: [...kept, ...fresh],
+      source: [...source.filter((t) => !ids.has(t.id)), ...fresh],
+      index: Math.max(
+        0,
+        kept.findIndex((t) => t.id === queue[state.index]?.id),
+      ),
+    });
+  }, [state.index, state.queue, update]);
+
+  /* ----- every song at the same volume ----- */
+
+  useEffect(() => {
+    if (!decks) return;
+    decks.levelOf = (id) => {
+      if (!playback.level) return 1;
+      const track = stateRef.current.queue.find((t) => t.id === id);
+      return volumeFor(track && heardOf(track).loud);
+    };
+  }, [decks, playback.level]);
+  useHearing(tracks, () => {
+    const s = stateRef.current;
+    return s.queue.slice(s.index, s.index + 3);
+  });
+
+  /* ----- equalizer ----- */
 
   useEffect(() => {
     if (decks) applySound(decks.elements, sound);

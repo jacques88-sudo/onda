@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ground">#f8f7f3</color>
+    <color name="ink">#20242e</color>
+    <color name="muted">#5f6570</color>
+    <color name="accent">#b0380c</color>
+    <color name="on_accent">#ffffff</color>
     <style name="Onda" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>

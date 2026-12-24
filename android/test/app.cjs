@@ -520,6 +520,78 @@ async function car(page, tracks) {
   shot("14-later");
 }
 
+/** The song on the home screen, and a sound of its own for each device. */
+async function widget(page, tracks) {
+  await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
+  for (let i = 0; i < 90 && (await tracks(page)).length < 40; i++) await wait(1000);
+  const until = async (test, seconds) => {
+    for (let i = 0; i < seconds; i++) {
+      if (await test()) return `${i} s`;
+      await wait(1000);
+    }
+    return "";
+  };
+  const go = (to) =>
+    page.evaluate((where) => {
+      history.pushState({}, "", where);
+      dispatchEvent(new PopStateEvent("popstate"));
+    }, to);
+
+  // Two devices, each with its own equalizer.
+  log("output", await page.evaluate(() => window.OndaNative.output()));
+  await go("/onda/settings");
+  const shown = (text) => page.getByText(text, { exact: true }).count();
+  check(
+    "knows the loudspeaker of the phone",
+    await until(() => shown("Altoparlante del telefono"), 10),
+  );
+  const connect = (name) => page.evaluate((n) => window.OndaNative.pretend("output", n), name);
+  const eq = page.locator("#eq-on");
+  await connect("Auto");
+  check("knows the car", await until(() => shown("Auto"), 10));
+  await eq.click();
+  await page.getByRole("button", { name: "Bassi potenti" }).click();
+  await wait(500);
+  shot("40-car-sound");
+  await connect("Cassa");
+  check("another device is as before", await until(async () => !(await eq.isChecked()), 10));
+  await connect("Auto");
+  check("the car has its sound again", await until(() => eq.isChecked(), 10));
+  await connect("");
+  await wait(500);
+
+  await page.getByRole("button", { name: "Metti il widget" }).click();
+  check("offers the widget", await tap(/text="(Add to home screen|Add automatically|Add)"/i, 20));
+  await wait(3000);
+  await go("/onda/");
+  await page.getByRole("button", { name: "Festa", exact: true }).click();
+  check("a mood plays", await until(playing, 20), session().about);
+  await wait(3000);
+  sh("input keyevent 3");
+  await wait(3000);
+  shot("41-widget");
+  const title = session().about.split(",")[0];
+  const there = await until(() => screen().includes(`text="${title}"`), 20);
+  check("the widget shows the song", there, `${title}`);
+  check("pauses", (await tap(/content-desc="Pausa"/, 5)) && (await until(() => !playing(), 10)));
+  check("plays", (await tap(/content-desc="Riproduci"/, 10)) && (await until(playing, 10)));
+  const before = session().about;
+  check(
+    "goes to the next song",
+    (await tap(/content-desc="Successivo"/, 10)) &&
+      (await until(() => playing() && session().about !== before, 10)),
+  );
+  await wait(3000);
+  const last = session().about;
+  sh(`run-as ${APP} kill -9 ${sh(`pidof ${APP}`).trim()}`);
+  await wait(5000);
+  shot("42-closed");
+  // It may still show "Pausa": Android does not tell a widget that its app was closed.
+  check("a touch opens Onda again", await tap(/content-desc="(Pausa|Riproduci)"/, 10));
+  check("and the music goes on", await until(playing, 60), `${last} -> ${session().about}`);
+  shot("43-again");
+}
+
 /** Opened for the first time, over and over: it must always answer at once. */
 async function starts() {
   const times = [];
@@ -626,6 +698,7 @@ async function published() {
   let page = await start();
   if (part === "long") return long(page, tracks);
   if (part === "car") return car(page, tracks);
+  if (part === "widget") return widget(page, tracks);
   if (part === "speaker") return speaker(page, tracks, reopen);
   if (part === "restricted" || part === "saver") return speaker(page, tracks, reopen, part);
   if (part === "pocket" || part === "return") return pocket(page, tracks);

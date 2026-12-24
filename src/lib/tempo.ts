@@ -1,11 +1,9 @@
 import type { Track } from "@/lib/music";
 
 /** The rhythm of a song, in beats a minute, listened for on this device. */
-const RATE = 11_025;
+export const RATE = 11_025;
 const WINDOW = 512;
 const HOP = 128;
-/** Seconds in the middle of the song: the start and the end often have no beat. */
-const HEARD = 45;
 const SLOWEST = 72;
 const FASTEST = 180;
 
@@ -43,7 +41,7 @@ function spectrum(re: Float32Array, im: Float32Array) {
 }
 
 /** How much louder the sound gets at each moment: a beat is a peak of it. */
-function onsets(sound: Float32Array): Float32Array {
+function onsets(sound: Float32Array): { beat: Float32Array; busy: number } {
   const frames = Math.max(0, Math.floor((sound.length - WINDOW) / HOP));
   const out = new Float32Array(frames);
   const re = new Float32Array(WINDOW);
@@ -77,12 +75,25 @@ function onsets(sound: Float32Array): Float32Array {
     }
     if (f >= 0) flat[f] = Math.max(0, out[f]! - sum / count);
   }
-  return flat;
+  return { beat: flat, busy: frames > 0 ? out.reduce((a, b) => a + b, 0) / frames : 0 };
 }
 
 /** Beats a minute of a sound at one channel; 0 when no beat is heard. */
-export function tempoOf(sound: Float32Array, rate: number = RATE): number {
-  const beat = onsets(sound);
+export const tempoOf = (sound: Float32Array, rate: number = RATE): number =>
+  tempoFrom(onsets(sound).beat, rate);
+
+/** The rhythm, and how much goes on at every moment: little for a guitar, a lot for a party. */
+export function movement(sound: Float32Array): { bpm: number; energy: number } {
+  let sum = 0;
+  for (const x of sound) sum += x * x;
+  const power = Math.sqrt(sum / Math.max(1, sound.length));
+  // At the same volume for all: how loud a song was recorded says nothing about this.
+  const even = power > 1e-5 ? sound.map((x) => (x * 0.1) / power) : sound;
+  const { beat, busy } = onsets(even);
+  return { bpm: tempoFrom(beat, RATE), energy: Math.round(busy * 10) / 10 };
+}
+
+function tempoFrom(beat: Float32Array, rate: number): number {
   const second = rate / HOP;
   if (beat.length < second * 8) return 0;
   const longest = Math.ceil((60 / SLOWEST) * second * 4) + 2;
@@ -114,30 +125,4 @@ export function tempoOf(sound: Float32Array, rate: number = RATE): number {
     }
   }
   return most > mean * 1.05 ? Math.round(best) : 0;
-}
-
-async function decode(bytes: ArrayBuffer): Promise<Float32Array> {
-  const audio = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(bytes);
-  const all = audio.getChannelData(0);
-  const length = Math.min(all.length, HEARD * RATE);
-  const from = Math.floor((all.length - length) / 2);
-  return all.slice(from, from + length);
-}
-
-/** Listens for the rhythm of a file. */
-export async function tempoOfFile(file: Blob, seconds: number, type: string): Promise<number> {
-  // Any piece of an MP3 can be played: a long song need not be read whole.
-  const share = (HEARD + 5) / Math.max(1, seconds);
-  if (/mpeg|mp3/i.test(type) && share < 0.7) {
-    const from = Math.floor(file.size * (0.5 - share / 2));
-    try {
-      const piece = await decode(
-        await file.slice(from, from + Math.ceil(file.size * share)).arrayBuffer(),
-      );
-      if (piece.length > 20 * RATE) return tempoOf(piece);
-    } catch {
-      // Not this one: read it all.
-    }
-  }
-  return tempoOf(await decode(await file.arrayBuffer()));
 }

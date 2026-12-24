@@ -4,8 +4,6 @@ interface Graph {
   first: HTMLAudioElement | undefined;
   context: AudioContext;
   filters: BiquadFilterNode[];
-  compressor: DynamicsCompressorNode;
-  normalize: boolean | null;
 }
 
 let graph: Graph | null = null;
@@ -28,23 +26,17 @@ function build(players: HTMLAudioElement[]): Graph | null {
   for (const player of players)
     context.createMediaElementSource(player).connect(head ?? context.destination);
   filters.forEach((filter, i) => filters[i - 1]?.connect(filter));
-  const compressor = context.createDynamicsCompressor();
-  compressor.threshold.value = -24;
-  compressor.knee.value = 30;
-  compressor.ratio.value = 4;
-  compressor.attack.value = 0.003;
-  compressor.release.value = 0.25;
-  return { first: players[0], context, filters, compressor, normalize: null };
+  filters.at(-1)?.connect(context.destination);
+  return { first: players[0], context, filters };
 }
 
 /**
- * Applies the equalizer and the loudness levelling to the player. The sound is
- * routed through the browser's audio engine only once one of them is turned on,
- * so a listener who never uses them keeps plain playback.
+ * Applies the equalizer to the player. The sound is routed through the browser's audio
+ * engine only once it is turned on, so a listener who never uses it keeps plain playback.
  */
 export function applySound(players: HTMLAudioElement[], sound: SoundSettings): boolean {
   if (!graph || graph.first !== players[0]) {
-    if (!sound.eq && !sound.normalize) return true;
+    if (!sound.eq) return true;
     try {
       graph = build(players);
     } catch {
@@ -57,20 +49,6 @@ export function applySound(players: HTMLAudioElement[], sound: SoundSettings): b
   graph.filters.forEach((filter, i) => {
     filter.gain.value = sound.eq ? (sound.gains[i] ?? 0) : 0;
   });
-  if (graph.normalize !== sound.normalize) {
-    const last = graph.filters[graph.filters.length - 1];
-    if (last) {
-      last.disconnect();
-      graph.compressor.disconnect();
-      if (sound.normalize) {
-        last.connect(graph.compressor);
-        graph.compressor.connect(graph.context.destination);
-      } else {
-        last.connect(graph.context.destination);
-      }
-    }
-    graph.normalize = sound.normalize;
-  }
   return true;
 }
 

@@ -1,18 +1,26 @@
+import { Bluetooth, Headphones, Smartphone } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { usePlayback, useSound } from "@/hooks/use-settings";
+import type { OutputKind } from "@/lib/output";
 import { EQ_BANDS, EQ_PRESETS, EQ_RANGE, FADE_CHOICES, type EqPreset } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 
 const bandLabel = (hz: number) => (hz >= 1000 ? `${hz / 1000} kHz` : `${hz} Hz`);
 const gainLabel = (db: number) => `${db > 0 ? "+" : ""}${db} dB`;
 
-/** Equalizer with presets and loudness levelling; used in settings and in the player. */
+const OUTPUT_ICONS = { bluetooth: Bluetooth, wired: Headphones, speaker: Smartphone };
+function OutputIcon({ kind }: { kind: OutputKind }) {
+  const Icon = OUTPUT_ICONS[kind];
+  return <Icon aria-hidden className="size-5 shrink-0 text-primary" />;
+}
+
+/** Equalizer with presets, one for each device, and loudness levelling; used in settings and in the player. */
 export function SoundControls() {
-  const [sound, save] = useSound();
+  const [sound, save, output] = useSound();
   const [playback, savePlayback] = usePlayback();
   const [apple, setApple] = useState(false);
 
@@ -84,6 +92,18 @@ export function SoundControls() {
         />
       </div>
 
+      {output && (
+        <p className="flex items-center gap-3 rounded-xl bg-secondary p-3 text-sm">
+          <OutputIcon kind={output.kind} />
+          <span className="min-w-0">
+            <span className="block truncate font-semibold">{output.name}</span>
+            <span className="block text-muted-foreground">
+              Questa regolazione vale solo qui. Con un altro dispositivo Onda usa la sua.
+            </span>
+          </span>
+        </p>
+      )}
+
       <div
         role="group"
         aria-label="Regolazioni dell'equalizzatore"
@@ -140,24 +160,25 @@ export function SoundControls() {
 
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-border pt-4">
         <div className="min-w-0">
-          <Label htmlFor="normalize-on" className="text-base font-semibold">
-            Livella il volume
+          <Label htmlFor="level-on" className="text-base font-semibold">
+            Stesso volume per tutti i brani
           </Label>
           <p className="text-sm text-muted-foreground">
-            Attenua i passaggi troppo forti, così i brani non passano da piano a fortissimo.
+            Onda ascolta ogni brano e abbassa quelli registrati più forte. L'insieme suona un po'
+            più piano: alza una volta il volume del telefono o dell'auto.
           </p>
         </div>
         <Switch
-          id="normalize-on"
-          checked={sound.normalize}
-          onCheckedChange={(normalize) => void save({ ...sound, normalize })}
+          id="level-on"
+          checked={playback.level}
+          onCheckedChange={(level) => void savePlayback({ ...playback, level })}
         />
       </div>
 
       {apple && (
         <p className="rounded-xl bg-secondary p-3 text-sm text-muted-foreground">
-          Su iPhone e iPad, con equalizzatore o livellamento attivi la musica può fermarsi quando lo
-          schermo si blocca. Se succede, spegnili e riapri Onda.
+          Su iPhone e iPad, con l'equalizzatore acceso la musica può fermarsi quando lo schermo si
+          blocca. Se succede, spegnilo e riapri Onda.
         </p>
       )}
     </div>

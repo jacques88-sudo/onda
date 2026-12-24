@@ -20,15 +20,12 @@ export interface SoundSettings {
   preset: EqPreset;
   /** Decibels for each band of EQ_BANDS. */
   gains: number[];
-  /** Evens out the loudness between quiet and loud tracks. */
-  normalize: boolean;
 }
 
 export const DEFAULT_SOUND: SoundSettings = {
   eq: false,
   preset: "flat",
   gains: [0, 0, 0, 0, 0],
-  normalize: false,
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -48,7 +45,6 @@ export function normalizeSound(value: unknown): SoundSettings {
     eq: value["eq"] === true,
     preset: typeof preset === "string" && preset in EQ_PRESETS ? (preset as EqPreset) : "custom",
     gains,
-    normalize: value["normalize"] === true,
   };
 }
 
@@ -58,8 +54,10 @@ export interface PlaybackSettings {
   overlap: boolean;
   /** For how many seconds; kept while it is off. */
   fade: number;
+  /** Every song at the same volume, however loud it was recorded. */
+  level: boolean;
 }
-export const DEFAULT_PLAYBACK: PlaybackSettings = { overlap: true, fade: 4 };
+export const DEFAULT_PLAYBACK: PlaybackSettings = { overlap: true, fade: 4, level: true };
 
 export function normalizePlayback(value: unknown): PlaybackSettings {
   if (!isRecord(value)) return DEFAULT_PLAYBACK;
@@ -71,10 +69,12 @@ export function normalizePlayback(value: unknown): PlaybackSettings {
       typeof fade === "number" && (FADE_CHOICES as readonly number[]).includes(fade)
         ? fade
         : DEFAULT_PLAYBACK.fade,
+    level: value["level"] !== false,
   };
 }
 
 export const HOME_SECTIONS = {
+  moods: "Che musica ti va?",
   albums: "Album aggiunti",
   recent: "Ascoltati di recente",
   top: "I più ascoltati",
@@ -90,7 +90,7 @@ export interface HomeItem {
 const HOME_ORDER = Object.keys(HOME_SECTIONS) as HomeSectionId[];
 export const DEFAULT_HOME: HomeItem[] = HOME_ORDER.map((id) => ({ id, visible: true }));
 
-/** Keeps the saved order, drops unknown sections and appends the ones added since. */
+/** Keeps the saved order, drops unknown sections and puts those added since where they belong. */
 export function normalizeHome(value: unknown): HomeItem[] {
   if (!Array.isArray(value)) return DEFAULT_HOME;
   const items: HomeItem[] = [];
@@ -101,8 +101,8 @@ export function normalizeHome(value: unknown): HomeItem[] {
     if (items.some((item) => item.id === id)) continue;
     items.push({ id: id as HomeSectionId, visible: entry["visible"] !== false });
   }
-  for (const id of HOME_ORDER) {
-    if (!items.some((item) => item.id === id)) items.push({ id, visible: true });
+  for (const [at, id] of HOME_ORDER.entries()) {
+    if (!items.some((item) => item.id === id)) items.splice(at, 0, { id, visible: true });
   }
   return items;
 }

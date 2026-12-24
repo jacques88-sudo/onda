@@ -52,6 +52,7 @@ final class Player {
 
     final Library library;
     final Playback playback;
+    private final Outputs outputs;
     private final Context app;
     private final Context plain;
     private final MutableContextWrapper around;
@@ -106,6 +107,8 @@ final class Player {
                                 Player.this.note(what);
                             }
                         });
+        outputs =
+                new Outputs(app, () -> run("window.dispatchEvent(new Event('onda:output'))"));
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
         ServiceWorkerController.getInstance()
                 .setServiceWorkerClient(
@@ -232,6 +235,7 @@ final class Player {
         main.removeCallbacksAndMessages(null);
         if (frame != null) frame.removeView(web);
         playback.release();
+        outputs.release();
         library.close();
         if (web != null) web.destroy();
         web = null;
@@ -440,6 +444,10 @@ final class Player {
             main.post(
                     () -> {
                         switch (what) {
+                            case "output" -> {
+                                outputs.pretended = name;
+                                run("window.dispatchEvent(new Event('onda:output'))");
+                            }
                             case "found" -> playback.found(name);
                             case "pause" -> playback.pausedByCar();
                             case "lost" -> playback.lost(name);
@@ -488,6 +496,18 @@ final class Player {
                     () -> {
                         if (activity != null) activity.openSettings();
                     });
+        }
+
+        /** Where the sound comes out, so each device can keep its own equalizer. */
+        @JavascriptInterface
+        public String output() {
+            main.post(outputs::watch);
+            return outputs.describe();
+        }
+
+        @JavascriptInterface
+        public void addWidget() {
+            main.post(() -> Widget.offer(activity == null ? app : activity));
         }
 
         @JavascriptInterface

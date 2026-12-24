@@ -16,6 +16,9 @@ interface Deck {
   /** The file is in the player: it can start at once. */
   loaded: boolean;
   failed: boolean;
+  /** How far the volume is open for this track, and how far the overlap opens it. */
+  level: number;
+  fade: number;
 }
 
 export type OpenFile = () => Promise<Blob>;
@@ -23,6 +26,14 @@ type Listener = (audio: HTMLAudioElement, type: string) => void;
 
 /** Seconds of the end that go under the start of the next track when no fade is chosen. */
 const SEAM = 0.12;
+
+/** The most the volume moves at once while a song plays. */
+const STEP = 0.01;
+
+function turnTo(deck: Deck, fade: number): void {
+  deck.fade = fade;
+  deck.audio.volume = Math.min(1, Math.max(0, fade * deck.level));
+}
 
 /** How loud the ending and the starting track are, from 0 to 1 through their overlap. */
 export function overlapVolumes(progress: number): { out: number; in: number } {
@@ -44,6 +55,8 @@ export class Decks {
   private swaps = new Set<Listener>();
   /** Whether the listener wants sound, even while the file is still being opened. */
   wanted = false;
+  /** How far to open the volume for a track, from 0 to 1. */
+  levelOf: (id: string) => number = () => 1;
 
   constructor(first: HTMLAudioElement, second: HTMLAudioElement) {
     const deck = (audio: HTMLAudioElement): Deck => ({
@@ -53,6 +66,8 @@ export class Decks {
       ready: Promise.resolve(),
       loaded: false,
       failed: false,
+      level: 1,
+      fade: 1,
     });
     this.decks = [deck(first), deck(second)];
   }
@@ -153,14 +168,15 @@ export class Decks {
       if (last.loaded) last.audio.currentTime = 0;
     } else {
       const next = this.other;
+      next.level = this.levelOf(id);
       if (!usable(next)) this.fill(next, id, open);
       this.active = this.active === 0 ? 1 : 0;
       if (overlap > 0 && !last.audio.paused) {
         this.tail = { deck: last, length: overlap, since: performance.now() };
-        next.audio.volume = overlap > SEAM ? 0 : 1;
+        turnTo(next, overlap > SEAM ? 0 : 1);
       } else {
         last.audio.pause();
-        next.audio.volume = 1;
+        turnTo(next, 1);
       }
       if (next.loaded && next.audio.readyState > 0) next.audio.currentTime = 0;
       this.swaps.forEach((listener) => listener(next.audio, "swap"));
@@ -218,16 +234,27 @@ export class Decks {
     this.decks.forEach((deck) => this.empty(deck));
   }
 
+  /** A song measured while it plays gets to its volume little by little. */
+  private settle(): void {
+    const { now } = this;
+    if (now.id === null) return;
+    const away = this.levelOf(now.id) - now.level;
+    if (Math.abs(away) < 0.001) return;
+    now.level += Math.sign(away) * Math.min(STEP, Math.abs(away));
+    turnTo(now, now.fade);
+  }
+
   private cutTail(): void {
     if (!this.tail) return;
     this.tail.deck.audio.pause();
-    this.tail.deck.audio.volume = 1;
+    turnTo(this.tail.deck, 1);
     this.tail = null;
-    this.audio.volume = 1;
+    turnTo(this.now, 1);
   }
 
   /** Moves an overlap on; called many times a second. */
   blend(): void {
+    this.settle();
     if (!this.tail) return;
     const { deck, length, since } = this.tail;
     const { audio } = deck;
@@ -242,7 +269,7 @@ export class Decks {
       return;
     }
     const volumes = overlapVolumes(progress);
-    audio.volume = volumes.out;
-    this.audio.volume = volumes.in;
+    turnTo(deck, volumes.out);
+    turnTo(this.now, volumes.in);
   }
 }

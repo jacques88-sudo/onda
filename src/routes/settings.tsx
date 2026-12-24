@@ -1,4 +1,12 @@
-import { appVersion, askForCar, isNative, meetsCar, phoneName } from "@/lib/native";
+import {
+  addWidget,
+  appVersion,
+  askForCar,
+  hasWidget,
+  isNative,
+  meetsCar,
+  phoneName,
+} from "@/lib/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -13,6 +21,7 @@ import {
   FileArchive,
   FolderSearch,
   HardDriveDownload,
+  LayoutGrid,
   Sparkles,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
@@ -440,6 +449,20 @@ function CarCard() {
   );
 }
 
+function WidgetCard() {
+  if (!hasWidget) return null;
+  return (
+    <Card
+      title="Widget"
+      text="Copertina e tasti sulla schermata iniziale del telefono. Si può allargare: tienilo premuto e trascina i bordi."
+    >
+      <Button className="justify-self-start" onClick={addWidget}>
+        <LayoutGrid /> Metti il widget
+      </Button>
+    </Card>
+  );
+}
+
 function DiaryCard() {
   async function copy() {
     const lines = readDiary();
@@ -531,6 +554,7 @@ function SettingsPage() {
       </Card>
       <LyricsCard />
       <CarCard />
+      <WidgetCard />
       <DiaryCard />
       <HomeCard />
       <Version />
