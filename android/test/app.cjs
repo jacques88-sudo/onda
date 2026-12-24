@@ -624,59 +624,27 @@ async function youtube(page, tracks) {
         console.error("YT", String(e.data).slice(0, 180));
     }),
   );
-  const at = () =>
-    page
-      .getByRole("region", { name: "Ascolto della lista" })
-      .innerText({ timeout: 3000 })
-      .catch((e) => `none ${e.message.slice(0, 80)}`);
-  await page.getByRole("button", { name: "Ascolta tutti" }).click();
-  for (let i = 0; i < 4; i++) {
-    await wait(3000);
-    const inside = [];
-    for (const f of page.frames().filter((f) => /youtube/.test(f.url())))
-      inside.push(
-        await Promise.race([
-          f
-            .evaluate(() => {
-              const v = document.querySelector("video");
-              return `${v ? `${v.currentTime.toFixed(1)} paused ${v.paused}` : "no video"} | ${document.body.innerText.replace(/\\s+/g, " ").slice(0, 200)} ${JSON.stringify(window.ytInitialPlayerResponse?.playabilityStatus ?? document.querySelector("#movie_player")?.getPlayerResponse?.()?.playabilityStatus ?? "").slice(0, 300)} | ${document.referrer}`;
-            })
-            .catch((e) => e.message.slice(0, 100)),
-          wait(2000).then(() => "late"),
-        ]),
-      );
-    log(i * 3, (await at()).replace(/\s+/g, " "), "::", inside.join(" ; "));
-    if ([1, 3, 6, 10, 16, 22].includes(i)) shot(`y-${i}`);
-  }
-  await page.screenshot({ path: `${out}/y-inside.png` }).catch((e) => log(e.message.slice(0, 90)));
-  log("titles", await page.locator("h1").count(), await page.locator("main p").allInnerTexts());
-  sh("input swipe 500 1800 500 1200 400");
-  await wait(1500);
-  shot("y-scrolled");
-  await page.evaluate(() => (document.querySelector("section.sticky").style.position = "relative"));
-  await wait(2000);
-  shot("y-relative");
-  await page.evaluate(() => {
-    const s = document.querySelector("section.sticky");
-    s.style.position = "";
-    s.style.overflow = "visible";
-    s.style.boxShadow = "none";
-  });
-  await wait(2000);
-  shot("y-plain");
-  await page.evaluate(() => location.assign("/onda/albums"));
-  await wait(6000);
-  shot("y-shelf");
-  sh("input swipe 500 1600 500 900 400");
-  await wait(2500);
-  shot("y-shelf2");
-  await page.evaluate(() => location.assign("/onda/discover?tab=wanted"));
-  await wait(6000);
-  // Without YouTube at all.
-  await page.evaluate(() => (Object.defineProperty(document, "hidden", { value: true, configurable: true })));
-  await page.getByRole("button", { name: "Ascolta tutti" }).click();
-  await wait(4000);
-  shot("y-noframe");
+  const looks = {
+    now: "",
+    static: "section.sticky{position:static!important;z-index:auto!important}",
+    fixed: "section.sticky{position:fixed!important;top:60px!important;left:16px;right:16px}",
+    plain: "section.sticky{overflow:visible!important;box-shadow:none!important;border-radius:0!important}",
+    opaque: ".library-page{background:var(--background);position:relative;z-index:0}",
+    layer: ".library-page{will-change:transform}",
+    noscale: "section.sticky{will-change:transform}",
+  };
+  for (const [name, css] of Object.entries(looks))
+    for (const video of [false, true]) {
+      await page.evaluate(() => location.assign("/onda/discover?tab=wanted"));
+      await wait(3500);
+      await page.addStyleTag({ content: css || "x{}" });
+      await page.evaluate((v) => {
+        if (!v) Object.defineProperty(document, "hidden", { value: true, configurable: true });
+      }, video);
+      await page.getByRole("button", { name: "Ascolta tutti" }).click();
+      await wait(4000);
+      shot(`y-${name}-${video ? "v" : "t"}`);
+    }
 }
 
 (async () => {
