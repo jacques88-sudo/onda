@@ -1,4 +1,11 @@
-import { Bookmark, BookmarkCheck, ExternalLink, MoreVertical, ThumbsDown } from "lucide-react";
+import {
+  Bookmark,
+  BookmarkCheck,
+  Disc3,
+  ExternalLink,
+  MoreVertical,
+  ThumbsDown,
+} from "lucide-react";
 
 import { PreviewCover, type Preview } from "@/components/discover/preview";
 import { Button } from "@/components/ui/button";
@@ -52,6 +59,13 @@ export function SongRow({
         <p className="truncate text-sm text-muted-foreground">
           {song.artist || "Artista da trovare"}
         </p>
+        {song.album && (
+          <p className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Disc3 aria-hidden className="size-3 shrink-0" />
+            <span className="sr-only">Album: </span>
+            <span className="truncate">{song.album}</span>
+          </p>
+        )}
         <p className="truncate text-xs text-primary">{note}</p>
       </div>
       <div className="flex">

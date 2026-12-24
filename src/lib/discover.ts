@@ -26,6 +26,8 @@ export interface Suggestion {
   from?: WantedSource;
   /** True once it has been searched in the catalogue. */
   looked?: boolean;
+  /** True once its album is the one it came out with, or the best that could be found. */
+  placed?: boolean;
 }
 
 export interface DiscoverState {
@@ -80,6 +82,7 @@ function readSuggestions(value: unknown): Suggestion[] {
         fresh: v["fresh"] !== false,
         ...(SOURCES.has(str(v["from"])) ? { from: str(v["from"]) as WantedSource } : {}),
         ...(v["looked"] === true ? { looked: true } : {}),
+        ...(v["placed"] === true ? { placed: true } : {}),
       },
     ];
   });

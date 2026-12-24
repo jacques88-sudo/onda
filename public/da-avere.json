@@ -3,17 +3,28 @@
     { "artist": "Otis Redding", "title": "(Sittin' On) the Dock of the Bay" },
     { "artist": "Fabrizio De André", "title": "Don Raffaè" },
     { "artist": "Gipsy Kings", "title": "Medley" },
-    { "artist": "Tiziano Ferro", "title": "Rojo Relativo" },
     { "artist": "Modjo", "title": "Lady (Hear Me Tonight)" },
     { "artist": "Mr. Big", "title": "To Be With You" },
     { "artist": "Bomfunk MC's", "title": "Freestyler" },
     { "artist": "Grover Washington, Jr.", "title": "Just the Two of Us" },
     { "artist": "ROSALÍA", "title": "DESPECHÁ" },
     { "artist": "DJ BoBo", "title": "What a Feeling" },
-    { "artist": "The Blues Brothers", "title": "Think" },
-    { "artist": "HUGEL", "title": "Free (You Got To Live)" },
     { "artist": "House Of Pain", "title": "Jump Around" },
     { "artist": "Cristiano Malgioglio", "title": "VITA BELLA" },
-    { "artist": "DePol", "title": "Última Bala" }
+    { "artist": "DePol", "title": "Última Bala" },
+    { "artist": "A1 e Reem Skully", "title": "Moment" },
+    { "artist": "Migara Silva", "title": "Heenayak" },
+    { "artist": "Massive Noise", "title": "Freestila" },
+    { "artist": "Pop Up!", "title": "Flowers" },
+    { "artist": "Giuseppe Masia", "title": "Radio Gergey" },
+    { "artist": "Cogollo", "title": "Penkay" },
+    { "artist": "Alex Fontana", "title": "Vivian" },
+    { "artist": "Twisted Black", "title": "Court Date" },
+    { "artist": "AdzeUs", "title": "My Way" }
+  ],
+  "withdrawn": [
+    { "artist": "Tiziano Ferro", "title": "Rojo Relativo" },
+    { "artist": "The Blues Brothers", "title": "Think" },
+    { "artist": "HUGEL", "title": "Free (You Got To Live)" }
   ]
 }

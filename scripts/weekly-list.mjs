@@ -83,15 +83,19 @@ if (what === "artists") {
   if (day.getUTCDay() !== 1) throw new Error(`${monday} is not a Monday`);
   const songs = JSON.parse(readFileSync(chosen, "utf8"));
   const owned = new Set(tracks.map((t) => keyOf(t.artista, t.titolo)));
+  const titles = new Map(tracks.map((t) => [keyOf("", t.titolo), t.artista]));
   const had = new Set(tracks.map((t) => norm(t.artista)));
   const proposed = new Set(existsSync(history) ? readFileSync(history, "utf8").split("\n") : []);
   const seen = new Set();
   const wrong = [];
-  for (const { artist, title } of songs) {
+  for (const { artist, title, sure } of songs) {
     const key = keyOf(artist ?? "", title ?? "");
     const say = (why) => wrong.push(`${artist} - ${title}: ${why}`);
     if (!artist || !title) say("without a name");
     else if (owned.has(key)) say("already in the library");
+    // The listener wants no other versions of what they have: say "sure" if it is another song.
+    else if (!sure && titles.has(keyOf("", title)))
+      say(`the same title as one by ${titles.get(keyOf("", title))}`);
     else if (proposed.has(key)) say("already proposed");
     else if (OTHER.test(title)) say("another version");
     else if (seen.has(norm(artist))) say("artist already in the list");
