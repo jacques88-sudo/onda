@@ -36,7 +36,7 @@ const read = (store, key) => page.evaluate(async ([store, key]) => {
 const step = async (name, work) => { try { await work(); } catch (e) { log("NON RIUSCITO", name, e.message.split("\n")[0]); } await page.screenshot({ path: `${out}/${name}.png` }); };
 const ask = (path) => page.evaluate((path) => new Promise((done) => { window.cb1 = done; const s = document.createElement("script"); s.src = `https://api.deezer.com/${path}${path.includes("?") ? "&" : "?"}output=jsonp&callback=cb1`; document.head.append(s); }), path);
 await step("0-dati", async () => {
-  const q = await ask(`search/album?q=${encodeURIComponent('artist:"Meg" album:"Psychodelice"')}`);
+  const q = await ask(`search/album?q=${encodeURIComponent('Meg Psychodelice')}`);
   log("dischi:", JSON.stringify((q.data ?? []).map((r) => [r.title, r.artist?.name, r.artist?.id])));
   const al = await ask("artist/71255/albums?limit=60");
   log("71255:", (al.data ?? []).map((r) => `${r.title} ${r.release_date}`).join(" | "));

@@ -111,10 +111,10 @@ async function authorOf(
   albums: readonly string[],
   ask: Ask,
 ): Promise<{ id: number; proof: string } | null> {
-  const quoted = (text: string) => `"${text.replace(/"/g, " ")}"`;
   const titles = [...new Set(albums)].filter((title) => norm(title));
   for (const title of titles.slice(0, PROOFS)) {
-    const query = `artist:${quoted(name)} album:${quoted(title)}`;
+    // Plain words: asked for artist and album apart, the catalogue finds nothing.
+    const query = `${name} ${title}`;
     const records = rows(await ask(`search/album?limit=10&q=${encodeURIComponent(query)}`), "data");
     for (const record of records) {
       const author = record["artist"] as Record<string, unknown> | undefined;
