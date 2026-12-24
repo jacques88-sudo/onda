@@ -1,0 +1,18 @@
+ls: /sdcard/Music: No such file or directory
+/tmp/Music/: 40 files pushed, 0 skipped. 0.5 MB/s (8358447 bytes in 14.497s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)
+hardening 
+OK   the button, before any song after 1 s, in the foreground: true
+OK   the button, after a short pause after 0 s, in the foreground: true
+OK   quiet without the loudspeaker 
+OK   the loudspeaker is back after 2 s, in the foreground: true
+OK   goes on when the screen goes off after 0 s, in the foreground: true
+["24/12/26, 13:09:31: cartella: 40 file, non letti 0, aggiunti: 40","24/12/26, 13:10:00: cartella: 40 file, non letti 0","24/12/26, 13:10:18: Onda torna in primo piano prima di suonare","24/12/26, 13:10:57: uscita audio scollegata, pausa","24/12/26, 13:11:19: stesso Bluetooth ricollegato, la musica riprende"]
+mHardeningOverride=0
+## Hardening enforcement
+12-24 13:10:08:582 AudioHardening background playback muted for io.github.jacques88sudo.onda (10234), level: partial, reason: 6, usage: USAGE_MEDIA
+	android.media.audio.autoPublicVolumeApiHardening:true
+	android.media.audio.Flags.registerVolumeCallbackApiHardening:true
+ALL GOOD

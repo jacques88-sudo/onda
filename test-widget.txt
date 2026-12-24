@@ -1,29 +1,29 @@
 ls: /sdcard/Music: No such file or directory
 adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
-/tmp/Music/: 40 files pushed, 0 skipped. 49.9 MB/s (8358447 bytes in 0.160s)
+/tmp/Music/: 40 files pushed, 0 skipped. 47.6 MB/s (8358447 bytes in 0.168s)
 adb: error: failed to read copy response: EOF
 not ready Command failed: adb push /tmp/Music /sdcard/
 adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
-/tmp/Music/: 40 files pushed, 0 skipped. 2.4 MB/s (8358447 bytes in 3.356s)
+/tmp/Music/: 40 files pushed, 0 skipped. 2.5 MB/s (8358447 bytes in 3.132s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
 output {"kind":"speaker","name":"sdk_gphone64_x86_64"}
 OK   knows the loudspeaker of the phone 
 OK   knows the car 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 99.7 MB/s (236239 bytes in 0.002s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 15.0 MB/s (236859 bytes in 0.015s)
 OK   another device is as before 
 OK   the car has its sound again 
 OK   offers the widget 
-OK   a mood plays Brano 6.1 #100% & più, Artista 6, Album è 6
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 165.3 MB/s (1380256 bytes in 0.008s)
-OK   the widget shows the song Brano 6.1 #100% & più
+OK   a mood plays Brano 8.1 #100% & più, Artista 8, Album è 8
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 199.5 MB/s (1386185 bytes in 0.007s)
+OK   the widget shows the song Brano 8.1 #100% & più
 OK   pauses 
 OK   plays 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 90.5 MB/s (1072524 bytes in 0.011s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 160.5 MB/s (1072354 bytes in 0.006s)
 OK   goes to the next song 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 102.1 MB/s (1072792 bytes in 0.010s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 162.5 MB/s (1072150 bytes in 0.006s)
 OK   a touch opens Onda again 
-OK   and the music goes on Brano 4.5 #100% & più, Artista 4, Album è 4 -> Brano 4.5 #100% & più, Artista 4, Album è 4
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 143.0 MB/s (1091552 bytes in 0.007s)
+OK   and the music goes on Brano 4.2 #100% & più, Artista 4, Album è 4 -> Brano 4.2 #100% & più, Artista 4, Album è 4
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 78.6 MB/s (1072150 bytes in 0.013s)
 ALL GOOD

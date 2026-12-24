@@ -1,0 +1,16 @@
+/tmp/Music/: 40 files pushed, 0 skipped. 1.9 MB/s (8358447 bytes in 4.292s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+OK   plays on, song after song, with the screen off 8 songs, silent 0
+CONSOLE Failed to load resource: the server responded with a status of 404 (Not Found)
+OK   starts again after broken sound ["24/12/26, 13:08:49: cartella: 40 file, non letti 0, aggiunti: 40","24/12/26, 13:11:31: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1"]
+OK   stops when paused from outside 
+OK   goes on if nothing else is heard ["24/12/26, 13:08:49: cartella: 40 file, non letti 0, aggiunti: 40","24/12/26, 13:11:31: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1","24/12/26, 13:11:35: messo in pausa dal telefono a 3 s","24/12/26, 13:11:35: telefono: Android 35, primo piano sì (125), batteria ottimizzata, gruppo 10, risparmio energetico spento, altri suoni sì, modo 0","24/12/26, 13:11:49: nessun altro suono da 14 s, la musica riprende"]
+OK   stays quiet with the car off PAUSED
+OK   goes on when the car is back ["24/12/26, 13:08:49: cartella: 40 file, non letti 0, aggiunti: 40","24/12/26, 13:11:31: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1","24/12/26, 13:11:35: messo in pausa dal telefono a 3 s","24/12/26, 13:11:35: telefono: Android 35, primo piano sì (125), batteria ottimizzata, gruppo 10, risparmio energetico spento, altri suoni sì, modo 0","24/12/26, 13:11:49: nessun altro suono da 14 s, la musica riprende","24/12/26, 13:11:53: uscita audio scollegata, pausa","24/12/26, 13:12:07: stesso Bluetooth ricollegato, la musica riprende"]
+OK   stays paused if the listener paused it PAUSED
+OK   goes on after the page is lost Brano 6.5 #100% & più, Artista 6, Album è 6
+OK   and keeps going Brano 6.5 #100% & più, Artista 6, Album è 6
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 40.5 MB/s (235855 bytes in 0.006s)
+ALL GOOD
