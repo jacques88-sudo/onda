@@ -618,13 +618,19 @@ async function youtube(page, tracks) {
   log("week", own);
   await page.evaluate(() => location.assign("/onda/discover?tab=wanted"));
   await wait(6000);
+  await page.evaluate(() =>
+    addEventListener("message", (e) => {
+      if (/youtube/.test(e.origin) && /onError|onStateChange|errorCode/.test(String(e.data)))
+        console.error("YT", String(e.data).slice(0, 180));
+    }),
+  );
   const at = () =>
     page
       .getByRole("region", { name: "Ascolto della lista" })
       .innerText({ timeout: 3000 })
       .catch((e) => `none ${e.message.slice(0, 80)}`);
   await page.getByRole("button", { name: "Ascolta tutti" }).click();
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 10; i++) {
     await wait(3000);
     const inside = [];
     for (const f of page.frames().filter((f) => /youtube/.test(f.url())))
@@ -633,7 +639,7 @@ async function youtube(page, tracks) {
           f
             .evaluate(() => {
               const v = document.querySelector("video");
-              return `${v ? `${v.currentTime.toFixed(1)} paused ${v.paused}` : "no video"} | ${document.querySelector(".ytp-error")?.textContent ?? ""} | ${document.referrer}`;
+              return `${v ? `${v.currentTime.toFixed(1)} paused ${v.paused}` : "no video"} | ${document.body.innerText.replace(/\\s+/g, " ").slice(0, 200)} ${JSON.stringify(window.ytInitialPlayerResponse?.playabilityStatus ?? document.querySelector("#movie_player")?.getPlayerResponse?.()?.playabilityStatus ?? "").slice(0, 300)} | ${document.referrer}`;
             })
             .catch((e) => e.message.slice(0, 100)),
           wait(2000).then(() => "late"),
