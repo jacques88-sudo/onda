@@ -20,7 +20,15 @@
     { "artist": "Cogollo", "title": "Penkay" },
     { "artist": "Alex Fontana", "title": "Vivian" },
     { "artist": "Twisted Black", "title": "Court Date" },
-    { "artist": "AdzeUs", "title": "My Way" }
+    { "artist": "AdzeUs", "title": "My Way" },
+    { "artist": "Artful Dodger", "title": "Moving Too Fast" },
+    { "artist": "Guns N' Roses", "title": "Knockin' On Heaven's Door" },
+    { "artist": "Simone Tomassini", "title": "Quando Sei Ragazzo" },
+    { "artist": "Simone Tomassini", "title": "Il Mondo Che Non C'è" },
+    { "artist": "Simone Tomassini", "title": "È Stato Tanto Tempo Fà" },
+    { "artist": "Matia Bazar", "title": "Ti Sento" },
+    { "artist": "Aitana", "title": "CONEXIÓN PSÍQUICA" },
+    { "artist": "Commodores", "title": "Easy" }
   ],
   "withdrawn": [
     { "artist": "Tiziano Ferro", "title": "Rojo Relativo" },
