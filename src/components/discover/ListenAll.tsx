@@ -106,6 +106,10 @@ export function useListenAll(preview: Preview) {
     }
     const spot = document.createElement("div");
     place.current.replaceChildren(spot);
+    // A page of YouTube that never opens gives no error of its own.
+    const late = setTimeout(() => {
+      if (video.current === made && now.current?.how === "video") go.current(now.current.at, true);
+    }, 15_000);
     const made = new api.Player(spot, {
       videoId: id,
       width: "100%",
@@ -118,6 +122,7 @@ export function useListenAll(preview: Preview) {
       },
       events: {
         onReady: () => {
+          clearTimeout(late);
           // Another song may have been asked for while this one was getting ready.
           if (now.current?.how === "video" && !held.current) made.playVideo();
         },
@@ -199,6 +204,9 @@ export function useListenAll(preview: Preview) {
           toast.info(TROUBLE[error instanceof YouTubeError ? error.reason : "network"]);
         }
       }
+      // Taken away and not only hidden: on some phones a hidden video leaves marks on the page.
+      video.current?.destroy();
+      video.current = null;
       setHow("taste");
       if (await taste(song, mine)) return;
       silent.current++;
