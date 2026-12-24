@@ -1,6 +1,7 @@
 import { ownedKeys, songKey, type DiscoverState, type Suggestion } from "@/lib/discover";
 import { norm, rows, str } from "@/lib/lookup";
 import type { Track } from "@/lib/music";
+import { isNative } from "@/lib/native";
 import { lookUpWanted } from "@/lib/wanted";
 
 /**
@@ -23,7 +24,9 @@ export function readWeekly(value: unknown): WeeklyList | null {
   return /^\d{4}-\d{2}-\d{2}$/.test(week) && songs.length > 0 ? { week, songs } : null;
 }
 
+/** Made for the owner of the Android app: whoever opens the site gets songs chosen on their own music. */
 export async function fetchWeekly(): Promise<WeeklyList | null> {
+  if (!isNative) return null;
   try {
     const answer = await fetch(`${import.meta.env.BASE_URL}scopri.json`, {
       cache: "no-cache",

@@ -10,6 +10,7 @@ import {
   type PlaylistCovers,
 } from "@/lib/playlist-covers";
 import { normalizeFolders, PLAYLIST_FOLDERS, type PlaylistFolder } from "@/lib/playlist-folders";
+import { isNative } from "@/lib/native";
 import { normalizeSmart, readyToGive, type SmartPlaylist } from "@/lib/smart";
 import { normalizeReleases, type ReleasesState } from "@/lib/releases";
 import {
@@ -100,12 +101,15 @@ export function usePlaylistFolders(): [
   return [useMemo(() => normalizeFolders(raw), [raw]), save, ready];
 }
 
-/** Adds each ready-made playlist once: whoever deletes one does not find it again. */
+/**
+ * Adds each ready-made playlist once: whoever deletes one does not find it again. They were asked
+ * for by the owner of the Android app: other listeners start with none.
+ */
 export function useReadyPlaylists(tracks: Track[]): void {
   const [playlists, save, ready] = useSmartPlaylists();
   const [raw, setGiven, known] = useSetting("ready-playlists");
   useEffect(() => {
-    if (!ready || !known) return;
+    if (!isNative || !ready || !known) return;
     const given: unknown[] = Array.isArray(raw) ? raw : [];
     const next = readyToGive(playlists, given, tracks);
     if (next.length === 0) return;

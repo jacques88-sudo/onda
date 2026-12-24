@@ -5,11 +5,13 @@ import { useMemo, type ReactNode } from "react";
 import { BatteryNotice } from "@/components/BatteryNotice";
 import { Cover } from "@/components/Cover";
 import { ImportButton } from "@/components/ImportButton";
+import { InstallNotice } from "@/components/InstallNotice";
 import { ListSkeleton, Page } from "@/components/PageParts";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import { useArtistImages, usePlaylists, usePlays, useTracks } from "@/hooks/use-library";
 import { useHomeLayout, usePlaylistCovers } from "@/hooks/use-settings";
 import { artistKey } from "@/lib/db";
+import { isApple } from "@/lib/apple";
 import { albumIdOf, albumOf, artistOf, autoPlaylistTracks, countLabel, groupAlbums, groupArtists, type Track } from "@/lib/music";
 import { HOME_SECTIONS, type HomeSectionId } from "@/lib/settings";
 
@@ -87,6 +89,7 @@ function Home() {
         <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">Bentornato</h1>
       </header>
       <BatteryNotice />
+      <InstallNotice />
       <nav aria-label="Accessi rapidi" className="home-quick-grid">
         <Link to="/local" className="home-quick-card"><span className="quick-art"><Headphones /></span><span>I tuoi brani</span></Link>
         <Link to="/favorites" className="home-quick-card"><span className="quick-art quick-favorites"><Heart /></span><span>Preferiti</span></Link>
@@ -105,7 +108,7 @@ function Home() {
         <section className="home-welcome">
           <Disc3 aria-hidden className="mb-4 size-12 text-primary" />
           <h2 className="text-2xl font-bold">La home prende vita con la tua musica</h2>
-          <p className="mt-3 max-w-sm text-sm text-muted-foreground">Scegli la cartella della tua musica: qui compariranno copertine, album, playlist e artisti. Tutto resta su questo dispositivo.</p>
+          <p className="mt-3 max-w-sm text-sm text-muted-foreground">{isApple() ? "Scegli i brani dall'app File: Onda ne tiene una copia. Qui compariranno" : "Scegli la cartella della tua musica: qui compariranno"} copertine, album, playlist e artisti. Tutto resta su questo dispositivo.</p>
           <ImportButton className="mt-6 rounded-full" />
         </section>
       ) : (() => {
