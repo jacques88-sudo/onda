@@ -648,15 +648,23 @@ async function youtube(page, tracks) {
     log(i * 3, (await at()).replace(/\s+/g, " "), "::", inside.join(" ; "));
     if ([1, 3, 6, 10, 16, 22].includes(i)) shot(`y-${i}`);
   }
-  sh("input keyevent 3");
-  await wait(4000);
-  sh(`am start -W -n ${APP}/.MainActivity`);
-  await wait(3000);
-  log("after home", (await at()).replace(/\s+/g, " "), await page.getByRole("button", { name: "Riprendi" }).count());
-  shot("y-home");
-  await page.getByRole("button", { name: "Riprendi" }).click().catch((e) => log(e.message.slice(0, 100)));
-  await wait(5000);
-  shot("y-again");
+  await page.screenshot({ path: `${out}/y-inside.png` }).catch((e) => log(e.message.slice(0, 90)));
+  log("titles", await page.locator("h1").count(), await page.locator("main p").allInnerTexts());
+  sh("input swipe 500 1800 500 1200 400");
+  await wait(1500);
+  shot("y-scrolled");
+  // The same videos in an ordinary Chrome of this computer: is it the app, or this place?
+  const chrome = await require("playwright-core").chromium.launch({ channel: "chrome", args: ["--autoplay-policy=no-user-gesture-required"] });
+  const other = await chrome.newPage();
+  await other.route("**/prova.html", (r) =>
+    r.fulfill({ contentType: "text/html", body: `<div id=a></div><script>window.said=[];function onYouTubeIframeAPIReady(){new YT.Player("a",{videoId:"M7lc1UVf-VE",playerVars:{autoplay:1},events:{onReady:()=>said.push("ready"),onStateChange:(e)=>said.push("state "+e.data),onError:(e)=>said.push("error "+e.data)}})}</script><script src="https://www.youtube.com/iframe_api"></script>` }),
+  );
+  await other.goto("http://localhost:8123/prova.html");
+  await wait(20000);
+  log("chrome", JSON.stringify(await other.evaluate(() => said)));
+  for (const f of other.frames()) log(f.url().slice(0, 60), (await f.evaluate(() => document.body.innerText).catch(() => "")).slice(0, 200));
+  await other.screenshot({ path: `${out}/y-chrome.png` });
+  await chrome.close();
 }
 
 (async () => {
