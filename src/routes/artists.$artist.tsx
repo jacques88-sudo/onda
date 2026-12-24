@@ -3,6 +3,7 @@ import { ExternalLink, ImagePlus, Loader2, MicVocal, Play } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ArtistChooser } from "@/components/ArtistChooser";
+import { ArtistHeart } from "@/components/ArtistHeart";
 import { Cover } from "@/components/Cover";
 import { BackLink, CollectionHero, EmptyState, ListSkeleton, Page } from "@/components/PageParts";
 import { usePlayer } from "@/components/player/PlayerProvider";
@@ -92,6 +93,7 @@ function ArtistPage() {
             >
               <ImagePlus /> Foto
             </Button>
+            <ArtistHeart name={name} />
           </CollectionHero>
           {choosing && (
             <ArtistChooser

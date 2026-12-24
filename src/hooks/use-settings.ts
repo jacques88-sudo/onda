@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
 import { getSetting, setSetting } from "@/lib/db";
 import type { Track } from "@/lib/music";
+import { LOVED_ARTISTS, normalizeLoved, toggleLoved } from "@/lib/loved-artists";
 import { normalizeOutputs, outputNow, SOUND_OUTPUTS, watchOutput, type Output } from "@/lib/output";
 import { normalizeDiscover, type DiscoverState } from "@/lib/discover";
 import {
@@ -94,6 +95,21 @@ export function useOnlineLyrics(): [boolean, (value: boolean) => Promise<void>] 
 export function useReleases(): [ReleasesState, (value: ReleasesState) => Promise<void>, boolean] {
   const [raw, save, ready] = useSetting("releases");
   return [useMemo(() => normalizeReleases(raw), [raw]), save, ready];
+}
+
+/** Artists with a heart, and what puts or takes one. */
+export function useLovedArtists(): [string[], (name: string) => void, boolean] {
+  const queryClient = useQueryClient();
+  const [raw, save, ready] = useSetting(LOVED_ARTISTS);
+  const toggle = useCallback(
+    (name: string) => {
+      // Read again, so that two quick touches both count.
+      const now = queryClient.getQueryData(["settings", LOVED_ARTISTS]);
+      void save(toggleLoved(normalizeLoved(now), name));
+    },
+    [queryClient, save],
+  );
+  return [useMemo(() => normalizeLoved(raw), [raw]), toggle, ready];
 }
 
 /** Pictures the listener chose for the playlists. */

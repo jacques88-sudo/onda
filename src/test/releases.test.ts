@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { isLoved, normalizeLoved, toggleLoved } from "@/lib/loved-artists";
 import type { Track } from "@/lib/music";
 import { dueArtists, EMPTY_RELEASES, findReleases, shownReleases } from "@/lib/releases";
 
@@ -42,7 +43,7 @@ const catalogue = (path: string): Promise<unknown> => {
 
 describe("novità dei propri artisti", () => {
   it("comincia da chi ha più brani e lascia fuori il Natale", () => {
-    expect(dueArtists(library, EMPTY_RELEASES, now)).toEqual(["Muse", "Björk"]);
+    expect(dueArtists(library, EMPTY_RELEASES, [], now)).toEqual(["Muse", "Björk"]);
   });
   it("tiene i dischi recenti che mancano e non richiede gli artisti già visti", async () => {
     const state = await findReleases(
@@ -52,9 +53,9 @@ describe("novità dei propri artisti", () => {
       catalogue,
       now,
     );
-    expect(shownReleases(state.items, library, now).map((r) => r.title)).toEqual(["Fresco"]);
-    expect(dueArtists(library, state, now)).toEqual([]);
-    expect(dueArtists(library, state, now + 8 * 86_400_000)).toHaveLength(2);
+    expect(shownReleases(state.items, library, [], now).map((r) => r.title)).toEqual(["Fresco"]);
+    expect(dueArtists(library, state, [], now)).toEqual([]);
+    expect(dueArtists(library, state, [], now + 8 * 86_400_000)).toHaveLength(2);
   });
   it("si ferma se il catalogo non risponde, e gli artisti restano da vedere", async () => {
     const names = ["a", "b", "c", "d", "e", "f"];
@@ -69,5 +70,55 @@ describe("novità dei propri artisti", () => {
       ),
     ).rejects.toThrow();
     expect(kept.checked).toEqual({});
+  });
+  it("con i cuori segue solo quegli artisti, anche se cantano solo canzoni di Natale", async () => {
+    expect(dueArtists(library, EMPTY_RELEASES, ["bjork"], now)).toEqual(["Björk"]);
+    expect(dueArtists(library, EMPTY_RELEASES, ["Coro"], now)).toEqual(["Coro"]);
+    const state = await findReleases(
+      ["Muse", "Björk"],
+      EMPTY_RELEASES,
+      () => undefined,
+      catalogue,
+      now,
+    );
+    expect(shownReleases(state.items, library, ["Björk"], now)).toHaveLength(1);
+    expect(shownReleases(state.items, library, ["Muse"], now)).toEqual([]);
+  });
+  it("li ricontrolla tutti insieme il venerdì, e non prima", () => {
+    const at = (text: string) => new Date(text).getTime();
+    const state = (text: string) => ({
+      ...EMPTY_RELEASES,
+      checked: { muse: at(text), bjork: at(text) },
+    });
+    const due = (seen: string, today: string) =>
+      dueArtists(library, state(seen), ["Muse", "Björk"], at(today)).length;
+    expect(due("2026-12-24T18:00", "2026-12-24T23:00")).toBe(0);
+    expect(due("2026-12-24T18:00", "2026-12-25T00:05")).toBe(2);
+    expect(due("2026-12-25T00:05", "2026-12-31T23:50")).toBe(0);
+    expect(due("2026-12-25T00:05", "2027-01-01T08:00")).toBe(2);
+  });
+  it("lascia perdere chi non interessa più mentre controlla", async () => {
+    const state = await findReleases(
+      ["Muse", "Björk"],
+      EMPTY_RELEASES,
+      () => undefined,
+      catalogue,
+      now,
+      undefined,
+      (name) => name === "Muse",
+    );
+    expect(Object.keys(state.checked)).toEqual(["muse"]);
+  });
+});
+
+describe("cuori agli artisti", () => {
+  it("si mettono e si tolgono, comunque sia scritto il nome", () => {
+    const loved = toggleLoved([], "Björk");
+    expect(isLoved(loved, "BJORK")).toBe(true);
+    expect(toggleLoved(loved, "bjork")).toEqual([]);
+  });
+  it("distinguono i nomi in altri alfabeti", () => {
+    expect(isLoved(["久石譲"], "Кино")).toBe(false);
+    expect(normalizeLoved(["久石譲", "Кино", "Muse", "muse", 3])).toHaveLength(3);
   });
 });

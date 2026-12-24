@@ -1,5 +1,6 @@
 import { deezer } from "@/lib/catalogue";
 import { artistIdOf, norm, rows, str } from "@/lib/lookup";
+import { isLoved } from "@/lib/loved-artists";
 import { matchesGenre, type Track } from "@/lib/music";
 
 /** "Novità": records that came out lately by the artists of the library. */
@@ -40,8 +41,15 @@ export function correctArtist(state: ReleasesState, name: string): ReleasesState
 export const EMPTY_RELEASES: ReleasesState = { items: [], ids: {}, checked: {} };
 export const RELEASE_DAYS = 120;
 const DAY = 86_400_000;
-/** An artist is looked at again after a week. */
-const AGAIN = 7 * DAY;
+
+/** Midnight of the last Friday, the day records come out: all the artists are looked at again then. */
+export function lastFriday(now: number = Date.now()): number {
+  const day = new Date(now);
+  day.setHours(0, 0, 0, 0);
+  day.setDate(day.getDate() - ((day.getDay() + 2) % 7));
+  return day.getTime();
+}
+
 const NOT_ARTISTS = new Set(["", "various artists", "artisti vari", "artista sconosciuto", "vari"]);
 const LEFT_OUT = ["Natale", "Disney", "Bambini"];
 
@@ -74,30 +82,41 @@ export function normalizeReleases(value: unknown): ReleasesState {
   };
 }
 
-/** Artists still to be looked at this week, those with more songs in the library first. */
+/**
+ * Artists still to be looked at this week, those with more songs in the library first: the ones
+ * with a heart, or all of them while there are no hearts.
+ */
 export function dueArtists(
   tracks: readonly Track[],
   state: ReleasesState,
+  loved: readonly string[] = [],
   now: number = Date.now(),
 ): string[] {
   const counts = new Map<string, { name: string; count: number }>();
   for (const track of tracks) {
     const key = norm(track.artist);
-    if (NOT_ARTISTS.has(key) || LEFT_OUT.some((genre) => matchesGenre(track, genre))) continue;
+    if (NOT_ARTISTS.has(key)) continue;
+    if (loved.length === 0 && LEFT_OUT.some((genre) => matchesGenre(track, genre))) continue;
     const entry = counts.get(key) ?? { name: track.artist.trim(), count: 0 };
     entry.count++;
     counts.set(key, entry);
   }
+  const friday = lastFriday(now);
   return [...counts.entries()]
-    .filter(([key]) => now - (state.checked[key] ?? 0) > AGAIN)
+    .filter(([key]) => (state.checked[key] ?? 0) < friday)
+    .filter(([, { name }]) => loved.length === 0 || isLoved(loved, name))
     .sort((a, b) => b[1].count - a[1].count)
     .map(([, { name }]) => name);
 }
 
-/** What to show: recent, still by artists of the library, not owned, one entry for each record. */
+/**
+ * What to show: recent, still by artists of the library, not owned, one entry for each record.
+ * With hearts, only the records of the artists who have one.
+ */
 export function shownReleases(
   items: readonly Release[],
   tracks: readonly Track[],
+  loved: readonly string[] = [],
   now: number = Date.now(),
 ): Release[] {
   const artists = new Set(tracks.map((t) => norm(t.artist)));
@@ -116,6 +135,7 @@ export function shownReleases(
       const age = now - Date.parse(item.date);
       if (!artists.has(artist) || owned.has(key) || seen.has(key)) return false;
       if (age > RELEASE_DAYS * DAY || age < -DAY) return false;
+      if (loved.length > 0 && !isLoved(loved, item.artist)) return false;
       seen.add(key);
       return true;
     });
@@ -165,10 +185,13 @@ export async function findReleases(
   ask: (path: string) => Promise<unknown> = deezer,
   now: number = Date.now(),
   albumsOf: (name: string) => readonly string[] = () => [],
+  /** False for an artist nobody waits for any more, as when the hearts change halfway. */
+  wanted: (name: string) => boolean = () => true,
 ): Promise<ReleasesState> {
   let state = start;
   let failures = 0;
   for (const [i, name] of artists.entries()) {
+    if (!wanted(name)) continue;
     const key = norm(name);
     try {
       const found = await releasesOf(name, state.ids[key], albumsOf(name), ask, now);

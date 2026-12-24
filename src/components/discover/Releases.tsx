@@ -1,7 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarHeart, ExternalLink, Loader2, MoreVertical, RefreshCw } from "lucide-react";
+import { CalendarHeart, ExternalLink, Heart, Loader2, MoreVertical, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { LovedArtists } from "@/components/discover/LovedArtists";
 import { PreviewCover, type Preview } from "@/components/discover/preview";
 import { EmptyState, ListSkeleton } from "@/components/PageParts";
 import { Button } from "@/components/ui/button";
@@ -12,8 +13,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useOnline, useTracks } from "@/hooks/use-library";
-import { useReleases } from "@/hooks/use-settings";
+import { useLovedArtists, useReleases } from "@/hooks/use-settings";
 import { setSetting } from "@/lib/db";
+import { isLoved, LOVED_ARTISTS, normalizeLoved } from "@/lib/loved-artists";
 import {
   dueArtists,
   findReleases,
@@ -22,6 +24,7 @@ import {
   type Release,
   type ReleasesState,
 } from "@/lib/releases";
+import { cn } from "@/lib/utils";
 
 const KINDS = { album: "Album", ep: "EP", single: "Singolo" } as const;
 const DAY = 86_400_000;
@@ -44,7 +47,10 @@ export function Releases({ preview }: { preview: Preview }) {
   const { tracks, isLoading } = useTracks();
   const online = useOnline();
   const queryClient = useQueryClient();
-  const [state, , ready] = useReleases();
+  const [state, , stateReady] = useReleases();
+  const [loved, toggle, lovedReady] = useLovedArtists();
+  const ready = stateReady && lovedReady;
+  const [choosing, setChoosing] = useState(false);
   const latest = useRef(state);
   latest.current = state;
   const [progress, setProgress] = useState(running);
@@ -57,10 +63,11 @@ export function Releases({ preview }: { preview: Preview }) {
     return () => void watchers.delete(watch);
   }, []);
 
-  const due = useMemo(() => dueArtists(tracks, state), [tracks, state]);
+  const due = useMemo(() => dueArtists(tracks, state, loved), [tracks, state, loved]);
   const look = useCallback(async () => {
     if (running) return;
-    const artists = dueArtists(tracks, latest.current);
+    const lovedNow = () => normalizeLoved(queryClient.getQueryData(["settings", LOVED_ARTISTS]));
+    const artists = dueArtists(tracks, latest.current, lovedNow());
     if (artists.length === 0) return;
     setFailed(false);
     tell({ done: 0, total: artists.length });
@@ -70,8 +77,17 @@ export function Releases({ preview }: { preview: Preview }) {
       tell({ done, total: artists.length });
     };
     try {
-      await findReleases(artists, latest.current, keep, undefined, undefined, (name) =>
-        tracks.filter((t) => t.artist.trim() === name).map((t) => t.album),
+      await findReleases(
+        artists,
+        latest.current,
+        keep,
+        undefined,
+        undefined,
+        (name) => tracks.filter((t) => t.artist.trim() === name).map((t) => t.album),
+        (name) => {
+          const hearts = lovedNow();
+          return hearts.length === 0 || isLoved(hearts, name);
+        },
       );
     } catch {
       setFailed(true);
@@ -85,7 +101,10 @@ export function Releases({ preview }: { preview: Preview }) {
     if (start) void look();
   }, [start, look]);
 
-  const items = useMemo(() => shownReleases(state.items, tracks), [state.items, tracks]);
+  const items = useMemo(
+    () => shownReleases(state.items, tracks, loved),
+    [state.items, tracks, loved],
+  );
   const groups = useMemo(() => {
     const now = Date.now();
     const left = [...items];
@@ -129,6 +148,12 @@ export function Releases({ preview }: { preview: Preview }) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-60">
+            <DropdownMenuItem className="min-h-11" onClick={() => toggle(item.artist)}>
+              <Heart className={cn(isLoved(loved, item.artist) && "fill-current")} />
+              <span className="truncate">
+                {isLoved(loved, item.artist) ? "Non seguire più" : "Mi piace"} {item.artist}
+              </span>
+            </DropdownMenuItem>
             {(
               [
                 ["YouTube", `https://www.youtube.com/results?search_query=${text}`],
@@ -171,11 +196,24 @@ export function Releases({ preview }: { preview: Preview }) {
           </span>
         </p>
       )}
-      {items.length > 0 && !progress && (
-        <p className="mb-3 text-sm text-muted-foreground">
-          I dischi usciti negli ultimi quattro mesi. Controllo ogni artista una volta a settimana.
+      <div className="mb-5 rounded-2xl bg-card p-4">
+        <p className="text-sm text-pretty text-muted-foreground">
+          {loved.length === 0
+            ? "Adesso vedi i dischi di tutti i tuoi artisti. Metti il cuore a quelli che ti piacciono e qui restano solo loro."
+            : `I dischi degli ultimi quattro mesi ${loved.length === 1 ? "dell’artista" : `dei ${loved.length} artisti`} con il cuore.`}{" "}
+          Li controllo una volta a settimana, il venerdì.
         </p>
-      )}
+        <Button
+          type="button"
+          variant="secondary"
+          className="mt-3 min-h-11 rounded-full px-5"
+          onClick={() => setChoosing(true)}
+        >
+          <Heart className={cn(loved.length > 0 && "fill-current text-primary")} />
+          {loved.length === 0 ? "Scegli gli artisti" : "Artisti che ti piacciono"}
+        </Button>
+      </div>
+      {choosing && <LovedArtists onClose={() => setChoosing(false)} />}
       {groups.map((group) => (
         <section key={group.title} aria-label={group.title} className="mb-6">
           <h2 className="mb-2 text-xl font-bold">{group.title}</h2>
@@ -194,7 +232,9 @@ export function Releases({ preview }: { preview: Preview }) {
           }
           text={
             due.length === 0
-              ? "I tuoi artisti non hanno pubblicato niente negli ultimi quattro mesi."
+              ? loved.length > 0
+                ? "Gli artisti con il cuore non hanno pubblicato niente negli ultimi quattro mesi."
+                : "I tuoi artisti non hanno pubblicato niente negli ultimi quattro mesi."
               : "Il catalogo non risponde in questo momento. Quello che trovo resta qui anche senza rete."
           }
         />

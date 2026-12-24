@@ -7,6 +7,7 @@ import { duplicateIndex } from "@/lib/music";
 import { isNative, saveToDownloads } from "@/lib/native";
 import { normalizeDiscover, songKey } from "@/lib/discover";
 import { HANDED } from "@/lib/handed";
+import { LOVED_ARTISTS, normalizeLoved } from "@/lib/loved-artists";
 import { SOUND_OUTPUTS } from "@/lib/output";
 import { normalizePlaylistCovers, PLAYLIST_COVERS } from "@/lib/playlist-covers";
 import { normalizeFolders, PLAYLIST_FOLDERS } from "@/lib/playlist-folders";
@@ -122,6 +123,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
     lyrics,
     playlistCovers,
     folders,
+    loved,
     history,
   ] = await Promise.all([
     db.listTracks(),
@@ -140,6 +142,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
     db.getSetting("online-lyrics"),
     db.getSetting(PLAYLIST_COVERS),
     db.getSetting(PLAYLIST_FOLDERS),
+    db.getSetting(LOVED_ARTISTS),
     db.listHistory(),
   ]);
   return {
@@ -162,6 +165,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
       ...(lyrics !== undefined ? { "online-lyrics": lyrics } : {}),
       ...(playlistCovers ? { [PLAYLIST_COVERS]: playlistCovers } : {}),
       ...(folders ? { [PLAYLIST_FOLDERS]: folders } : {}),
+      ...(loved ? { [LOVED_ARTISTS]: loved } : {}),
       ...(sound ? { sound } : {}),
       ...(outputs ? { [SOUND_OUTPUTS]: outputs } : {}),
       ...(home ? { home } : {}),
@@ -326,6 +330,7 @@ function mergeSetting(key: string, saved: unknown, here: unknown): unknown {
       ...now.filter((f) => !ids.has(f.id)),
     ];
   }
+  if (key === LOVED_ARTISTS) return normalizeLoved([saved, here].flatMap(normalizeLoved));
   // A device met only here keeps its sound.
   if (key === SOUND_OUTPUTS && isRecord(saved) && isRecord(here)) return { ...here, ...saved };
   if (key === "ready-playlists" || key === HANDED) {
@@ -559,6 +564,7 @@ export async function restoreBackup(files: File[], onProgress: Progress): Promis
       HANDED,
       "online-lyrics",
       PLAYLIST_FOLDERS,
+      LOVED_ARTISTS,
     ]) {
       const saved = manifest.settings[key];
       if (saved === undefined) continue;
