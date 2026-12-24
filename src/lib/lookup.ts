@@ -35,8 +35,9 @@ export async function getImage(url: string): Promise<Blob | null> {
   return blob.type.startsWith("image/") && blob.size > 0 && blob.size <= 8_000_000 ? blob : null;
 }
 
-const MUSIC_WORDS =
-  /cantant|cantautor|musicist|musical|band\b|rapper|compositor|\bduo\b|disc jockey|\bdj\b|produttor|chitarrist|pianist|orchestra|\btrio\b|violinist|batterist/i;
+/** Words of a page about someone who makes music, in Italian and in English. */
+export const MUSIC_WORDS =
+  /cantant|cantautor|cantautri|musicist|musical|band\b|rapper|compositor|\bduo\b|disc jockey|\bdj\b|produttor|chitarrist|pianist|orchestra|\btrio\b|violinist|batterist|\bsinger|musician|songwriter/i;
 
 export const str = (v: unknown) => (typeof v === "string" ? v : "");
 export const rows = (v: unknown, key: string): Record<string, unknown>[] => {
@@ -96,11 +97,63 @@ const readArtists = (answer: unknown): CatalogueArtist[] =>
 
 type Ask = (path: string) => Promise<unknown>;
 
-export const searchArtists = async (name: string, ask: Ask = deezer) =>
-  readArtists(await ask(`search/artist?limit=25&q=${encodeURIComponent(name)}`));
-
 /** Records looked for to tell an artist from its namesakes. */
 const PROOFS = 3;
+
+export interface Namesake extends CatalogueArtist {
+  /** A record of the library made by this one. */
+  proof?: string;
+}
+
+/** Who has this name exactly and made one of these records. */
+async function authorOf(
+  name: string,
+  albums: readonly string[],
+  ask: Ask,
+): Promise<{ id: number; proof: string } | null> {
+  const quoted = (text: string) => `"${text.replace(/"/g, " ")}"`;
+  const titles = [...new Set(albums)].filter((title) => norm(title));
+  for (const title of titles.slice(0, PROOFS)) {
+    const query = `artist:${quoted(name)} album:${quoted(title)}`;
+    const records = rows(await ask(`search/album?limit=10&q=${encodeURIComponent(query)}`), "data");
+    for (const record of records) {
+      const author = record["artist"] as Record<string, unknown> | undefined;
+      const same = norm(str(author?.["name"])) === norm(name);
+      if (same && loosely(str(record["title"]), title) && typeof author?.["id"] === "number") {
+        return { id: author["id"], proof: title };
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Artists of the catalogue that answer to a name: first who made the records of the library,
+ * then the others with that very name, then the similar ones; those with more fans before.
+ */
+export async function searchArtists(
+  name: string,
+  albums: readonly string[] = [],
+  ask: Ask = deezer,
+): Promise<Namesake[]> {
+  const found: Namesake[] = readArtists(
+    await ask(`search/artist?limit=25&q=${encodeURIComponent(name)}`),
+  );
+  const same = (artist: CatalogueArtist) => norm(artist.name) === norm(name);
+  const alone = found.filter(same).length === 1;
+  const author = alone ? null : await authorOf(name, albums, ask);
+  if (author) {
+    let known = found.find((a) => a.id === author.id);
+    if (!known) {
+      // So many share the name that the right one was left out.
+      known = readArtists({ data: [await ask(`artist/${author.id}`)] })[0];
+      if (known) found.push(known);
+    }
+    if (known) known.proof = author.proof;
+  }
+  const rank = (a: Namesake) => (a.proof ? 2 : same(a) ? 1 : 0);
+  return found.sort((a, b) => rank(b) - rank(a) || (b.fans ?? 0) - (a.fans ?? 0));
+}
 
 /**
  * The artist of the catalogue with this name. Many share one: the right one is who made the
@@ -111,24 +164,8 @@ export async function identifyArtist(
   albums: readonly string[] = [],
   ask: Ask = deezer,
 ): Promise<CatalogueArtist | null> {
-  const same = (await searchArtists(name, ask)).filter((a) => norm(a.name) === norm(name));
-  if (same.length > 1) {
-    const quoted = (text: string) => `"${text.replace(/"/g, " ")}"`;
-    const titles = [...new Set(albums)].filter((title) => norm(title));
-    for (const title of titles.slice(0, PROOFS)) {
-      const query = `artist:${quoted(name)} album:${quoted(title)}`;
-      const records = rows(
-        await ask(`search/album?limit=10&q=${encodeURIComponent(query)}`),
-        "data",
-      ).filter((r) => loosely(str(r["title"]), title));
-      for (const record of records) {
-        const author = record["artist"] as Record<string, unknown> | undefined;
-        const found = same.find((a) => a.id === author?.["id"]);
-        if (found) return found;
-      }
-    }
-  }
-  return same.sort((a, b) => (b.fans ?? 0) - (a.fans ?? 0))[0] ?? null;
+  const first = (await searchArtists(name, albums, ask))[0];
+  return first && norm(first.name) === norm(name) ? first : null;
 }
 
 /** Deezer id of an artist, as chosen by the listener or found before; 0 when it is not there. */
