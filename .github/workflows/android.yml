@@ -5,6 +5,9 @@ on:
     branches: [main, android-app]
     paths: ["android/**", ".github/workflows/android.yml", "src/lib/native.ts"]
   workflow_dispatch:
+    inputs:
+      only:
+        description: 'Only this part, such as {"part":"widget","api":35}'
 
 permissions:
   contents: read
@@ -16,8 +19,14 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.parts.outputs.parts }}
     timeout-minutes: 15
     steps:
+      - id: parts
+        # Android takes ten minutes to forget who was playing: "pocket" and "return" are long.
+        run: |
+          echo 'parts={"part":["first","again","long","car","widget","starts","offline","published"],"api":[35],"include":[{"part":"speaker","api":"37.0"},{"part":"restricted","api":"37.0"},{"part":"saver","api":"37.0"},{"part":"pocket","api":"37.0","minutes":28},{"part":"return","api":"37.0","minutes":28}]}' >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
@@ -69,16 +78,7 @@ jobs:
     timeout-minutes: ${{ matrix.minutes || 12 }}
     strategy:
       fail-fast: false
-      matrix:
-        part: [first, again, long, car, widget, starts, offline, published]
-        api: [35]
-        include:
-          - { part: speaker, api: '37.0' }
-          - { part: restricted, api: '37.0' }
-          - { part: saver, api: '37.0' }
-          # Android takes ten minutes to forget who was playing.
-          - { part: pocket, api: '37.0', minutes: 28 }
-          - { part: return, api: '37.0', minutes: 28 }
+      matrix: ${{ fromJSON(inputs.only && format('{{"include":[{0}]}}', inputs.only) || needs.build.outputs.parts) }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v6
