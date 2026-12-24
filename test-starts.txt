@@ -1,4 +1,0 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 1.5 MB/s (8358447 bytes in 5.275s)
-files 40
-webview Current WebView Update Service state
-  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
