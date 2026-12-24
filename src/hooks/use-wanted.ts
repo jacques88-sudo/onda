@@ -11,7 +11,7 @@ import {
   type Suggestion,
   type WantedSource,
 } from "@/lib/discover";
-import { deezer } from "@/lib/catalogue";
+import { deezer, RefusedError } from "@/lib/catalogue";
 import { getSetting, setSetting } from "@/lib/db";
 import {
   fetchHanded,
@@ -29,6 +29,7 @@ import {
   linksOf,
   lookUpWanted,
   ownedCheck,
+  placeSong,
   putLookedUp,
   readLines,
   readPage,
@@ -56,6 +57,20 @@ export function useWanted() {
         queryClient.getQueryData(["settings", "discover"]),
       );
       await save({ ...now, saved: edit(now.saved) });
+    },
+    [queryClient, save],
+  );
+
+  /** Writes the albums found in both lists, as they are now. */
+  const place = useCallback(
+    async (answers: ReadonlyMap<number, Suggestion>) => {
+      const now = normalizeDiscover(queryClient.getQueryData(["settings", "discover"]));
+      const put = (list: Suggestion[]) =>
+        list.map((song) => {
+          const found = answers.get(song.id);
+          return found ? { ...song, album: found.album, cover: found.cover, placed: true } : song;
+        });
+      await save({ ...now, saved: put(now.saved), songs: put(now.songs) });
     },
     [queryClient, save],
   );
@@ -89,7 +104,7 @@ export function useWanted() {
     [change, isOwned],
   );
 
-  return { songs, tracks, ready: stored && !isLoading, change, add };
+  return { songs, tracks, ready: stored && !isLoading, change, add, place };
 }
 
 /** The song behind a link, or null when its page tells nothing. */
@@ -135,6 +150,8 @@ async function readShared(text: string): Promise<Found[]> {
 }
 
 let looking = false;
+/** Songs the catalogue refuses to answer about: left alone until Onda is opened again. */
+const refused = new Set<number>();
 let receiving = false;
 /** The list made elsewhere is read when Onda opens, and again after an hour. */
 const LIST_AGAIN = 60 * 60_000;
@@ -142,7 +159,7 @@ let listRead = 0;
 
 /** Kept running by the frame of the app: receives shared songs and completes the list. */
 export function useWantedInbox(): void {
-  const { ready, tracks, add, change } = useWanted();
+  const { ready, tracks, add, change, place } = useWanted();
   const [discover] = useDiscover();
   const online = useOnline();
   const navigate = useNavigate();
@@ -208,7 +225,7 @@ export function useWantedInbox(): void {
     };
   }, [filled, add, change]);
 
-  const waiting = ready ? toLookUp(discover.saved) : [];
+  const waiting = ready ? toLookUp(discover.saved).filter((s) => !refused.has(s.id)) : [];
   const due = online && waiting.length > 0;
   useEffect(() => {
     if (!due || looking) return;
@@ -217,7 +234,15 @@ export function useWantedInbox(): void {
       // A few at a time, so a long list fills in while it is being looked at.
       const answers = new Map<number, Suggestion>();
       try {
-        for (const song of waiting.slice(0, 8)) answers.set(song.id, await lookUpWanted(song));
+        for (const song of waiting.slice(0, 8)) {
+          try {
+            answers.set(song.id, await lookUpWanted(song));
+          } catch (error) {
+            // One song that cannot be asked about must not keep the others waiting.
+            if (!(error instanceof RefusedError)) throw error;
+            refused.add(song.id);
+          }
+        }
       } catch {
         // Without the catalogue the songs stay as they were written, until the next time.
         await new Promise((done) => setTimeout(done, 60_000));
@@ -228,4 +253,33 @@ export function useWantedInbox(): void {
     })();
     // The list changes after every round, and that starts the next one.
   }, [due, discover.saved, change]);
+
+  // The albums come after the songs, for both lists: they take several questions each.
+  const unplaced = useMemo(
+    () => [...discover.saved, ...discover.songs].filter((s) => s.id > 0 && !s.placed),
+    [discover.saved, discover.songs],
+  );
+  const placeable = online && ready && !due && unplaced.some((s) => !refused.has(s.id));
+  useEffect(() => {
+    if (!placeable || looking) return;
+    looking = true;
+    void (async () => {
+      const answers = new Map<number, Suggestion>();
+      try {
+        for (const song of unplaced.filter((s) => !refused.has(s.id)).slice(0, 5)) {
+          try {
+            answers.set(song.id, await placeSong(song));
+          } catch (error) {
+            if (!(error instanceof RefusedError)) throw error;
+            refused.add(song.id);
+          }
+        }
+      } catch {
+        await new Promise((done) => setTimeout(done, 60_000));
+      } finally {
+        looking = false;
+      }
+      await place(answers);
+    })();
+  }, [placeable, unplaced, place]);
 }

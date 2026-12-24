@@ -35,6 +35,9 @@ export async function getJson(url: string): Promise<unknown> {
   return res.json();
 }
 
+/** The catalogue answered, but with a no: asking the same again would not help. */
+export class RefusedError extends Error {}
+
 /** Deezer allows 50 requests every 5 seconds: one at a time, a little apart, stays well below. */
 let turn: Promise<unknown> = Promise.resolve();
 export function deezer(path: string): Promise<unknown> {
@@ -43,7 +46,7 @@ export function deezer(path: string): Promise<unknown> {
     const answer = await jsonp(url);
     await new Promise((done) => setTimeout(done, 130));
     if (typeof answer === "object" && answer !== null && "error" in answer) {
-      throw new Error("deezer refused");
+      throw new RefusedError("deezer refused");
     }
     return answer;
   };

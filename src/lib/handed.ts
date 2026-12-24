@@ -21,7 +21,7 @@ const readSongs = (value: unknown, key: string): Found[] =>
   rows(value, key).flatMap((s) => {
     const artist = str(s?.["artist"]).trim();
     const title = str(s?.["title"]).trim();
-    return artist && title ? [{ artist, title, album: "" }] : [];
+    return artist && title ? [{ artist, title, album: str(s?.["album"]).trim() }] : [];
   });
 
 export const readHandedList = (value: unknown): HandedList => ({
