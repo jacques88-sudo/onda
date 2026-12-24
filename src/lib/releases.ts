@@ -1,5 +1,5 @@
 import { deezer } from "@/lib/catalogue";
-import { norm, rows, str } from "@/lib/lookup";
+import { artistIdOf, norm, rows, str } from "@/lib/lookup";
 import { matchesGenre, type Track } from "@/lib/music";
 
 /** "Novità": records that came out lately by the artists of the library. */
@@ -20,6 +20,21 @@ export interface ReleasesState {
   ids: Record<string, number>;
   /** When each artist was last looked at. */
   checked: Record<string, number>;
+  /** Missing while the ids may still belong to namesakes: they are then found again. */
+  sure?: boolean;
+}
+
+/** Forgets what was found of an artist, who turned out to be a namesake of the right one. */
+export function correctArtist(state: ReleasesState, name: string): ReleasesState {
+  const key = norm(name);
+  const without = (values: Record<string, number>) =>
+    Object.fromEntries(Object.entries(values).filter(([other]) => other !== key));
+  return {
+    ...state,
+    ids: without(state.ids),
+    checked: without(state.checked),
+    items: state.items.filter((item) => norm(item.artist) !== key),
+  };
 }
 
 export const EMPTY_RELEASES: ReleasesState = { items: [], ids: {}, checked: {} };
@@ -53,8 +68,9 @@ export function normalizeReleases(value: unknown): ReleasesState {
         typeof v["cover"] === "string" &&
         DATE.test(str(v["date"])),
     ),
-    ids: numbers(value["ids"]),
+    ids: value["sure"] === true ? numbers(value["ids"]) : {},
     checked: numbers(value["checked"]),
+    sure: true,
   };
 }
 
@@ -108,19 +124,11 @@ export function shownReleases(
 async function releasesOf(
   name: string,
   known: number | undefined,
+  owned: readonly string[],
   ask: (path: string) => Promise<unknown>,
   now: number,
 ): Promise<{ id: number; items: Release[] }> {
-  let id = known;
-  if (id === undefined) {
-    const same = rows(
-      await ask(`search/artist?limit=10&q=${encodeURIComponent(name)}`),
-      "data",
-    ).filter((r) => norm(str(r["name"])) === norm(name));
-    // Among namesakes, the one people follow.
-    same.sort((a, b) => Number(b["nb_fan"] ?? 0) - Number(a["nb_fan"] ?? 0));
-    id = typeof same[0]?.["id"] === "number" ? same[0]["id"] : 0;
-  }
+  const id = known ?? (await artistIdOf(name, owned, ask));
   if (id === 0) return { id, items: [] };
   const albums = rows(await ask(`artist/${id}/albums?limit=100`), "data");
   const items = albums.flatMap((r): Release[] => {
@@ -156,15 +164,17 @@ export async function findReleases(
   onStep: (state: ReleasesState, done: number) => Promise<void> | void,
   ask: (path: string) => Promise<unknown> = deezer,
   now: number = Date.now(),
+  albumsOf: (name: string) => readonly string[] = () => [],
 ): Promise<ReleasesState> {
   let state = start;
   let failures = 0;
   for (const [i, name] of artists.entries()) {
     const key = norm(name);
     try {
-      const found = await releasesOf(name, state.ids[key], ask, now);
+      const found = await releasesOf(name, state.ids[key], albumsOf(name), ask, now);
       failures = 0;
       state = {
+        sure: true,
         ids: { ...state.ids, [key]: found.id },
         checked: { ...state.checked, [key]: now },
         items: [...state.items.filter((item) => norm(item.artist) !== key), ...found.items],

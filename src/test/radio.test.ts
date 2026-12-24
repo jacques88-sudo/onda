@@ -58,7 +58,7 @@ describe("radio da un brano", () => {
     expect(ids[0]).toBe("b");
   });
   it("senza rete continua con quello che sa", async () => {
-    expect(await relatedArtists("Oasis", () => Promise.reject(new Error("rete")))).toEqual(
+    expect(await relatedArtists("Oasis", [], () => Promise.reject(new Error("rete")))).toEqual(
       new Set(),
     );
   });

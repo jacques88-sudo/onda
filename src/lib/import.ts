@@ -36,11 +36,11 @@ function probeDuration(file: Blob): Promise<number> {
   });
 }
 
-/** Shrinks a picture to a square-ish JPEG no larger than 640 px. */
-export async function toCoverJpeg(source: Blob): Promise<Blob | null> {
+/** Shrinks a picture to a square-ish JPEG no larger than 640 px, or than the given size. */
+export async function toCoverJpeg(source: Blob, most = 640): Promise<Blob | null> {
   try {
     const bitmap = await createImageBitmap(source);
-    const scale = Math.min(1, 640 / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, most / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));

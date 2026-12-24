@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { memo, useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 
+import { CoverChooser } from "@/components/CoverChooser";
 import { Cover, Equalizer } from "@/components/Cover";
 import { NameDialog } from "@/components/NameDialog";
 import { usePlayer } from "@/components/player/PlayerProvider";
@@ -51,7 +52,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLibraryActions, usePlaylists, useTracks } from "@/hooks/use-library";
-import { albumOf, artistOf, parseGenreInput, type Playlist, type Track } from "@/lib/music";
+import {
+  albumIdOf,
+  albumOf,
+  artistOf,
+  parseGenreInput,
+  type Playlist,
+  type Track,
+} from "@/lib/music";
 import { formatDuration } from "@/lib/queue";
 import { cn } from "@/lib/utils";
 
@@ -84,7 +92,7 @@ interface RowActions {
   radio: (track: Track) => void;
   playNext: (track: Track) => void;
   addToQueue: (track: Track) => void;
-  searchCover: (track: Track) => void;
+  changeCover: (track: Track) => void;
   newPlaylist: (track: Track) => void;
   edit: (track: Track) => void;
   remove: (track: Track) => void;
@@ -233,8 +241,8 @@ const TrackRow = memo(function TrackRow({
             <DropdownMenuItem onSelect={() => does.current.select(track)}>
               <CheckCheck /> Seleziona più brani
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => void does.current.searchCover(track)}>
-              <ImageDown /> Cerca copertina online
+            <DropdownMenuItem onSelect={() => does.current.changeCover(track)}>
+              <ImageDown /> Cambia copertina
             </DropdownMenuItem>
             {inPlaylist && (
               <DropdownMenuItem onSelect={() => does.current.takeOut(track)}>
@@ -272,6 +280,7 @@ export function TrackList({
   const [newPlaylistFor, setNewPlaylistFor] = useState<Track | null>(null);
   /** Ids ticked for a change to several tracks at once; null outside that mode. */
   const [selected, setSelected] = useState<Set<string> | null>(null);
+  const [coverFor, setCoverFor] = useState<Track | null>(null);
   const [bulkEditing, setBulkEditing] = useState(false);
   // Long libraries are drawn a screenful at a time, so thousands of tracks open at once.
   const [limit, setLimit] = useState(PAGE);
@@ -305,7 +314,7 @@ export function TrackList({
     radio: player.startRadio,
     playNext: player.playNext,
     addToQueue: player.addToQueue,
-    searchCover: (track) => void actions.searchCover(track, library),
+    changeCover: setCoverFor,
     newPlaylist: setNewPlaylistFor,
     edit: setEditing,
     remove: setDeleting,
@@ -432,6 +441,17 @@ export function TrackList({
         confirmLabel="Crea"
         onSubmit={(name) => actions.createPlaylist(name, newPlaylistFor ? [newPlaylistFor.id] : [])}
       />
+      {coverFor && (
+        <CoverChooser
+          track={coverFor}
+          album={
+            coverFor.album.trim()
+              ? library.filter((t) => albumIdOf(t) === albumIdOf(coverFor))
+              : [coverFor]
+          }
+          onClose={() => setCoverFor(null)}
+        />
+      )}
 
       <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
         <AlertDialogContent>

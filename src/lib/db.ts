@@ -64,6 +64,10 @@ export interface ArtistInfo {
   url: string | null;
   fans: number | null;
   fetched_at: number;
+  /** Who it is in the Deezer catalogue, once told from its namesakes; 0 when it is not there. */
+  deezer_id?: number;
+  /** True once the listener chose the artist or the photo: nothing found online replaces it. */
+  by_hand?: boolean;
 }
 
 /** One listen, kept for the listening history. */
@@ -298,15 +302,15 @@ export async function putCoverAs(id: string, blob: Blob): Promise<void> {
   await db.put("covers", blob, id);
 }
 
-/** Gives the same picture to several tracks and drops the pictures nobody uses any more. */
-export async function setCover(trackIds: string[], picture: Blob): Promise<string> {
+/** Gives the same picture (or none) to several tracks and drops the pictures nobody uses any more. */
+export async function setCover(trackIds: string[], picture: Blob | null): Promise<string | null> {
   const db = await getDb();
   const before = new Set<string>();
   for (const id of trackIds) {
     const track = await db.get("tracks", id);
     if (track?.cover_id) before.add(track.cover_id);
   }
-  const coverId = await putCover(picture);
+  const coverId = picture && (await putCover(picture));
   const tx = db.transaction("tracks", "readwrite");
   for (const id of trackIds) {
     const track = await tx.store.get(id);
@@ -428,9 +432,16 @@ export async function listArtistInfo(): Promise<ArtistInfo[]> {
   return db.getAll("artists");
 }
 
+export async function getArtistInfo(key: string): Promise<ArtistInfo | undefined> {
+  const db = await getDb();
+  return db.get("artists", key);
+}
+
 export async function putArtistInfo(info: ArtistInfo): Promise<void> {
   const db = await getDb();
+  const old = (await db.get("artists", info.key))?.image_id;
   await db.put("artists", info);
+  if (old && old !== info.image_id) await dropCoverIfUnused(old);
 }
 
 /* ---------- settings and listening history ---------- */

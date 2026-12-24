@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ExternalLink, Loader2, MicVocal, Play } from "lucide-react";
-import { useEffect, useMemo, useRef } from "react";
+import { ExternalLink, ImagePlus, Loader2, MicVocal, Play } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
+import { ArtistChooser } from "@/components/ArtistChooser";
 import { Cover } from "@/components/Cover";
 import { BackLink, CollectionHero, EmptyState, ListSkeleton, Page } from "@/components/PageParts";
 import { usePlayer } from "@/components/player/PlayerProvider";
@@ -52,6 +53,7 @@ function ArtistPage() {
     shelf.current?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
   }, [chosenId]);
   const { info, searching } = useArtistInfo(name);
+  const [choosing, setChoosing] = useState(false);
   const fans = info?.fans ? new Intl.NumberFormat("it").format(info.fans) : null;
 
   const found = !isLoading && mine.length > 0;
@@ -79,7 +81,19 @@ function ArtistPage() {
             {...(fans ? { subtitle: `${fans} fan su Deezer` } : {})}
             tracks={ordered}
             playLabel="Ascolta tutto l'artista"
-          />
+          >
+            <Button
+              type="button"
+              size="lg"
+              variant="secondary"
+              className="rounded-full px-5"
+              aria-label="Cambia foto dell'artista"
+              onClick={() => setChoosing(true)}
+            >
+              <ImagePlus /> Foto
+            </Button>
+          </CollectionHero>
+          {choosing && <ArtistChooser name={name} info={info} onClose={() => setChoosing(false)} />}
 
           <section ref={shelf} className="my-6 scroll-mt-24" aria-label="Album">
             <h2 className="mb-3 text-lg font-semibold">Album</h2>

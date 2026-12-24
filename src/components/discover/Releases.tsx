@@ -70,7 +70,9 @@ export function Releases({ preview }: { preview: Preview }) {
       tell({ done, total: artists.length });
     };
     try {
-      await findReleases(artists, latest.current, keep);
+      await findReleases(artists, latest.current, keep, undefined, undefined, (name) =>
+        tracks.filter((t) => t.artist.trim() === name).map((t) => t.album),
+      );
     } catch {
       setFailed(true);
     } finally {

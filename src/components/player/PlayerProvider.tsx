@@ -303,7 +303,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         description: "Brani simili della tua libreria.",
       });
       if (!navigator.onLine) return;
-      void relatedArtists(from.artist).then((related) => {
+      const albums = tracksRef.current.filter((t) => t.artist === from.artist).map((t) => t.album);
+      void relatedArtists(from.artist, [from.album, ...albums]).then((related) => {
         // Only while the radio is still at its first song, as it was made.
         if (related.size === 0 || stateRef.current.queue !== list || stateRef.current.index) return;
         update(put([from, ...makeRadio(from, tracksRef.current, related)]));

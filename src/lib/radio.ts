@@ -1,7 +1,7 @@
 import { deezer } from "@/lib/catalogue";
 import { songKey } from "@/lib/discover";
 import { heardOf } from "@/lib/hear";
-import { norm, rows, str } from "@/lib/lookup";
+import { artistIdOf, norm, rows, str } from "@/lib/lookup";
 import { genresOf, matchesGenre, shelfOf, UNKNOWN_GENRE, type Track } from "@/lib/music";
 
 /** "Radio da un brano": songs of the library that go well after the chosen one. */
@@ -154,15 +154,13 @@ export function ideasFor(
 /** Artists close to one, asked by name alone; empty when the catalogue cannot be reached. */
 export async function relatedArtists(
   name: string,
+  albums: readonly string[] = [],
   ask: (path: string) => Promise<unknown> = deezer,
 ): Promise<Set<string>> {
   try {
-    const found = rows(
-      await ask(`search/artist?limit=5&q=${encodeURIComponent(name)}`),
-      "data",
-    ).find((r) => norm(str(r["name"])) === norm(name));
-    if (typeof found?.["id"] !== "number") return new Set();
-    const close = rows(await ask(`artist/${found["id"]}/related?limit=50`), "data");
+    const id = await artistIdOf(name, albums, ask);
+    if (id === 0) return new Set();
+    const close = rows(await ask(`artist/${id}/related?limit=50`), "data");
     return new Set(close.map((r) => norm(str(r["name"]))).filter(Boolean));
   } catch {
     return new Set();

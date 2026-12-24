@@ -14,7 +14,7 @@ import * as db from "@/lib/db";
 import { applyCover, storeOnlineImage } from "@/lib/enrich";
 import { hidePath } from "@/lib/folder";
 import { toCoverJpeg } from "@/lib/import";
-import { lookupArtist, lookupCover } from "@/lib/lookup";
+import { getImage, lookupArtist, lookupCover, type CatalogueArtist } from "@/lib/lookup";
 import {
   albumIdOf,
   artistInfoQueryOptions,
@@ -28,6 +28,21 @@ import {
   type PlayStat,
   type Track,
 } from "@/lib/music";
+import { correctArtist, normalizeReleases } from "@/lib/releases";
+
+/** Side of the pictures the listener chooses: larger than those that come by themselves. */
+const CHOSEN_SIZE = 1000;
+
+/** A picture of the listener, or one found online by its address, ready to be saved. */
+async function readPicture(picture: Blob | string): Promise<Blob | null> {
+  const blob = typeof picture === "string" ? await getImage(picture).catch(() => null) : picture;
+  return blob && toCoverJpeg(blob, CHOSEN_SIZE);
+}
+
+const unreadable = (picture: Blob | string) =>
+  typeof picture === "string"
+    ? "Non riesco a scaricare questa immagine. Prova con un'altra."
+    : "Non riesco a leggere questa immagine. Prova con una foto JPG o PNG.";
 
 const NO_TRACKS: Track[] = [];
 const NO_PLAYLISTS: Playlist[] = [];
@@ -85,6 +100,18 @@ export function useOnline(): boolean {
   return online;
 }
 
+/** What is known of an artist, to be changed in part. */
+const artistRecord = async (name: string): Promise<db.ArtistInfo> =>
+  (await db.getArtistInfo(db.artistKey(name))) ?? {
+    key: db.artistKey(name),
+    name,
+    image_id: null,
+    bio: "",
+    url: null,
+    fans: null,
+    fetched_at: Date.now(),
+  };
+
 /** Every change to the library on this device, with the lists refreshed afterwards. */
 export function useLibraryActions() {
   const queryClient = useQueryClient();
@@ -131,19 +158,60 @@ export function useLibraryActions() {
           toast.success(ids.length === 1 ? "1 brano aggiornato" : `${ids.length} brani aggiornati`);
           return true;
         }, "Non sono riuscito a salvare le modifiche."),
-      /** Uses a picture chosen by the listener as the cover of every given track. */
-      setCover: async (ids: string[], picture: Blob) => {
-        const jpeg = await toCoverJpeg(picture);
-        if (!jpeg) {
-          toast.error("Non riesco a leggere questa immagine. Prova con una foto JPG o PNG.");
+      /** Uses a picture chosen by the listener, or none, as the cover of every given track. */
+      setCover: async (ids: string[], picture: Blob | string | null) => {
+        const jpeg = picture && (await readPicture(picture));
+        if (picture && !jpeg) {
+          toast.error(unreadable(picture));
           return false;
         }
         return guard(async () => {
-          await db.setCover(ids, jpeg);
+          await db.setCover(ids, jpeg || null);
           await refresh("tracks", "covers");
-          toast.success("Copertina cambiata");
+          toast.success(jpeg ? "Copertina cambiata" : "Copertina tolta");
           return true;
         }, "Non sono riuscito a cambiare la copertina.");
+      },
+      /** The photo of an artist: a picture of the listener, one found online, or none. */
+      setArtistPhoto: async (name: string, picture: Blob | string | null) => {
+        const jpeg = picture && (await readPicture(picture));
+        if (picture && !jpeg) {
+          toast.error(unreadable(picture));
+          return false;
+        }
+        return guard(async () => {
+          await db.putArtistInfo({
+            ...(await artistRecord(name)),
+            image_id: jpeg ? await db.putCover(jpeg) : null,
+            by_hand: true,
+          });
+          await refresh("artist-info", "covers");
+          toast.success(jpeg ? "Foto cambiata" : "Foto tolta");
+          return true;
+        }, "Non sono riuscito a cambiare la foto.");
+      },
+      /** Says which artist of the catalogue this is, among those with the same name. */
+      setArtist: async (name: string, artist: CatalogueArtist) => {
+        const jpeg = artist.picture ? await readPicture(artist.picture) : null;
+        if (artist.picture && !jpeg) {
+          toast.error(unreadable(artist.picture));
+          return false;
+        }
+        return guard(async () => {
+          await db.putArtistInfo({
+            ...(await artistRecord(name)),
+            image_id: jpeg ? await db.putCover(jpeg) : null,
+            fans: artist.fans,
+            deezer_id: artist.id,
+            by_hand: true,
+          });
+          // The new records found so far were of the other one.
+          const found = normalizeReleases(await db.getSetting("releases"));
+          await db.setSetting("releases", correctArtist(found, name));
+          await refresh("artist-info", "covers", "settings");
+          toast.success("Artista corretto");
+          return true;
+        }, "Non sono riuscito a cambiare l'artista.");
       },
       /** The playlist is gone: its picture, if chosen, goes too. */
       forgetPlaylistCover: async (id: string) => {
@@ -207,27 +275,6 @@ export function useLibraryActions() {
           await db.removeFromPlaylist(playlistId, trackId);
           await refresh("playlists");
         }, "Non sono riuscito a togliere il brano."),
-      /** Looks online for the cover of one track and applies it to its whole album. */
-      searchCover: async (track: Track, all: Track[]) => {
-        if (!navigator.onLine) {
-          toast.error("Serve una connessione a internet per cercare la copertina.");
-          return;
-        }
-        const id = toast.loading("Cerco la copertina…");
-        try {
-          const result = await lookupCover(track);
-          if (!result.ok) throw new Error("lookup failed");
-          const ids = track.album.trim()
-            ? all.filter((t) => albumIdOf(t) === albumIdOf(track)).map((t) => t.id)
-            : [track.id];
-          const found = await applyCover(result.cover, ids);
-          await refresh("tracks", "covers");
-          if (found) toast.success("Copertina trovata", { id });
-          else toast.info("Nessuna copertina trovata per questo brano.", { id });
-        } catch {
-          toast.error("La ricerca della copertina non è riuscita. Riprova più tardi.", { id });
-        }
-      },
     };
   }, [queryClient]);
 }
@@ -279,9 +326,13 @@ export function useCoverEnrichment() {
   }, [tracks, online, queryClient]);
 }
 
-/** Picture and short biography of an artist: read from the device, fetched online once. */
+/**
+ * Picture and short biography of an artist: read from the device, fetched online once.
+ * Those found before namesakes were told apart are fetched again.
+ */
 export function useArtistInfo(name: string) {
   const { data, isPending } = useQuery(artistInfoQueryOptions);
+  const { tracks, isLoading } = useTracks();
   const online = useOnline();
   const queryClient = useQueryClient();
   const requested = useRef(new Set<string>());
@@ -290,24 +341,38 @@ export function useArtistInfo(name: string) {
   const key = db.artistKey(name);
   const info = data?.find((a) => a.key === key);
 
+  const settled = info !== undefined && (info.by_hand || info.deezer_id !== undefined);
+  const library = useRef(tracks);
+  library.current = tracks;
+
   useEffect(() => {
-    if (isPending || info || !online || !key || name === UNKNOWN_ARTIST) return;
+    if (isPending || isLoading || settled || !online || !key || name === UNKNOWN_ARTIST) return;
     if (requested.current.has(key)) return;
     requested.current.add(key);
     setSearching(true);
     void (async () => {
       try {
-        const result = await lookupArtist(name);
+        const albums = library.current.filter((t) => db.artistKey(t.artist) === key);
+        const result = await lookupArtist(
+          name,
+          albums.map((t) => t.album),
+        );
         if (!result.ok) return;
         const artist = result.artist;
+        const old = await db.getArtistInfo(key);
+        // The listener may have chosen in the meantime.
+        if (old?.by_hand) return;
+        const found = artist?.image ? await storeOnlineImage(artist.image) : null;
         await db.putArtistInfo({
           key,
           name: artist?.name ?? name,
-          image_id: artist?.image ? await storeOnlineImage(artist.image) : null,
-          bio: artist?.bio ?? "",
-          url: artist?.url ?? null,
+          image_id:
+            found ?? (artist?.deezerId && !artist.imageMissed ? null : old?.image_id) ?? null,
+          bio: artist?.bio || old?.bio || "",
+          url: artist?.url ?? old?.url ?? null,
           fans: artist?.fans ?? null,
           fetched_at: Date.now(),
+          deezer_id: artist?.deezerId ?? 0,
         });
         await queryClient.invalidateQueries({ queryKey: ["covers"] });
         await queryClient.invalidateQueries({ queryKey: ["artist-info"] });
@@ -317,7 +382,7 @@ export function useArtistInfo(name: string) {
         setSearching(false);
       }
     })();
-  }, [isPending, info, online, key, name, queryClient]);
+  }, [isPending, isLoading, settled, online, key, name, queryClient]);
 
   return { info, searching: searching && !info };
 }

@@ -1,8 +1,13 @@
 import { deezer, getJson, jsonp } from "@/lib/catalogue";
+import { artistKey, getArtistInfo } from "@/lib/db";
 
 export interface ArtistResult {
   name: string;
   image: Blob | null;
+  /** True when there is a photo but it could not be read just now. */
+  imageMissed: boolean;
+  /** Who it is in the Deezer catalogue; 0 when it is not there. */
+  deezerId: number;
   bio: string;
   url: string | null;
   fans: number | null;
@@ -23,11 +28,11 @@ const loosely = (a: string, b: string) => {
   return x.length > 0 && y.length > 0 && (x.includes(y) || y.includes(x));
 };
 
-async function getImage(url: string): Promise<Blob | null> {
+export async function getImage(url: string): Promise<Blob | null> {
   const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
   if (!res.ok) return null;
   const blob = await res.blob();
-  return blob.type.startsWith("image/") && blob.size > 0 && blob.size <= 2_000_000 ? blob : null;
+  return blob.type.startsWith("image/") && blob.size > 0 && blob.size <= 8_000_000 ? blob : null;
 }
 
 const MUSIC_WORDS =
@@ -63,9 +68,82 @@ async function findCover(input: {
   return getImage(art.replace(/100x100bb/, "600x600bb"));
 }
 
-async function findArtist(name: string): Promise<ArtistResult | null> {
+/** An artist as the Deezer catalogue knows it. */
+export interface CatalogueArtist {
+  id: number;
+  name: string;
+  fans: number | null;
+  /** Empty when there is no photo. */
+  picture: string;
+}
+
+const readArtists = (answer: unknown): CatalogueArtist[] =>
+  rows(answer, "data").flatMap((r) => {
+    const picture = str(r["picture_xl"]) || str(r["picture_big"]);
+    return typeof r["id"] === "number" && str(r["name"])
+      ? [
+          {
+            id: r["id"],
+            name: str(r["name"]),
+            fans: typeof r["nb_fan"] === "number" ? r["nb_fan"] : null,
+            // Deezer serves a grey placeholder when it has no photo; its URL has an empty hash.
+            picture:
+              picture.startsWith("https://") && !picture.includes("/artist//") ? picture : "",
+          },
+        ]
+      : [];
+  });
+
+type Ask = (path: string) => Promise<unknown>;
+
+export const searchArtists = async (name: string, ask: Ask = deezer) =>
+  readArtists(await ask(`search/artist?limit=25&q=${encodeURIComponent(name)}`));
+
+/** Records looked for to tell an artist from its namesakes. */
+const PROOFS = 3;
+
+/**
+ * The artist of the catalogue with this name. Many share one: the right one is who made the
+ * records of the library, or else the one with more fans.
+ */
+export async function identifyArtist(
+  name: string,
+  albums: readonly string[] = [],
+  ask: Ask = deezer,
+): Promise<CatalogueArtist | null> {
+  const same = (await searchArtists(name, ask)).filter((a) => norm(a.name) === norm(name));
+  if (same.length > 1) {
+    const quoted = (text: string) => `"${text.replace(/"/g, " ")}"`;
+    const titles = [...new Set(albums)].filter((title) => norm(title));
+    for (const title of titles.slice(0, PROOFS)) {
+      const query = `artist:${quoted(name)} album:${quoted(title)}`;
+      const records = rows(
+        await ask(`search/album?limit=10&q=${encodeURIComponent(query)}`),
+        "data",
+      ).filter((r) => loosely(str(r["title"]), title));
+      for (const record of records) {
+        const author = record["artist"] as Record<string, unknown> | undefined;
+        const found = same.find((a) => a.id === author?.["id"]);
+        if (found) return found;
+      }
+    }
+  }
+  return same.sort((a, b) => (b.fans ?? 0) - (a.fans ?? 0))[0] ?? null;
+}
+
+/** Deezer id of an artist, as chosen by the listener or found before; 0 when it is not there. */
+export async function artistIdOf(
+  name: string,
+  albums: readonly string[] = [],
+  ask: Ask = deezer,
+): Promise<number> {
+  const known = (await getArtistInfo(artistKey(name)).catch(() => undefined))?.deezer_id;
+  return known ?? (await identifyArtist(name, albums, ask))?.id ?? 0;
+}
+
+async function findArtist(name: string, albums: readonly string[]): Promise<ArtistResult | null> {
   const [catalogue, wiki] = await Promise.allSettled([
-    deezer(`search/artist?limit=5&q=${encodeURIComponent(name)}`),
+    identifyArtist(name, albums),
     getJson(
       "https://it.wikipedia.org/w/api.php?origin=*&action=query&list=search&format=json&srlimit=8&srsearch=" +
         encodeURIComponent(`intitle:"${name.replace(/"/g, " ")}"`),
@@ -76,19 +154,22 @@ async function findArtist(name: string): Promise<ArtistResult | null> {
   }
 
   let image: Blob | null = null;
+  let imageMissed = false;
+  let deezerId = 0;
   let fans: number | null = null;
   let found = name;
   let matched = false;
   if (catalogue.status === "fulfilled") {
-    const hit = rows(catalogue.value, "data").find((r) => norm(str(r["name"])) === norm(name));
+    const hit = catalogue.value;
     if (hit) {
       matched = true;
-      found = str(hit["name"]) || name;
-      fans = typeof hit["nb_fan"] === "number" ? hit["nb_fan"] : null;
-      const picture = str(hit["picture_xl"]) || str(hit["picture_big"]);
-      // Deezer serves a grey placeholder when it has no photo; its URL has an empty hash.
-      if (picture && !picture.includes("/artist//"))
-        image = await getImage(picture).catch(() => null);
+      found = hit.name;
+      fans = hit.fans;
+      deezerId = hit.id;
+      if (hit.picture) {
+        image = await getImage(hit.picture).catch(() => null);
+        imageMissed = image === null;
+      }
     }
   }
 
@@ -120,7 +201,7 @@ async function findArtist(name: string): Promise<ArtistResult | null> {
     }
   }
 
-  return matched ? { name: found, image, bio, url, fans } : null;
+  return matched ? { name: found, image, imageMissed, deezerId, bio, url, fans } : null;
 }
 
 type Lookup<K extends string, T> =
@@ -138,9 +219,12 @@ export async function lookupCover(track: {
   }
 }
 
-export async function lookupArtist(name: string): Promise<Lookup<"artist", ArtistResult>> {
+export async function lookupArtist(
+  name: string,
+  albums: readonly string[] = [],
+): Promise<Lookup<"artist", ArtistResult>> {
   try {
-    return { ok: true, artist: await findArtist(name) };
+    return { ok: true, artist: await findArtist(name, albums) };
   } catch {
     return { ok: false, artist: null };
   }

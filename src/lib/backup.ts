@@ -393,6 +393,8 @@ function readManifest(raw: string): {
         url: typeof a["url"] === "string" ? a["url"] : null,
         fans: numberOr<number | null>(a["fans"], null),
         fetched_at: numberOr(a["fetched_at"], Date.now()),
+        ...(typeof a["deezer_id"] === "number" ? { deezer_id: a["deezer_id"] } : {}),
+        ...(a["by_hand"] === true ? { by_hand: true } : {}),
       },
     ];
   });
@@ -521,9 +523,11 @@ export async function restoreBackup(files: File[], onProgress: Progress): Promis
       result.playlists++;
     }
 
-    const knownArtists = new Set((await db.listArtistInfo()).map((a) => a.key));
+    const knownArtists = new Map((await db.listArtistInfo()).map((a) => [a.key, a]));
     for (const artist of manifest.artists) {
-      if (knownArtists.has(artist.key)) continue;
+      // What the listener chose wins over what was found online.
+      const known = knownArtists.get(artist.key);
+      if (known && (known.by_hand || !artist.by_hand)) continue;
       await db.putArtistInfo({ ...artist, image_id: await ensureCover(artist.image_id) });
     }
 

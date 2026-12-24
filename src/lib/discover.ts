@@ -1,5 +1,5 @@
 import { deezer } from "@/lib/catalogue";
-import { norm, rows, str } from "@/lib/lookup";
+import { artistIdOf, norm, rows, str } from "@/lib/lookup";
 import { genresOf, matchesGenre, shelfOf, UNKNOWN_GENRE, type Track } from "@/lib/music";
 
 /**
@@ -269,13 +269,8 @@ export async function makeDiscover(
   const used: string[] = [];
   let failures = 0;
 
-  const idOf = async (name: string): Promise<number | null> => {
-    const found = rows(
-      await ask(`search/artist?limit=5&q=${encodeURIComponent(name)}`),
-      "data",
-    ).find((r) => norm(str(r["name"])) === norm(name));
-    return typeof found?.["id"] === "number" ? found["id"] : null;
-  };
+  const albumsOf = (name: string) =>
+    tracks.filter((t) => norm(t.artist) === norm(name)).map((t) => t.album);
 
   /** One song among the best known of an artist that is not in the library nor already proposed. */
   const songOf = async (
@@ -315,8 +310,8 @@ export async function makeDiscover(
     if (songs.length >= LIST_SIZE) break;
     if (failures >= 5) break;
     try {
-      const id = await idOf(seed);
-      if (id === null) continue;
+      const id = await artistIdOf(seed, albumsOf(seed), ask);
+      if (id === 0) continue;
       const familiar = songs.filter((s) => !s.fresh).length;
       // One in six comes from an artist already in the library.
       const wantFamiliar = familiar < FAMILIAR && familiar < Math.floor((songs.length + 1) / 6);
