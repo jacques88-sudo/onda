@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { describeTastes, listTastes, MOST_TASTES, tasteName, type Listens } from "@/lib/discover";
 import type { Track } from "@/lib/music";
+import { isNative } from "@/lib/native";
 
 /** Genres shown at first; the others are behind a button. */
 const FEW = 12;
@@ -93,24 +94,28 @@ export function Tastes({
               </button>
             )}
           </div>
-          <p className="text-sm text-muted-foreground">
-            La lista del lunedì la prepara Claude, che non vede né la scelta né i tuoi ascolti.
-            Copiali qui e incollali nella chat del progetto.
-          </p>
+          {isNative && (
+            <p className="text-sm text-muted-foreground">
+              La lista del lunedì la prepara Claude, che non vede né la scelta né i tuoi ascolti.
+              Copiali qui e incollali nella chat del progetto.
+            </p>
+          )}
           <DialogFooter className="gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              className="rounded-full"
-              onClick={() =>
-                navigator.clipboard.writeText(describeTastes(chosen, listens)).then(
-                  () => toast.success("Copiato: incollalo nella chat."),
-                  () => toast.error("Non riesco a copiare."),
-                )
-              }
-            >
-              <Copy /> Copia per Claude
-            </Button>
+            {isNative && (
+              <Button
+                type="button"
+                variant="secondary"
+                className="rounded-full"
+                onClick={() =>
+                  navigator.clipboard.writeText(describeTastes(chosen, listens)).then(
+                    () => toast.success("Copiato: incollalo nella chat."),
+                    () => toast.error("Non riesco a copiare."),
+                  )
+                }
+              >
+                <Copy /> Copia per Claude
+              </Button>
+            )}
             <Button
               type="button"
               className="rounded-full"

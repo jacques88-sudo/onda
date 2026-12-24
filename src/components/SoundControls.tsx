@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
-
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { usePlayback, useSound } from "@/hooks/use-settings";
+import { isApple } from "@/lib/apple";
 import { EQ_BANDS, EQ_PRESETS, EQ_RANGE, FADE_CHOICES, type EqPreset } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 
@@ -14,12 +13,7 @@ const gainLabel = (db: number) => `${db > 0 ? "+" : ""}${db} dB`;
 export function SoundControls() {
   const [sound, save] = useSound();
   const [playback, savePlayback] = usePlayback();
-  const [apple, setApple] = useState(false);
-
-  useEffect(() => {
-    const touchMac = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-    setApple(/iPad|iPhone|iPod/.test(navigator.userAgent) || touchMac);
-  }, []);
+  const apple = isApple();
 
   return (
     <div className="grid gap-5">

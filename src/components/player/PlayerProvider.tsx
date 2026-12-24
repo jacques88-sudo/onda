@@ -13,6 +13,7 @@ import { toast } from "sonner";
 
 import { useCoverUrl, useTracks } from "@/hooks/use-library";
 import { usePlayback, useSound } from "@/hooks/use-settings";
+import { isApple, unlockPlayers } from "@/lib/apple";
 import { applySound, resumeSound } from "@/lib/audio-graph";
 import { Decks, overlapLength } from "@/lib/decks";
 import { note } from "@/lib/diary";
@@ -636,7 +637,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const made = new Decks(firstRef.current, secondRef.current);
     decksRef.current = made;
     setDecks(made);
-    return () => made.stop();
+    const lock = isApple() ? unlockPlayers(made.elements) : undefined;
+    return () => {
+      lock?.();
+      made.stop();
+    };
   }, []);
 
   /* ----- the next track: ready on the other deck, then over the end of this one ----- */
