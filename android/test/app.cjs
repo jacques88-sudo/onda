@@ -630,7 +630,7 @@ async function youtube(page, tracks) {
       .innerText({ timeout: 3000 })
       .catch((e) => `none ${e.message.slice(0, 80)}`);
   await page.getByRole("button", { name: "Ascolta tutti" }).click();
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 4; i++) {
     await wait(3000);
     const inside = [];
     for (const f of page.frames().filter((f) => /youtube/.test(f.url())))
@@ -653,18 +653,30 @@ async function youtube(page, tracks) {
   sh("input swipe 500 1800 500 1200 400");
   await wait(1500);
   shot("y-scrolled");
-  // The same videos in an ordinary Chrome of this computer: is it the app, or this place?
-  const chrome = await require("playwright-core").chromium.launch({ channel: "chrome", args: ["--autoplay-policy=no-user-gesture-required"] });
-  const other = await chrome.newPage();
-  await other.route("**/prova.html", (r) =>
-    r.fulfill({ contentType: "text/html", body: `<div id=a></div><script>window.said=[];function onYouTubeIframeAPIReady(){new YT.Player("a",{videoId:"M7lc1UVf-VE",playerVars:{autoplay:1},events:{onReady:()=>said.push("ready"),onStateChange:(e)=>said.push("state "+e.data),onError:(e)=>said.push("error "+e.data)}})}</script><script src="https://www.youtube.com/iframe_api"></script>` }),
-  );
-  await other.goto("http://localhost:8123/prova.html");
-  await wait(20000);
-  log("chrome", JSON.stringify(await other.evaluate(() => said)));
-  for (const f of other.frames()) log(f.url().slice(0, 60), (await f.evaluate(() => document.body.innerText).catch(() => "")).slice(0, 200));
-  await other.screenshot({ path: `${out}/y-chrome.png` });
-  await chrome.close();
+  await page.evaluate(() => (document.querySelector("section.sticky").style.position = "relative"));
+  await wait(2000);
+  shot("y-relative");
+  await page.evaluate(() => {
+    const s = document.querySelector("section.sticky");
+    s.style.position = "";
+    s.style.overflow = "visible";
+    s.style.boxShadow = "none";
+  });
+  await wait(2000);
+  shot("y-plain");
+  await page.evaluate(() => location.assign("/onda/albums"));
+  await wait(6000);
+  shot("y-shelf");
+  sh("input swipe 500 1600 500 900 400");
+  await wait(2500);
+  shot("y-shelf2");
+  await page.evaluate(() => location.assign("/onda/discover?tab=wanted"));
+  await wait(6000);
+  // Without YouTube at all.
+  await page.evaluate(() => (Object.defineProperty(document, "hidden", { value: true, configurable: true })));
+  await page.getByRole("button", { name: "Ascolta tutti" }).click();
+  await wait(4000);
+  shot("y-noframe");
 }
 
 (async () => {
