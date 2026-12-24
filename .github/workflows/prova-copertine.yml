@@ -1,0 +1,20 @@
+name: Prova copertine
+on: { push: { branches: [prova-copertine] } }
+permissions: { contents: write }
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+        env: { BASE_PATH: /onda/ }
+      - run: SHOTS=/tmp/out node e2e/online.mjs
+        env: { BASE_PATH: /onda/ }
+      - if: always()
+        run: |
+          cd /tmp/out && git init -q -b esito && git add . && git -c user.name=prova -c user.email=prova@example.com commit -qm esito
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" esito:prova-copertine-esito-${{ github.run_number }}
