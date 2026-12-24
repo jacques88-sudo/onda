@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { identifyArtist } from "@/lib/lookup";
+import { identifyArtist, searchArtists } from "@/lib/lookup";
 import { sortCovers, type FoundPicture } from "@/lib/pictures";
 import { correctArtist, normalizeReleases } from "@/lib/releases";
 
@@ -17,11 +17,20 @@ const catalogue = (records: unknown[]) => (path: string) =>
 describe("riconoscere un artista tra quelli con lo stesso nome", () => {
   it("è chi ha fatto i dischi della libreria", async () => {
     const ask = catalogue([
-      { title: "Psychodelice", artist: { id: 4 } },
-      { title: "Altro", artist: { id: 1 } },
-      { title: "PSYCHODELICE", artist: { id: 3 } },
+      { title: "Psychodelice", artist: { id: 4, name: "Meg Myers" } },
+      { title: "Altro", artist: { id: 1, name: "Meg" } },
+      { title: "PSYCHODELICE", artist: { id: 3, name: "Meg" } },
     ]);
     expect((await identifyArtist("Meg", ["Psychodelice"], ask))?.id).toBe(3);
+  });
+  it("si trova anche quando la ricerca del nome lo ha lasciato fuori", async () => {
+    const ask = (path: string) =>
+      path === "artist/9"
+        ? Promise.resolve({ id: 9, name: "Meg", nb_fan: 1 })
+        : catalogue([{ title: "Psychodelice", artist: { id: 9, name: "Meg" } }])(path);
+    const found = await searchArtists("Meg", ["Psychodelice"], ask);
+    expect(found.map((a) => a.id)).toEqual([9, 2, 3, 1, 4]);
+    expect(found[0]?.proof).toBe("Psychodelice");
   });
   it("senza dischi in comune è il più seguito, ma mai uno con un altro nome", async () => {
     expect((await identifyArtist("Meg", ["Sconosciuto"], catalogue([])))?.id).toBe(2);

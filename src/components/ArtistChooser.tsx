@@ -2,10 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { PictureChooser, PictureGrid, PictureTile, SearchState } from "@/components/PictureChooser";
+import { Button } from "@/components/ui/button";
 import { useCoverUrl, useLibraryActions, useOnline } from "@/hooks/use-library";
 import type { ArtistInfo } from "@/lib/db";
 import { searchArtists } from "@/lib/lookup";
 import { searchPhotos } from "@/lib/pictures";
+
+/** Artists shown at first, so the photos are not too far down. */
+const FEW = 4;
 
 const fansLabel = (fans: number | null) =>
   fans === null
@@ -17,10 +21,13 @@ const fansLabel = (fans: number | null) =>
 /** Says who an artist is among those with the same name, or changes only the photo. */
 export function ArtistChooser({
   name,
+  albums,
   info,
   onClose,
 }: {
   name: string;
+  /** The records of the library, which tell the right one from its namesakes. */
+  albums: string[];
   info: ArtistInfo | undefined;
   onClose: () => void;
 }) {
@@ -32,8 +39,8 @@ export function ArtistChooser({
 
   const options = { enabled: online, retry: false, staleTime: 10 * 60_000 };
   const artists = useQuery({
-    queryKey: ["artist-search", term],
-    queryFn: () => searchArtists(term),
+    queryKey: ["artist-search", term, albums],
+    queryFn: () => searchArtists(term, albums),
     ...options,
   });
   const photos = useQuery({
@@ -41,6 +48,10 @@ export function ArtistChooser({
     queryFn: () => searchPhotos(term),
     ...options,
   });
+
+  const [all, setAll] = useState(false);
+  const found = artists.data ?? [];
+  const shown = all ? found : found.slice(0, FEW);
 
   const save = async (work: () => Promise<boolean | undefined>) => {
     if (busy) return;
@@ -62,15 +73,16 @@ export function ArtistChooser({
       busy={busy}
       onClose={onClose}
     >
-      {(artists.data?.length ?? 0) > 0 && (
+      {found.length > 0 && (
         <PictureGrid label="Artisti">
-          {artists.data?.map((artist) => (
+          {shown.map((artist) => (
             <PictureTile
               key={artist.id}
               src={artist.picture || undefined}
               size={false}
               title={artist.name}
               note={fansLabel(artist.fans)}
+              {...(artist.proof ? { label: "Ha i tuoi album" } : {})}
               on={artist.id === info?.deezer_id}
               disabled={busy}
               onPick={() => void save(() => actions.setArtist(name, artist))}
@@ -78,11 +90,16 @@ export function ArtistChooser({
           ))}
         </PictureGrid>
       )}
+      {shown.length < found.length && (
+        <Button type="button" variant="ghost" className="min-h-11" onClick={() => setAll(true)}>
+          Mostra altri {found.length - shown.length} artisti
+        </Button>
+      )}
       <SearchState
         online={online}
         searching={artists.isFetching}
         failed={artists.isError}
-        empty={artists.isSuccess && artists.data.length === 0}
+        empty={artists.isSuccess && found.length === 0}
         onRetry={() => void artists.refetch()}
       />
       {(now || (photos.data?.length ?? 0) > 0) && (

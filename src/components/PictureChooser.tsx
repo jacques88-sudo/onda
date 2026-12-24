@@ -236,7 +236,7 @@ export function PictureChooser({
           type="button"
           variant="secondary"
           size="lg"
-          className="w-full rounded-full"
+          className="w-full shrink-0 rounded-full"
           disabled={busy}
           onClick={() => gallery.current?.click()}
         >

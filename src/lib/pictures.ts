@@ -1,5 +1,5 @@
 import { deezer, getJson, jsonp } from "@/lib/catalogue";
-import { norm, rows, str } from "@/lib/lookup";
+import { MUSIC_WORDS, norm, rows, str } from "@/lib/lookup";
 
 /** A picture found online, for the listener to choose among many. */
 export interface FoundPicture {
@@ -20,8 +20,11 @@ export function sortCovers(found: readonly FoundPicture[], term: string): FoundP
     return shared / Math.max(1, wanted.size) + shared / Math.max(1, said.size);
   };
   const seen = new Set<string>();
-  return found
-    .map((picture) => ({ picture, score: score(picture) }))
+  const scored = found.map((picture) => ({ picture, score: score(picture) }));
+  // When some answer well, those that share a word by chance only get in the way.
+  const best = Math.max(0, ...scored.map((s) => s.score));
+  return scored
+    .filter((s) => s.score >= best / 3)
     .sort((a, b) => b.score - a.score)
     .map(({ picture }) => picture)
     .filter(({ url }) => !seen.has(url) && seen.add(url));
@@ -62,7 +65,7 @@ export async function searchCovers(term: string): Promise<FoundPicture[]> {
   return sortCovers(found, term);
 }
 
-/** Photos of an artist among the pages of Wikipedia, Italian first. */
+/** Photos among the pages of Wikipedia: first those about a musician with this very name. */
 export async function searchPhotos(name: string): Promise<FoundPicture[]> {
   const ask = async (language: string, kind: string) => {
     const query = encodeURIComponent(`${name} ${kind}`);
@@ -87,7 +90,10 @@ export async function searchPhotos(name: string): Promise<FoundPicture[]> {
   const answers = await Promise.allSettled([ask("it", "musica"), ask("en", "music")]);
   if (answers.every((a) => a.status === "rejected")) throw new Error("photos unavailable");
   const seen = new Set<string>();
+  const rank = ({ title }: FoundPicture) =>
+    (norm(title) === norm(name) ? 1 : 0) + (MUSIC_WORDS.test(title) ? 1 : 0);
   return answers
     .flatMap((a) => (a.status === "fulfilled" ? a.value : []))
+    .sort((a, b) => rank(b) - rank(a))
     .filter(({ url }) => !seen.has(url) && seen.add(url));
 }

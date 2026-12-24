@@ -93,7 +93,14 @@ function ArtistPage() {
               <ImagePlus /> Foto
             </Button>
           </CollectionHero>
-          {choosing && <ArtistChooser name={name} info={info} onClose={() => setChoosing(false)} />}
+          {choosing && (
+            <ArtistChooser
+              name={name}
+              albums={albums.map((a) => a.name)}
+              info={info}
+              onClose={() => setChoosing(false)}
+            />
+          )}
 
           <section ref={shelf} className="my-6 scroll-mt-24" aria-label="Album">
             <h2 className="mb-3 text-lg font-semibold">Album</h2>
