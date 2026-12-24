@@ -1,5 +1,6 @@
 import { deezer } from "@/lib/catalogue";
 import { songKey } from "@/lib/discover";
+import { heardOf } from "@/lib/hear";
 import { norm, rows, str } from "@/lib/lookup";
 import { genresOf, matchesGenre, shelfOf, UNKNOWN_GENRE, type Track } from "@/lib/music";
 
@@ -35,10 +36,25 @@ function genreCloseness(a: Track, b: Track): number {
   return best;
 }
 
+/**
+ * From 0 to 1: the same rhythm, as a DJ hears it. Twice or half as fast goes well too, but less;
+ * nothing is said of songs without a beat or not listened to yet.
+ */
+export function rhythmCloseness(a: Track, b: Track): number {
+  const first = heardOf(a).bpm;
+  const second = heardOf(b).bpm;
+  if (!first || !second) return 0;
+  const away = Math.abs(Math.log2(first / second));
+  // A fifth faster or slower is already another pace.
+  const near = (distance: number) => Math.max(0, 1 - distance / Math.log2(1.2));
+  return Math.max(near(away), 0.6 * near(Math.abs(away - 1)));
+}
+
 /** How well a song follows the chosen one. */
 export function closeness(from: Track, to: Track, related: ReadonlySet<string>): number {
   let score = 4 * genreCloseness(from, to);
   if (from.year && to.year) score += 2.5 * Math.max(0, 1 - Math.abs(from.year - to.year) / 20);
+  score += 2.5 * rhythmCloseness(from, to);
   if (shelfOf(from) && shelfOf(from) === shelfOf(to)) score += 2;
   if (norm(from.artist) === norm(to.artist)) score += 2;
   else if (related.has(norm(to.artist))) score += 4;
