@@ -1,0 +1,22 @@
+/tmp/Music/: 40 files pushed, 0 skipped. 1.9 MB/s (8358447 bytes in 4.134s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+output {"kind":"speaker","name":"sdk_gphone64_x86_64"}
+OK   knows the loudspeaker of the phone 
+OK   knows the car 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 72.8 MB/s (236530 bytes in 0.003s)
+OK   another device is as before 
+OK   the car has its sound again 
+OK   offers the widget 
+OK   a mood plays Brano 7.5 #100% & più, Artista 7, Album è 7
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 135.1 MB/s (1238425 bytes in 0.009s)
+FAIL the widget shows the song Brano 7.5 #100% & più
+OK   pauses 
+OK   plays 
+OK   goes to the next song 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 158.7 MB/s (1238983 bytes in 0.007s)
+OK   a touch opens Onda again 
+OK   and the music goes on Brano 8.4 #100% & più, Artista 8, Album è 8 -> Brano 8.4 #100% & più, Artista 8, Album è 8
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 197.4 MB/s (1238983 bytes in 0.006s)
+1 FAILED

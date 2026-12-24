@@ -1,4 +1,4 @@
-package: name='io.github.jacques88sudo.onda' versionCode='63' versionName='1.2.63' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+package: name='io.github.jacques88sudo.onda' versionCode='64' versionName='1.2.64' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 minSdkVersion:'30'
 targetSdkVersion:'36'
 uses-permission: name='android.permission.INTERNET'
@@ -17,6 +17,7 @@ launchable-activity: name='io.github.jacques88sudo.onda.MainActivity'  label='' 
 feature-group: label=''
   uses-feature: name='android.hardware.faketouch'
   uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
+provides-component:'app-widget'
 main
 other-receivers
 other-services
