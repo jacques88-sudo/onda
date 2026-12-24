@@ -86,16 +86,13 @@ export function useListenAll(preview: Preview) {
     const known = normalizeVideos(latest.current.rawVideos)[name];
     if (known) return known.id;
     const id = await findVideo(song, latest.current.key);
-    await remember(song, id);
-    return id;
-  }
-  function remember(song: Suggestion, id: string) {
     const videos = {
       ...normalizeVideos(latest.current.rawVideos),
-      [videoKey(song)]: { id, at: Date.now() },
+      [name]: { id, at: Date.now() },
     };
     latest.current.rawVideos = videos;
-    return saveVideos(videos);
+    await saveVideos(videos);
+    return id;
   }
 
   async function showVideo(id: string, mine: number) {
@@ -134,13 +131,10 @@ export function useListenAll(preview: Preview) {
           } else if (data === PAUSED) setPaused(true);
           else if (data === ENDED) go.current(now.current.at + 1);
         },
-        onError: ({ data }) => {
-          const playing = now.current;
-          if (video.current !== made || playing?.how !== "video") return;
-          const song = playing.list[playing.at];
-          // Gone, or not allowed outside YouTube: not worth trying again.
-          if (song && (data === 100 || data === 101 || data === 150)) void remember(song, "");
-          go.current(playing.at, true);
+        // Gone, or not allowed outside YouTube: at least a taste of it.
+        onError: () => {
+          if (video.current === made && now.current?.how === "video")
+            go.current(now.current.at, true);
         },
       },
     });
