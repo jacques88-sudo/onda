@@ -2,8 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Clock,
   Flame,
+  Folder,
+  FolderPlus,
   Heart,
-  ListFilter,
   ListMusic,
   Plus,
   Sparkles,
@@ -15,13 +16,14 @@ import { useMemo, useState } from "react";
 import { Cover } from "@/components/Cover";
 import { NameDialog } from "@/components/NameDialog";
 import { ListSkeleton, Page, PageTitle } from "@/components/PageParts";
+import { PlaylistRow, ROW, SmartRow } from "@/components/PlaylistRows";
 import { SmartEditor } from "@/components/SmartEditor";
 import { Button } from "@/components/ui/button";
 import { useLibraryActions, usePlaylists, usePlays, useTracks } from "@/hooks/use-library";
-import { usePlaylistCovers, useSmartPlaylists } from "@/hooks/use-settings";
+import { usePlaylistCovers, usePlaylistFolders, useSmartPlaylists } from "@/hooks/use-settings";
 import { buildMixes } from "@/lib/mixes";
 import { AUTO_PLAYLISTS, countLabel, type AutoPlaylistKind } from "@/lib/music";
-import { describeSmart, smartTracks } from "@/lib/smart";
+import { playlistsLabel } from "@/lib/playlist-folders";
 
 const AUTO_ICONS = { recent: Clock, top: Flame, added: Sparkles, never: Zap } as const;
 
@@ -52,8 +54,12 @@ function Playlists() {
   const navigate = Route.useNavigate();
   const [creating, setCreating] = useState(false);
   const [rules, setRules] = useState(false);
+  const [filing, setFiling] = useState(false);
   const [smart, saveSmart] = useSmartPlaylists();
-  const byId = useMemo(() => new Map(tracks.map((t) => [t.id, t])), [tracks]);
+  const [folders, saveFolders] = usePlaylistFolders();
+  const alive = new Set([...playlists, ...smart].map((p) => p.id));
+  const filed = new Set(folders.flatMap((f) => f.playlists));
+  const loose = <T extends { id: string }>(list: T[]) => list.filter((p) => !filed.has(p.id));
   const liked = tracks.filter((t) => t.liked).length;
   const plays = usePlays();
   const covers = usePlaylistCovers();
@@ -65,23 +71,32 @@ function Playlists() {
         title="Playlist"
         subtitle="Salvate su questo dispositivo"
         action={
-          <Button
-            type="button"
-            variant="secondary"
-            className="rounded-full"
-            onClick={() => setCreating(true)}
-          >
-            <Plus /> Nuova
-          </Button>
+          <div className="flex gap-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-lg"
+              className="rounded-full"
+              aria-label="Nuova cartella"
+              onClick={() => setFiling(true)}
+            >
+              <FolderPlus />
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              className="rounded-full"
+              onClick={() => setCreating(true)}
+            >
+              <Plus /> Nuova
+            </Button>
+          </div>
         }
       />
 
       <ul className="grid gap-2">
         <li>
-          <Link
-            to="/favorites"
-            className="flex items-center gap-4 rounded-2xl py-1.5 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-          >
+          <Link to="/favorites" className={ROW}>
             <span className="flex liked-tile size-15 shrink-0 items-center justify-center rounded-xl">
               <Heart className="size-7 fill-current" />
             </span>
@@ -91,35 +106,31 @@ function Playlists() {
             </span>
           </Link>
         </li>
+        {folders.map((folder) => (
+          <li key={folder.id} className="min-w-0">
+            <Link to="/playlists/folder/$folderId" params={{ folderId: folder.id }} className={ROW}>
+              <span className="hue-tile flex size-15 shrink-0 items-center justify-center rounded-xl">
+                <Folder className="size-6" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate font-semibold">{folder.name}</span>
+                <span className="block text-sm text-muted-foreground">
+                  {playlistsLabel(folder.playlists.filter((id) => alive.has(id)).length)}
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
         {isLoading ? (
           <li className="pt-3">
             <ListSkeleton />
           </li>
         ) : (
-          playlists.map((p) => {
-            const first = p.trackIds.map((id) => byId.get(id)).find((t) => t?.cover_id);
-            return (
-              <li key={p.id} className="min-w-0">
-                <Link
-                  to="/playlists/$playlistId"
-                  params={{ playlistId: p.id }}
-                  className="flex items-center gap-4 rounded-2xl py-1.5 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <Cover
-                    coverId={covers[p.id] ?? first?.cover_id}
-                    seed={p.name}
-                    className="size-15 rounded-xl"
-                  />
-                  <span className="min-w-0">
-                    <span className="block truncate font-semibold">{p.name}</span>
-                    <span className="block text-sm text-muted-foreground">
-                      {countLabel(p.trackIds.filter((id) => byId.has(id)).length)}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })
+          loose(playlists).map((p) => (
+            <li key={p.id} className="min-w-0">
+              <PlaylistRow playlist={p} />
+            </li>
+          ))
         )}
       </ul>
 
@@ -144,28 +155,9 @@ function Playlists() {
           </p>
         ) : (
           <ul className="grid gap-2 sm:grid-cols-2">
-            {smart.map((p) => (
+            {loose(smart).map((p) => (
               <li key={p.id} className="min-w-0">
-                <Link
-                  to="/playlists/smart/$smartId"
-                  params={{ smartId: p.id }}
-                  className="flex items-center gap-4 rounded-2xl py-1.5 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {covers[p.id] ? (
-                    <Cover coverId={covers[p.id]} seed={p.name} className="size-15 rounded-xl" />
-                  ) : (
-                    <span className="hue-tile flex size-15 shrink-0 items-center justify-center rounded-xl">
-                      <ListFilter className="size-6" />
-                    </span>
-                  )}
-                  <span className="min-w-0">
-                    <span className="block truncate font-semibold">{p.name}</span>
-                    <span className="block truncate text-sm text-muted-foreground">
-                      {countLabel(smartTracks(p, tracks, plays).length)}
-                      {p.name === describeSmart(p) ? "" : ` · ${describeSmart(p)}`}
-                    </span>
-                  </span>
-                </Link>
+                <SmartRow playlist={p} />
               </li>
             ))}
           </ul>
@@ -178,11 +170,7 @@ function Playlists() {
           const Icon = AUTO_ICONS[kind];
           return (
             <li key={kind} className="min-w-0">
-              <Link
-                to="/playlists/auto/$kind"
-                params={{ kind }}
-                className="flex items-center gap-4 rounded-2xl py-1.5 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-              >
+              <Link to="/playlists/auto/$kind" params={{ kind }} className={ROW}>
                 {covers[kind] ? (
                   <Cover
                     coverId={covers[kind]}
@@ -215,11 +203,7 @@ function Playlists() {
           <ul className="grid gap-2 sm:grid-cols-2">
             {mixes.map((mix) => (
               <li key={mix.id} className="min-w-0">
-                <Link
-                  to="/playlists/auto/$kind"
-                  params={{ kind: mix.id }}
-                  className="flex items-center gap-4 rounded-2xl py-1.5 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-                >
+                <Link to="/playlists/auto/$kind" params={{ kind: mix.id }} className={ROW}>
                   {(covers[mix.id] ?? mix.tracks[0]?.cover_id) ? (
                     <Cover
                       coverId={covers[mix.id] ?? mix.tracks[0]?.cover_id}
@@ -268,6 +252,19 @@ function Playlists() {
           }}
         />
       )}
+
+      <NameDialog
+        open={filing}
+        onOpenChange={setFiling}
+        title="Nuova cartella"
+        description="Dai un nome alla cartella. Poi scegli le playlist da metterci."
+        confirmLabel="Crea"
+        onSubmit={async (name) => {
+          const folder = { id: crypto.randomUUID(), name, playlists: [] };
+          await saveFolders([...folders, folder]);
+          await navigate({ to: "/playlists/folder/$folderId", params: { folderId: folder.id } });
+        }}
+      />
 
       <NameDialog
         open={creating}

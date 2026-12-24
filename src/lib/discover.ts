@@ -1,6 +1,6 @@
 import { deezer } from "@/lib/catalogue";
 import { norm, rows, str } from "@/lib/lookup";
-import { matchesGenre, type Track } from "@/lib/music";
+import { genresOf, matchesGenre, shelfOf, UNKNOWN_GENRE, type Track } from "@/lib/music";
 
 /**
  * "Scopri": every week a new list of songs the listener does not have, chosen from
@@ -40,6 +40,8 @@ export interface DiscoverState {
   recentSeeds: string[];
   /** Week of the latest list that came ready made: see weekly.ts. */
   received?: string;
+  /** What the lists are to start from, at most five: see `tasteOf`. Empty for everything. */
+  tastes?: string[];
 }
 
 export const EMPTY_DISCOVER: DiscoverState = {
@@ -92,6 +94,9 @@ export function normalizeDiscover(value: unknown): DiscoverState {
     proposed: strings(value["proposed"]),
     recentSeeds: strings(value["recentSeeds"]),
     ...(str(value["received"]) ? { received: str(value["received"]) } : {}),
+    ...(strings(value["tastes"]).length > 0
+      ? { tastes: strings(value["tastes"]).slice(0, MOST_TASTES) }
+      : {}),
   };
 }
 
@@ -115,18 +120,89 @@ export const ownedKeys = (tracks: readonly Track[]) =>
 
 /** Seasonal and children's music would pull the whole list its way. */
 const LEFT_OUT = ["Natale", "Disney", "Bambini"];
+export const MOST_TASTES = 5;
+/** A taste is a genre, or a folder the listener divides the music with, such as "Italiani". */
+const FOLDER = "cartella:";
+export const tasteName = (taste: string) =>
+  taste.startsWith(FOLDER) ? taste.slice(FOLDER.length) : taste;
+
+export const matchesTaste = (track: Track, taste: string) =>
+  taste.startsWith(FOLDER)
+    ? shelfOf(track) === taste.slice(FOLDER.length)
+    : matchesGenre(track, taste);
+
+/** The tastes to choose among, those with more music first. */
+export function listTastes(tracks: readonly Track[]): { folders: string[]; genres: string[] } {
+  const folders = new Map<string, number>();
+  const genres = new Map<string, number>();
+  const add = (counts: Map<string, number>, name: string) =>
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  for (const track of tracks) {
+    if (LEFT_OUT.some((genre) => matchesGenre(track, genre))) continue;
+    const folder = shelfOf(track);
+    if (folder && !LEFT_OUT.includes(folder)) add(folders, FOLDER + folder);
+    for (const genre of genresOf(track)) if (genre !== UNKNOWN_GENRE) add(genres, genre);
+  }
+  const names = (counts: Map<string, number>) =>
+    [...counts].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+  // One folder alone divides nothing, and too many are not a choice.
+  const some = folders.size > 1 && folders.size <= 6;
+  return { folders: some ? names(folders) : [], genres: names(genres) };
+}
+
 const NOT_ARTISTS = new Set(["", "various artists", "artisti vari", "artista sconosciuto", "vari"]);
 export const OTHER_VERSION =
   /karaoke|tribute|made famous|instrumental|strumentale|sped up|slowed|\blive\b|remix/i;
 
+/** Listens that count as "these days", and how many of them say enough about a listener. */
+const LATELY = 60 * 24 * 60 * 60 * 1000;
+const ENOUGH_LISTENS = 40;
+
+/** Listens of these days for each artist, by normalised name. */
+export function listensByArtist(
+  tracks: readonly Track[],
+  history: readonly { track_id: string; at: number }[],
+  now = Date.now(),
+): Map<string, { name: string; count: number }> {
+  const byId = new Map(tracks.map((t) => [t.id, t]));
+  const listens = new Map<string, { name: string; count: number }>();
+  for (const { track_id, at } of history) {
+    const track = byId.get(track_id);
+    if (!track || now - at > LATELY) continue;
+    if (LEFT_OUT.some((genre) => matchesGenre(track, genre))) continue;
+    const key = norm(track.artist);
+    if (NOT_ARTISTS.has(key)) continue;
+    const entry = listens.get(key) ?? { name: track.artist.trim(), count: 0 };
+    entry.count++;
+    listens.set(key, entry);
+  }
+  return listens;
+}
+
+export type Listens = ReturnType<typeof listensByArtist>;
+
+/** What the listener sends to who prepares the list of the week: the phone alone knows it. */
+export function describeTastes(tastes: readonly string[], listens: Listens): string {
+  const most = [...listens.values()]
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 15)
+    .map(({ name, count }) => `${name} (${count})`);
+  return [
+    `Per la lista di Scopri: ${tastes.map(tasteName).join(", ") || "tutti i generi"}.`,
+    ...(most.length > 0 ? [`In questo periodo ascolto: ${most.join(", ")}.`] : []),
+  ].join("\n");
+}
+
 /**
  * Artists to start from, in random order. An artist with many tracks comes up more
- * often, but less than in proportion, so a big discography does not take over.
+ * often, but less than in proportion, so a big discography does not take over. Once
+ * there are enough listens, they weigh as much as the library.
  */
 export function pickSeeds(
   tracks: readonly Track[],
   recent: readonly string[],
   random: () => number = Math.random,
+  listens: Listens = new Map(),
 ): string[] {
   const counts = new Map<string, { name: string; count: number }>();
   for (const track of tracks) {
@@ -138,11 +214,21 @@ export function pickSeeds(
     counts.set(key, entry);
   }
   const late = new Set(recent);
+  const heard = (key: string) => listens.get(key)?.count ?? 0;
+  let owned = 0;
+  let played = 0;
+  let total = 0;
+  for (const [key, { count }] of counts) {
+    owned += Math.sqrt(count);
+    played += Math.sqrt(heard(key));
+    total += heard(key);
+  }
+  const pull = played > 0 ? (Math.min(1, total / ENOUGH_LISTENS) * owned) / played : 0;
   return [...counts.entries()]
     .map(([key, { name, count }]) => ({
       name,
       late: late.has(key),
-      draw: Math.pow(random(), 1 / Math.sqrt(count)),
+      draw: Math.pow(random(), 1 / (Math.sqrt(count) + pull * Math.sqrt(heard(key)))),
     }))
     .sort((a, b) => Number(a.late) - Number(b.late) || b.draw - a.draw)
     .map((seed) => seed.name);
@@ -164,8 +250,13 @@ export async function makeDiscover(
   onProgress: (found: number) => void = () => undefined,
   ask: (path: string) => Promise<unknown> = deezer,
   random: () => number = Math.random,
+  listens: Listens = new Map(),
 ): Promise<DiscoverState> {
-  const seeds = pickSeeds(tracks, previous.recentSeeds, random);
+  const tastes = previous.tastes ?? [];
+  const liked = tastes.length
+    ? tracks.filter((track) => tastes.some((taste) => matchesTaste(track, taste)))
+    : tracks;
+  const seeds = pickSeeds(liked, previous.recentSeeds, random, listens);
   if (seeds.length === 0) throw new DiscoverError("no artists");
   const libraryArtists = new Set(tracks.map((t) => norm(t.artist)));
   const taken = new Set([

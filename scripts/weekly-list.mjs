@@ -1,8 +1,10 @@
 /**
  * Helps to make the list of the week that "Scopri" shows (public/scopri.json).
  *
- *   node scripts/weekly-list.mjs artists <library.csv>
- *     artists of the library to start from, drawn at random
+ *   node scripts/weekly-list.mjs artists <library.csv> [tastes] [listened]
+ *     artists of the library to start from, drawn at random; tastes are genres or first
+ *     folders, such as "Rock,Italiani"; listened is what the listener plays these days, such
+ *     as "Litfiba (12), Björk (3)", and weighs as much as the library
  *   node scripts/weekly-list.mjs write <library.csv> <proposed.txt> <songs.json> <monday>
  *     checks the songs, [{ "artist", "title" }], and writes the list
  *
@@ -47,11 +49,32 @@ const tracks = readCsv(library);
 if (tracks.length === 0 || !tracks[0].artista) throw new Error("the library cannot be read");
 
 if (what === "artists") {
+  const tastes = (history ?? "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  const wanted = (t) =>
+    tastes.length === 0 ||
+    [t.genere, t.cartella.split(/[\\/]/)[0]].some((name) => tastes.includes(name.toLowerCase()));
   const counts = new Map();
   for (const t of tracks)
-    if (!LEFT_OUT.test(t.genere)) counts.set(t.artista, (counts.get(t.artista) ?? 0) + 1);
+    if (wanted(t) && !LEFT_OUT.test(t.genere))
+      counts.set(t.artista, (counts.get(t.artista) ?? 0) + 1);
+  const listens = new Map(
+    [...(chosen ?? "").matchAll(/\s*(.+?) \((\d+)\)[,.]?/g)].map((m) => [norm(m[1]), Number(m[2])]),
+  );
+  const heard = (name) => Math.sqrt(listens.get(norm(name)) ?? 0);
+  const sum = (of) => [...counts].reduce((all, entry) => all + of(entry), 0);
+  const played = sum(([name]) => heard(name));
+  const total = [...listens.values()].reduce((a, b) => a + b, 0);
+  const pull =
+    played > 0 ? (Math.min(1, total / 40) * sum(([, count]) => Math.sqrt(count))) / played : 0;
   const drawn = [...counts]
-    .map(([name, count]) => ({ name, count, at: Math.random() ** (1 / Math.sqrt(count)) }))
+    .map(([name, count]) => ({
+      name,
+      count,
+      at: Math.random() ** (1 / (Math.sqrt(count) + pull * heard(name))),
+    }))
     .sort((a, b) => b.at - a.at)
     .slice(0, 45);
   for (const { name, count } of drawn) console.log(`${name} (${count})`);

@@ -7,6 +7,7 @@ import { BackLink, CollectionHeader, EmptyState, ListSkeleton, Page } from "@/co
 import { SmartEditor } from "@/components/SmartEditor";
 import { PlaylistCover } from "@/components/PlaylistCover";
 import { SearchableTracks } from "@/components/SearchableTracks";
+import { TempoButton } from "@/components/TempoButton";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,7 +23,7 @@ import { useLibraryActions, usePlays, useTracks } from "@/hooks/use-library";
 import { useSmartPlaylists } from "@/hooks/use-settings";
 import type { Track } from "@/lib/music";
 import { songKey } from "@/lib/discover";
-import { describeSmart, smartTracks } from "@/lib/smart";
+import { describeSmart, smartTracks, type Order } from "@/lib/smart";
 
 export const Route = createFileRoute("/playlists/smart/$smartId")({
   head: () => ({ meta: [{ title: "Playlist intelligente — Onda" }] }),
@@ -84,6 +85,31 @@ function SmartPage() {
             >
               <SlidersHorizontal /> Regole
             </Button>
+            {playlist.order === "tempo" ? (
+              <TempoButton key="listening" tracks={list} auto />
+            ) : (
+              list.length > 2 && (
+                <TempoButton
+                  key="order"
+                  tracks={list}
+                  onOrder={() => {
+                    const order = (next: Order) =>
+                      save(
+                        latest.current.map((p) =>
+                          p.id === playlist.id ? { ...p, order: next } : p,
+                        ),
+                      );
+                    void order("tempo");
+                    toast.success("In ordine di ritmo, dal più lento al più veloce", {
+                      action: {
+                        label: "Annulla",
+                        onClick: () => void order(playlist.order),
+                      },
+                    });
+                  }}
+                />
+              )
+            )}
             <Button
               type="button"
               variant="ghost"

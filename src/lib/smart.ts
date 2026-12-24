@@ -1,6 +1,7 @@
 import { songKey } from "@/lib/discover";
 import { shuffleForToday } from "@/lib/mixes";
 import { matchesGenre, type PlayStat, type Track } from "@/lib/music";
+import { byTempo } from "@/lib/tempo";
 
 /** "Playlist intelligenti": a few rules, and the list keeps itself up to date. */
 export const HEARD = {
@@ -19,6 +20,7 @@ export const ORDERS = {
   most: "Prima i più ascoltati",
   added: "Prima gli ultimi aggiunti",
   year: "Dal più vecchio al più nuovo",
+  tempo: "Per ritmo, dal più lento",
 } as const;
 export type Order = keyof typeof ORDERS;
 
@@ -130,6 +132,11 @@ export function smartTracks(
     const last = stats.get(t.id)?.last_played;
     return days === 0 || last === undefined || now - last > days * 86_400_000;
   });
+  if (rules.order === "tempo") {
+    // Cut first, or only the slowest songs would ever be in.
+    const some = shuffleForToday(found, rules.id, now);
+    return byTempo(rules.limit > 0 ? some.slice(0, rules.limit) : some);
+  }
   const sorted =
     rules.order === "shuffle"
       ? shuffleForToday(found, rules.id, now)

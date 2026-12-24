@@ -1,7 +1,7 @@
 import { deezer } from "@/lib/catalogue";
 import { songKey } from "@/lib/discover";
 import { norm, rows, str } from "@/lib/lookup";
-import { genresOf, matchesGenre, UNKNOWN_GENRE, type Track } from "@/lib/music";
+import { genresOf, matchesGenre, shelfOf, UNKNOWN_GENRE, type Track } from "@/lib/music";
 
 /** "Radio da un brano": songs of the library that go well after the chosen one. */
 export const RADIO_SIZE = 80;
@@ -17,11 +17,6 @@ const words = (genre: string) =>
     .toLowerCase()
     .split(/[^\p{L}\p{N}&]+/u)
     .filter(Boolean);
-/** The first folder, such as "Italiani" or "Stranieri": it says how the listener divides music. */
-const shelfOf = (track: Track) => {
-  const parts = track.path?.split("/") ?? [];
-  return parts.length > 2 ? (parts[0] ?? "") : "";
-};
 
 /** From 0 to 1: the same genre, or genres with a word in common such as Rock and Pop rock. */
 function genreCloseness(a: Track, b: Track): number {
@@ -91,6 +86,51 @@ export function makeRadio(
     list.push(track);
     recent.push(norm(track.artist));
     if (recent.length > APART) recent.shift();
+  }
+  return list;
+}
+
+/** Songs of a playlist that say what it sounds like: more would only take longer. */
+const SAMPLE = 25;
+
+/** Songs of the library that would go well in a playlist, the best first. */
+export function ideasFor(
+  playlist: readonly Track[],
+  library: readonly Track[],
+  random: () => number = Math.random,
+): Track[] {
+  if (playlist.length === 0) return [];
+  const sample = [...playlist]
+    .map((track) => ({ track, at: random() }))
+    .sort((a, b) => a.at - b.at)
+    .slice(0, SAMPLE)
+    .map(({ track }) => track);
+  const ids = new Set(playlist.map((t) => t.id));
+  const songs = new Set(playlist.map((t) => songKey(t.artist, t.title)));
+  const moment = OWN_MOMENT.filter(
+    (genre) => sample.filter((t) => matchesGenre(t, genre)).length > sample.length / 2,
+  );
+  const ranked = library
+    .filter((t) => {
+      if (ids.has(t.id) || songs.has(songKey(t.artist, t.title))) return false;
+      return moment.length > 0
+        ? moment.some((genre) => matchesGenre(t, genre))
+        : !OWN_MOMENT.some((genre) => matchesGenre(t, genre));
+    })
+    .map((track) => ({
+      track,
+      score:
+        sample.reduce((sum, from) => sum + closeness(from, track, new Set()), 0) / sample.length +
+        random() * 1.5,
+    }))
+    .sort((a, b) => b.score - a.score);
+  const list: Track[] = [];
+  const artists = new Set<string>();
+  for (const { track } of ranked) {
+    // One for each artist, or the most present one would take all the places.
+    if (artists.has(norm(track.artist))) continue;
+    artists.add(norm(track.artist));
+    list.push(track);
   }
   return list;
 }

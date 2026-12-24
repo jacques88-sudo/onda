@@ -24,6 +24,7 @@ import { Route as ArtistsArtistRouteImport } from './routes/artists.$artist'
 import { Route as PlaylistsIndexRouteImport } from './routes/playlists.index'
 import { Route as PlaylistsPlaylistIdRouteImport } from './routes/playlists.$playlistId'
 import { Route as PlaylistsAutoKindRouteImport } from './routes/playlists.auto.$kind'
+import { Route as PlaylistsFolderFolderIdRouteImport } from './routes/playlists.folder.$folderId'
 import { Route as PlaylistsSmartSmartIdRouteImport } from './routes/playlists.smart.$smartId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -101,6 +102,11 @@ const PlaylistsAutoKindRoute = PlaylistsAutoKindRouteImport.update({
   path: '/playlists/auto/$kind',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlaylistsFolderFolderIdRoute = PlaylistsFolderFolderIdRouteImport.update({
+  id: '/playlists/folder/$folderId',
+  path: '/playlists/folder/$folderId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlaylistsSmartSmartIdRoute = PlaylistsSmartSmartIdRouteImport.update({
   id: '/playlists/smart/$smartId',
   path: '/playlists/smart/$smartId',
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/artists/': typeof ArtistsIndexRoute
   '/playlists/': typeof PlaylistsIndexRoute
   '/playlists/auto/$kind': typeof PlaylistsAutoKindRoute
+  '/playlists/folder/$folderId': typeof PlaylistsFolderFolderIdRoute
   '/playlists/smart/$smartId': typeof PlaylistsSmartSmartIdRoute
 }
 export interface FileRoutesByTo {
@@ -141,6 +148,7 @@ export interface FileRoutesByTo {
   '/artists': typeof ArtistsIndexRoute
   '/playlists': typeof PlaylistsIndexRoute
   '/playlists/auto/$kind': typeof PlaylistsAutoKindRoute
+  '/playlists/folder/$folderId': typeof PlaylistsFolderFolderIdRoute
   '/playlists/smart/$smartId': typeof PlaylistsSmartSmartIdRoute
 }
 export interface FileRoutesById {
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/artists/': typeof ArtistsIndexRoute
   '/playlists/': typeof PlaylistsIndexRoute
   '/playlists/auto/$kind': typeof PlaylistsAutoKindRoute
+  '/playlists/folder/$folderId': typeof PlaylistsFolderFolderIdRoute
   '/playlists/smart/$smartId': typeof PlaylistsSmartSmartIdRoute
 }
 export interface FileRouteTypes {
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/artists/'
     | '/playlists/'
     | '/playlists/auto/$kind'
+    | '/playlists/folder/$folderId'
     | '/playlists/smart/$smartId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/artists'
     | '/playlists'
     | '/playlists/auto/$kind'
+    | '/playlists/folder/$folderId'
     | '/playlists/smart/$smartId'
   id:
     | '__root__'
@@ -216,6 +227,7 @@ export interface FileRouteTypes {
     | '/artists/'
     | '/playlists/'
     | '/playlists/auto/$kind'
+    | '/playlists/folder/$folderId'
     | '/playlists/smart/$smartId'
   fileRoutesById: FileRoutesById
 }
@@ -235,6 +247,7 @@ export interface RootRouteChildren {
   ArtistsIndexRoute: typeof ArtistsIndexRoute
   PlaylistsIndexRoute: typeof PlaylistsIndexRoute
   PlaylistsAutoKindRoute: typeof PlaylistsAutoKindRoute
+  PlaylistsFolderFolderIdRoute: typeof PlaylistsFolderFolderIdRoute
   PlaylistsSmartSmartIdRoute: typeof PlaylistsSmartSmartIdRoute
 }
 
@@ -345,6 +358,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlaylistsAutoKindRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/playlists/folder/$folderId': {
+      id: '/playlists/folder/$folderId'
+      path: '/playlists/folder/$folderId'
+      fullPath: '/playlists/folder/$folderId'
+      preLoaderRoute: typeof PlaylistsFolderFolderIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/playlists/smart/$smartId': {
       id: '/playlists/smart/$smartId'
       path: '/playlists/smart/$smartId'
@@ -371,6 +391,7 @@ const rootRouteChildren: RootRouteChildren = {
   ArtistsIndexRoute: ArtistsIndexRoute,
   PlaylistsIndexRoute: PlaylistsIndexRoute,
   PlaylistsAutoKindRoute: PlaylistsAutoKindRoute,
+  PlaylistsFolderFolderIdRoute: PlaylistsFolderFolderIdRoute,
   PlaylistsSmartSmartIdRoute: PlaylistsSmartSmartIdRoute,
 }
 export const routeTree = rootRouteImport

@@ -6,14 +6,16 @@ import { ListenAllButton, ListenAllPanel, useListenAll } from "@/components/disc
 import { usePreview, type Preview } from "@/components/discover/preview";
 import { Releases } from "@/components/discover/Releases";
 import { SongRow } from "@/components/discover/SongRow";
+import { Tastes } from "@/components/discover/Tastes";
 import { ToSpotify } from "@/components/discover/ToSpotify";
 import { Wanted } from "@/components/discover/Wanted";
 import { EmptyState, ListSkeleton, Page, PageTitle } from "@/components/PageParts";
 import { Button } from "@/components/ui/button";
-import { useOnline, useTracks } from "@/hooks/use-library";
+import { useHistory, useOnline, useTracks } from "@/hooks/use-library";
 import { useDiscover } from "@/hooks/use-settings";
 import {
   LIST_SIZE,
+  listensByArtist,
   makeDiscover,
   ownedKeys,
   songKey,
@@ -21,6 +23,7 @@ import {
   type DiscoverState,
   type Suggestion,
 } from "@/lib/discover";
+import { norm } from "@/lib/lookup";
 import { cn } from "@/lib/utils";
 import { fetchWeekly, receiveWeekly } from "@/lib/weekly";
 
@@ -52,7 +55,7 @@ function Discover() {
             ? "Dischi nuovi dei tuoi artisti"
             : tab === "wanted"
               ? "I brani che vorresti nella tua libreria"
-              : "Brani che non hai, scelti dalla tua libreria"
+              : "Brani che non hai, scelti da libreria e ascolti"
         }
       />
       <nav aria-label="Scopri" className="mb-5 grid grid-cols-3 rounded-full bg-muted p-1">
@@ -97,6 +100,11 @@ function SongsForYou({ preview }: { preview: Preview }) {
 
   const week = weekOf(new Date());
   const owned = useMemo(() => ownedKeys(tracks), [tracks]);
+  const history = useHistory();
+  const listens = useMemo(() => listensByArtist(tracks, history), [tracks, history]);
+  // Kept aside, so that a new listen does not start anything again.
+  const heard = useRef(listens);
+  heard.current = listens;
   const songs = discover.songs.filter((song) => !owned.has(keyOf(song)));
 
   /** The list that comes ready made when there is one, or else one made here. */
@@ -111,7 +119,15 @@ function SongsForYou({ preview }: { preview: Preview }) {
         const ready = list?.week === week ? list : null;
         const next = ready
           ? await receiveWeekly(ready, tracks, latest.current, setFound)
-          : await makeDiscover(tracks, latest.current, week, setFound);
+          : await makeDiscover(
+              tracks,
+              latest.current,
+              week,
+              setFound,
+              undefined,
+              undefined,
+              heard.current,
+            );
         // Songs kept while the list was being made stay.
         await save({ ...next, saved: latest.current.saved });
       } catch {
@@ -179,6 +195,16 @@ function SongsForYou({ preview }: { preview: Preview }) {
           </p>
           <div className="mb-3 flex flex-wrap gap-2">
             <ListenAllButton listening={listening} songs={songs} />
+            <Tastes
+              tracks={tracks}
+              listens={listens}
+              value={discover.tastes ?? []}
+              disabled={found !== null || !online}
+              onSave={(tastes) => {
+                latest.current = { ...latest.current, tastes };
+                void save(latest.current).then(() => make(true));
+              }}
+            />
             <ToSpotify songs={songs} />
             <Button
               type="button"
@@ -200,7 +226,7 @@ function SongsForYou({ preview }: { preview: Preview }) {
                   !song.fresh
                     ? "Di un artista che hai già"
                     : song.because
-                      ? `Perché hai ${song.because}`
+                      ? `Perché ${listens.has(norm(song.because)) ? "ascolti" : "hai"} ${song.because}`
                       : "Di un artista nuovo per te"
                 }
                 saved={discover.saved.some((s) => s.id === song.id)}

@@ -179,6 +179,11 @@ export function genresOf(track: Track): string[] {
   const genres = (track.genres ?? []).map((genre) => genre.trim()).filter(Boolean);
   return genres.length ? genres : [UNKNOWN_GENRE];
 }
+/** The first folder, such as "Italiani" or "Stranieri": it says how the listener divides music. */
+export function shelfOf(track: Track): string {
+  const parts = track.path?.split("/") ?? [];
+  return parts.length > 2 ? (parts[0] ?? "") : "";
+}
 export function listGenres(tracks: Track[]): string[] {
   const unique = new Map<string, string>();
   for (const track of tracks) {

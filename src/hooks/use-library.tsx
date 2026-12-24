@@ -196,6 +196,12 @@ export function useLibraryActions() {
           await refresh("playlists");
           toast.success(`Aggiunto a "${playlist.name}"`);
         }, "Non sono riuscito ad aggiungere il brano."),
+      orderPlaylist: (id: string, trackIds: string[]) =>
+        guard(async () => {
+          await db.orderPlaylist(id, trackIds);
+          await refresh("playlists");
+          return true;
+        }, "Non sono riuscito a riordinare la playlist."),
       removeFromPlaylist: (playlistId: string, trackId: string) =>
         guard(async () => {
           await db.removeFromPlaylist(playlistId, trackId);

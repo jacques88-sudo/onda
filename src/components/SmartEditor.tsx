@@ -1,6 +1,7 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 import {
   Dialog,
   DialogContent,
@@ -33,34 +34,9 @@ import {
   type Order,
   type SmartPlaylist,
 } from "@/lib/smart";
-import { cn } from "@/lib/utils";
 
 /** Genres shown at first; the others are behind a button. */
 const FEW = 10;
-
-function Chip({
-  on,
-  onClick,
-  children,
-}: {
-  on: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className={cn(
-        "min-h-9 rounded-full border px-3.5 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
-        on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-muted",
-      )}
-    >
-      {children}
-    </button>
-  );
-}
 
 const flip = <T,>(list: T[], item: T): T[] =>
   list.includes(item) ? list.filter((other) => other !== item) : [...list, item];

@@ -7,6 +7,7 @@ import { duplicateIndex } from "@/lib/music";
 import { isNative, saveToDownloads } from "@/lib/native";
 import { normalizeDiscover, songKey } from "@/lib/discover";
 import { normalizePlaylistCovers, PLAYLIST_COVERS } from "@/lib/playlist-covers";
+import { normalizeFolders, PLAYLIST_FOLDERS } from "@/lib/playlist-folders";
 import { normalizeSmart } from "@/lib/smart";
 
 export const MANIFEST = "onda-backup.json";
@@ -116,6 +117,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
     ready,
     lyrics,
     playlistCovers,
+    folders,
     history,
   ] = await Promise.all([
     db.listTracks(),
@@ -131,6 +133,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
     db.getSetting("ready-playlists"),
     db.getSetting("online-lyrics"),
     db.getSetting(PLAYLIST_COVERS),
+    db.getSetting(PLAYLIST_FOLDERS),
     db.listHistory(),
   ]);
   return {
@@ -151,6 +154,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
       ...(ready ? { "ready-playlists": ready } : {}),
       ...(lyrics !== undefined ? { "online-lyrics": lyrics } : {}),
       ...(playlistCovers ? { [PLAYLIST_COVERS]: playlistCovers } : {}),
+      ...(folders ? { [PLAYLIST_FOLDERS]: folders } : {}),
       ...(sound ? { sound } : {}),
       ...(home ? { home } : {}),
       ...(playback ? { playback } : {}),
@@ -298,6 +302,21 @@ function mergeSetting(key: string, saved: unknown, here: unknown): unknown {
     const back = normalizeSmart(saved);
     const ids = new Set(back.map((p) => p.id));
     return [...normalizeSmart(here).filter((p) => !ids.has(p.id)), ...back];
+  }
+  if (key === PLAYLIST_FOLDERS) {
+    const back = normalizeFolders(saved);
+    const ids = new Set(back.map((f) => f.id));
+    // Read again as one list: a playlist that was moved in the meantime stays where it is now.
+    const now = normalizeFolders(here);
+    const added = back.map((f) => now.find((n) => n.id === f.id)?.playlists ?? []);
+    const placed = new Set(now.flatMap((f) => f.playlists));
+    return [
+      ...back.map((f, i) => ({
+        ...f,
+        playlists: [...added[i]!, ...f.playlists.filter((p) => !placed.has(p))],
+      })),
+      ...now.filter((f) => !ids.has(f.id)),
+    ];
   }
   if (key === "ready-playlists") {
     return [...new Set([saved, here].flatMap((list) => (Array.isArray(list) ? list : [])))];
@@ -523,6 +542,7 @@ export async function restoreBackup(files: File[], onProgress: Progress): Promis
       "smart-playlists",
       "ready-playlists",
       "online-lyrics",
+      PLAYLIST_FOLDERS,
     ]) {
       const saved = manifest.settings[key];
       if (saved === undefined) continue;

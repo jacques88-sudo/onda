@@ -24,6 +24,8 @@ export interface Track {
   path?: string;
   /** Date of the file when its information was last read. */
   file_modified?: number;
+  /** Beats in a minute, once listened for; 0 when none were heard. */
+  bpm?: number;
   /** Information the listener corrected by hand: the file never overwrites it. */
   edited?: EditedField[];
 }
@@ -392,6 +394,16 @@ export const addToPlaylist = (id: string, trackIds: string[]) =>
 
 export const removeFromPlaylist = (id: string, trackId: string) =>
   editPlaylist(id, (p) => ({ ...p, trackIds: p.trackIds.filter((t) => t !== trackId) }));
+
+export const orderPlaylist = (id: string, trackIds: string[]) =>
+  editPlaylist(id, (playlist) => {
+    // Songs that came in the meantime stay, at the end.
+    const known = new Set(trackIds);
+    return {
+      ...playlist,
+      trackIds: [...trackIds, ...playlist.trackIds.filter((track) => !known.has(track))],
+    };
+  });
 
 export async function putPlaylist(playlist: Playlist): Promise<void> {
   const db = await getDb();

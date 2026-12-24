@@ -1,12 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, ListMusic, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import { Cover } from "@/components/Cover";
 import { NameDialog } from "@/components/NameDialog";
 import { BackLink, CollectionHeader, EmptyState, ListSkeleton, Page } from "@/components/PageParts";
 import { PlaylistCover } from "@/components/PlaylistCover";
+import { PlaylistIdeas } from "@/components/PlaylistIdeas";
 import { SearchableTracks } from "@/components/SearchableTracks";
+import { TempoButton } from "@/components/TempoButton";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -93,6 +96,28 @@ function PlaylistPage() {
             >
               <Plus /> Aggiungi brani
             </Button>
+            {list.length > 2 && (
+              <TempoButton
+                tracks={list}
+                onOrder={(sorted) => {
+                  const before = playlist.trackIds;
+                  void actions
+                    .orderPlaylist(
+                      playlist.id,
+                      sorted.map((t) => t.id),
+                    )
+                    .then((ok) => {
+                      if (!ok) return;
+                      toast.success("In ordine di ritmo, dal più lento al più veloce", {
+                        action: {
+                          label: "Annulla",
+                          onClick: () => void actions.orderPlaylist(playlist.id, before),
+                        },
+                      });
+                    });
+                }}
+              />
+            )}
             <Button
               type="button"
               variant="ghost"
@@ -133,7 +158,10 @@ function PlaylistPage() {
               }
             />
           ) : (
-            <SearchableTracks tracks={list} playlistId={playlist.id} />
+            <>
+              <SearchableTracks tracks={list} playlistId={playlist.id} />
+              <PlaylistIdeas key={playlist.id} playlist={playlist} tracks={list} library={tracks} />
+            </>
           )}
 
           <AddTracksDialog

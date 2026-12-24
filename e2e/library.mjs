@@ -165,6 +165,10 @@ export async function fill({ tracks, playlists, plays, history, discover }) {
   plays.forEach((p) => tx.objectStore("plays").put(p));
   history.forEach((h) => tx.objectStore("history").add(h));
   tx.objectStore("settings").put(discover, "discover");
+  tx.objectStore("settings").put(
+    [{ id: "f1", name: "Per i viaggi in macchina", playlists: ["p2"] }],
+    "playlist-folders",
+  );
   await new Promise((resolve, reject) => {
     tx.oncomplete = resolve;
     tx.onerror = () => reject(tx.error);

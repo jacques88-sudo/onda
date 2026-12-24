@@ -9,6 +9,7 @@ import {
   PLAYLIST_COVERS,
   type PlaylistCovers,
 } from "@/lib/playlist-covers";
+import { normalizeFolders, PLAYLIST_FOLDERS, type PlaylistFolder } from "@/lib/playlist-folders";
 import { normalizeSmart, readyToGive, type SmartPlaylist } from "@/lib/smart";
 import { normalizeReleases, type ReleasesState } from "@/lib/releases";
 import {
@@ -87,6 +88,16 @@ export function useSmartPlaylists(): [
 ] {
   const [raw, save, ready] = useSetting("smart-playlists");
   return [useMemo(() => normalizeSmart(raw), [raw]), save, ready];
+}
+
+/** Folders with playlists inside. */
+export function usePlaylistFolders(): [
+  PlaylistFolder[],
+  (value: PlaylistFolder[]) => Promise<void>,
+  boolean,
+] {
+  const [raw, save, ready] = useSetting(PLAYLIST_FOLDERS);
+  return [useMemo(() => normalizeFolders(raw), [raw]), save, ready];
 }
 
 /** Adds each ready-made playlist once: whoever deletes one does not find it again. */
