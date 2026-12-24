@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
+import { isApple } from "@/lib/apple";
 import { FolderLockedError } from "@/lib/folder";
 import { hear, isHeard } from "@/lib/hear";
 import type { Track } from "@/lib/music";
@@ -27,6 +28,8 @@ export function useHearing(tracks: readonly Track[], soon: () => (Track | undefi
     let timer: ReturnType<typeof setTimeout>;
     /** Files that cannot be read are not tried again until Onda is reopened. */
     const failed = new Set<string>();
+    // An iPhone closes a page that opens whole songs: only MP3s can be read in pieces.
+    const light = (track: Track) => !isApple() || /mpeg|mp3/i.test(track.mime_type);
     const tell = async () => {
       if (untold === 0) return;
       untold = 0;
@@ -34,7 +37,7 @@ export function useHearing(tracks: readonly Track[], soon: () => (Track | undefi
     };
     const step = async (): Promise<number> => {
       const wanted = (track: Track | undefined): track is Track =>
-        track !== undefined && !failed.has(track.id) && !isHeard(track);
+        track !== undefined && !failed.has(track.id) && !isHeard(track) && light(track);
       const { tracks: all, soon: first } = latest.current;
       const track =
         first().find(wanted) ??

@@ -45,7 +45,14 @@ import {
   type BackupKind,
 } from "@/lib/backup";
 import { readDiary } from "@/lib/diary";
-import { folderAllowed, getFolder, getHidden, showHidden, useFolder } from "@/lib/folder";
+import {
+  canPickFolder,
+  folderAllowed,
+  getFolder,
+  getHidden,
+  showHidden,
+  useFolder,
+} from "@/lib/folder";
 import { runFolderSync, useImportBusy } from "@/lib/import-run";
 import { countLabel, sizeLabel } from "@/lib/music";
 import { HOME_SECTIONS, moveHomeItem } from "@/lib/settings";
@@ -138,7 +145,11 @@ function FolderCard() {
   return (
     <Card
       title="Cartella della musica"
-      text="Onda legge i brani direttamente dalla cartella, senza copiarli e senza modificarla. A ogni apertura segue i brani nuovi, corretti, spostati o cancellati."
+      text={
+        isNative || canPickFolder()
+          ? "Onda legge i brani direttamente dalla cartella, senza copiarli e senza modificarla. A ogni apertura segue i brani nuovi, corretti, spostati o cancellati."
+          : "Qui Onda tiene una copia dei brani che aggiungi. Quelli nuovi vanno aggiunti a mano, e i file di partenza non vengono toccati."
+      }
     >
       {name ? (
         <>

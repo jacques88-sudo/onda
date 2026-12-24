@@ -1,10 +1,10 @@
 import { Bluetooth, Headphones, Smartphone } from "lucide-react";
-import { useEffect, useState } from "react";
 
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { usePlayback, useSound } from "@/hooks/use-settings";
+import { isApple } from "@/lib/apple";
 import type { OutputKind } from "@/lib/output";
 import { EQ_BANDS, EQ_PRESETS, EQ_RANGE, FADE_CHOICES, type EqPreset } from "@/lib/settings";
 import { cn } from "@/lib/utils";
@@ -18,16 +18,11 @@ function OutputIcon({ kind }: { kind: OutputKind }) {
   return <Icon aria-hidden className="size-5 shrink-0 text-primary" />;
 }
 
-/** Equalizer with presets, one for each device, and loudness levelling; used in settings and in the player. */
+/** Overlap, equalizer (one for each device) and loudness; used in settings and in the player. */
 export function SoundControls() {
   const [sound, save, output] = useSound();
   const [playback, savePlayback] = usePlayback();
-  const [apple, setApple] = useState(false);
-
-  useEffect(() => {
-    const touchMac = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-    setApple(/iPad|iPhone|iPod/.test(navigator.userAgent) || touchMac);
-  }, []);
+  const apple = isApple();
 
   return (
     <div className="grid gap-5">
@@ -158,22 +153,25 @@ export function SoundControls() {
         </div>
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-border pt-4">
-        <div className="min-w-0">
-          <Label htmlFor="level-on" className="text-base font-semibold">
-            Stesso volume per tutti i brani
-          </Label>
-          <p className="text-sm text-muted-foreground">
-            Onda ascolta ogni brano e abbassa quelli registrati più forte. L'insieme suona un po'
-            più piano: alza una volta il volume del telefono o dell'auto.
-          </p>
+      {/* There only the phone decides the volume. */}
+      {!apple && (
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-border pt-4">
+          <div className="min-w-0">
+            <Label htmlFor="level-on" className="text-base font-semibold">
+              Stesso volume per tutti i brani
+            </Label>
+            <p className="text-sm text-muted-foreground">
+              Onda ascolta ogni brano e abbassa quelli registrati più forte. L'insieme suona un po'
+              più piano: alza una volta il volume del telefono o dell'auto.
+            </p>
+          </div>
+          <Switch
+            id="level-on"
+            checked={playback.level}
+            onCheckedChange={(level) => void savePlayback({ ...playback, level })}
+          />
         </div>
-        <Switch
-          id="level-on"
-          checked={playback.level}
-          onCheckedChange={(level) => void savePlayback({ ...playback, level })}
-        />
-      </div>
+      )}
 
       {apple && (
         <p className="rounded-xl bg-secondary p-3 text-sm text-muted-foreground">

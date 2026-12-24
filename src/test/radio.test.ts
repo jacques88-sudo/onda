@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Track } from "@/lib/music";
-import { makeRadio, relatedArtists } from "@/lib/radio";
+import { makeRadio, relatedArtists, rhythmCloseness } from "@/lib/radio";
 
 const song = (id: string, artist: string, genre: string, year: number, folder = "Stranieri") =>
   ({
@@ -41,6 +41,21 @@ describe("radio da un brano", () => {
   it("avvicina gli artisti simili", () => {
     const ids = makeRadio(from, library, new Set(["pulp"]), () => 0).map((t) => t.id);
     expect(ids[0]).toBe("4");
+  });
+  it("preferisce chi va allo stesso ritmo, e un po' chi va al doppio", () => {
+    const at = (bpm: number, id = "1", artist = "Blur") => ({
+      ...song(id, artist, "Rock", 1995),
+      bpm,
+    });
+    expect(rhythmCloseness(at(120), at(120))).toBe(1);
+    expect(rhythmCloseness(at(120), at(126))).toBeGreaterThan(0.7);
+    expect(rhythmCloseness(at(80), at(160))).toBeCloseTo(0.6);
+    expect(rhythmCloseness(at(100), at(140))).toBe(0);
+    expect(rhythmCloseness(at(0), at(0))).toBe(0);
+    expect(rhythmCloseness(at(100), song("9", "Pulp", "Rock", 1995))).toBe(0);
+    const list = [at(150, "a", "Blur"), at(121, "b", "Pulp"), at(95, "c", "Suede")];
+    const ids = makeRadio({ ...from, bpm: 120 }, list, new Set(), () => 0).map((t) => t.id);
+    expect(ids[0]).toBe("b");
   });
   it("senza rete continua con quello che sa", async () => {
     expect(await relatedArtists("Oasis", () => Promise.reject(new Error("rete")))).toEqual(
