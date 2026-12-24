@@ -6,6 +6,7 @@ import { getTrackFile } from "@/lib/folder";
 import { duplicateIndex } from "@/lib/music";
 import { isNative, saveToDownloads } from "@/lib/native";
 import { normalizeDiscover, songKey } from "@/lib/discover";
+import { HANDED } from "@/lib/handed";
 import { SOUND_OUTPUTS } from "@/lib/output";
 import { normalizePlaylistCovers, PLAYLIST_COVERS } from "@/lib/playlist-covers";
 import { normalizeFolders, PLAYLIST_FOLDERS } from "@/lib/playlist-folders";
@@ -117,6 +118,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
     shelf,
     smart,
     ready,
+    handed,
     lyrics,
     playlistCovers,
     folders,
@@ -134,6 +136,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
     db.getSetting("shelf"),
     db.getSetting("smart-playlists"),
     db.getSetting("ready-playlists"),
+    db.getSetting(HANDED),
     db.getSetting("online-lyrics"),
     db.getSetting(PLAYLIST_COVERS),
     db.getSetting(PLAYLIST_FOLDERS),
@@ -155,6 +158,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
       ...(shelf ? { shelf } : {}),
       ...(smart ? { "smart-playlists": smart } : {}),
       ...(ready ? { "ready-playlists": ready } : {}),
+      ...(handed ? { [HANDED]: handed } : {}),
       ...(lyrics !== undefined ? { "online-lyrics": lyrics } : {}),
       ...(playlistCovers ? { [PLAYLIST_COVERS]: playlistCovers } : {}),
       ...(folders ? { [PLAYLIST_FOLDERS]: folders } : {}),
@@ -324,7 +328,7 @@ function mergeSetting(key: string, saved: unknown, here: unknown): unknown {
   }
   // A device met only here keeps its sound.
   if (key === SOUND_OUTPUTS && isRecord(saved) && isRecord(here)) return { ...here, ...saved };
-  if (key === "ready-playlists") {
+  if (key === "ready-playlists" || key === HANDED) {
     return [...new Set([saved, here].flatMap((list) => (Array.isArray(list) ? list : [])))];
   }
   if (key === "discover") {
@@ -552,6 +556,7 @@ export async function restoreBackup(files: File[], onProgress: Progress): Promis
       "shelf",
       "smart-playlists",
       "ready-playlists",
+      HANDED,
       "online-lyrics",
       PLAYLIST_FOLDERS,
     ]) {

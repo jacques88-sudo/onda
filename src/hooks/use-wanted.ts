@@ -12,9 +12,11 @@ import {
   type WantedSource,
 } from "@/lib/discover";
 import { deezer } from "@/lib/catalogue";
+import { getSetting, setSetting } from "@/lib/db";
+import { fetchHanded, HANDED, normalizeHanded, notHanded } from "@/lib/handed";
 import { str } from "@/lib/lookup";
 import { countLabel } from "@/lib/music";
-import { readSongPage, takeShared } from "@/lib/native";
+import { isNative, readSongPage, takeShared } from "@/lib/native";
 import {
   addWanted,
   linksOf,
@@ -52,7 +54,7 @@ export function useWanted() {
   );
 
   const add = useCallback(
-    async (found: readonly Found[], from: WantedSource) => {
+    async (found: readonly Found[], from: WantedSource, quietly = false) => {
       let result = { added: 0, owned: 0, known: 0 };
       await change((saved) => {
         const next = addWanted(saved, found, isOwned, from);
@@ -60,6 +62,7 @@ export function useWanted() {
         return next.saved;
       });
       const { added, owned, known } = result;
+      if (quietly && added === 0) return 0;
       const rest = [
         owned > 0 ? `Già in libreria: ${owned}` : "",
         known > 0 ? `già nella lista: ${known}` : "",
@@ -125,10 +128,14 @@ async function readShared(text: string): Promise<Found[]> {
 }
 
 let looking = false;
+let receiving = false;
+/** The list made elsewhere is read when Onda opens, and again after an hour. */
+const LIST_AGAIN = 60 * 60_000;
+let listRead = 0;
 
 /** Kept running by the frame of the app: receives shared songs and completes the list. */
 export function useWantedInbox(): void {
-  const { ready, add, change } = useWanted();
+  const { ready, tracks, add, change } = useWanted();
   const [discover] = useDiscover();
   const online = useOnline();
   const navigate = useNavigate();
@@ -158,6 +165,37 @@ export function useWantedInbox(): void {
     window.addEventListener("onda:shared", onShared);
     return () => window.removeEventListener("onda:shared", onShared);
   }, [ready, add, navigate]);
+
+  const filled = ready && tracks.length > 0;
+  useEffect(() => {
+    if (!isNative || !filled) return;
+    const receive = async () => {
+      if (receiving || document.hidden || !navigator.onLine) return;
+      if (Date.now() - listRead < LIST_AGAIN) return;
+      receiving = true;
+      try {
+        const list = await fetchHanded();
+        if (list.length === 0) return;
+        listRead = Date.now();
+        const next = notHanded(list, normalizeHanded(await getSetting(HANDED)));
+        if (next.songs.length === 0) return;
+        await add(next.songs, "shazam", true);
+        await setSetting(HANDED, next.handed);
+      } catch {
+        // Not remembered as handed over: they come the next time.
+      } finally {
+        receiving = false;
+      }
+    };
+    const onLook = () => void receive();
+    onLook();
+    window.addEventListener("online", onLook);
+    document.addEventListener("visibilitychange", onLook);
+    return () => {
+      window.removeEventListener("online", onLook);
+      document.removeEventListener("visibilitychange", onLook);
+    };
+  }, [filled, add]);
 
   const waiting = ready ? toLookUp(discover.saved) : [];
   const due = online && waiting.length > 0;
