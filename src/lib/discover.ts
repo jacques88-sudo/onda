@@ -38,6 +38,8 @@ export interface DiscoverState {
   proposed: string[];
   /** Artists the latest lists started from: others get their turn first. */
   recentSeeds: string[];
+  /** Week of the latest list that came ready made: see weekly.ts. */
+  received?: string;
 }
 
 export const EMPTY_DISCOVER: DiscoverState = {
@@ -89,6 +91,7 @@ export function normalizeDiscover(value: unknown): DiscoverState {
     saved: readSuggestions(value["saved"]),
     proposed: strings(value["proposed"]),
     recentSeeds: strings(value["recentSeeds"]),
+    ...(str(value["received"]) ? { received: str(value["received"]) } : {}),
   };
 }
 
@@ -254,9 +257,9 @@ export async function makeDiscover(
   }
 
   return {
+    ...previous,
     week,
     songs: shuffled(songs, random),
-    saved: previous.saved,
     proposed: [...previous.proposed, ...songs.map((s) => songKey(s.artist, s.title))].slice(
       -HISTORY,
     ),

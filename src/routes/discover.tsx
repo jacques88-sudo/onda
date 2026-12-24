@@ -22,6 +22,7 @@ import {
   type Suggestion,
 } from "@/lib/discover";
 import { cn } from "@/lib/utils";
+import { fetchWeekly, receiveWeekly } from "@/lib/weekly";
 
 export const Route = createFileRoute("/discover")({
   validateSearch: (search: Record<string, unknown>): { tab?: "news" | "wanted" } =>
@@ -98,27 +99,48 @@ function SongsForYou({ preview }: { preview: Preview }) {
   const owned = useMemo(() => ownedKeys(tracks), [tracks]);
   const songs = discover.songs.filter((song) => !owned.has(keyOf(song)));
 
-  const make = useCallback(async () => {
-    if (making) return;
-    making = true;
-    setFailed(false);
-    setFound(0);
-    try {
-      const next = await makeDiscover(tracks, latest.current, week, setFound);
-      // Songs kept while the list was being made stay.
-      await save({ ...next, saved: latest.current.saved });
-    } catch {
-      setFailed(true);
-    } finally {
-      making = false;
-      setFound(null);
-    }
-  }, [tracks, week, save]);
+  /** The list that comes ready made when there is one, or else one made here. */
+  const make = useCallback(
+    async (own = false) => {
+      if (making) return;
+      making = true;
+      setFailed(false);
+      setFound(0);
+      try {
+        const list = own ? null : await fetchWeekly();
+        const ready = list?.week === week ? list : null;
+        const next = ready
+          ? await receiveWeekly(ready, tracks, latest.current, setFound)
+          : await makeDiscover(tracks, latest.current, week, setFound);
+        // Songs kept while the list was being made stay.
+        await save({ ...next, saved: latest.current.saved });
+      } catch {
+        setFailed(true);
+      } finally {
+        making = false;
+        setFound(null);
+      }
+    },
+    [tracks, week, save],
+  );
 
   const due = ready && !isLoading && tracks.length > 0 && discover.week !== week;
   useEffect(() => {
     if (due && online && !failed) void make();
   }, [due, online, failed, make]);
+
+  // The ready made list may come after Onda has made its own: it takes its place, once.
+  const missing = ready && !isLoading && tracks.length > 0 && !due && discover.received !== week;
+  useEffect(() => {
+    if (!missing || !online) return;
+    let live = true;
+    void fetchWeekly().then((list) => {
+      if (live && list?.week === week) void make();
+    });
+    return () => {
+      live = false;
+    };
+  }, [missing, online, week, make]);
 
   const change = (patch: Partial<DiscoverState>) => void save({ ...latest.current, ...patch });
   const toggleSaved = (song: Suggestion) =>
@@ -164,7 +186,7 @@ function SongsForYou({ preview }: { preview: Preview }) {
               size="sm"
               className="rounded-full"
               disabled={found !== null || !online}
-              onClick={() => void make()}
+              onClick={() => void make(true)}
             >
               <RefreshCw /> Altri brani
             </Button>
@@ -174,7 +196,13 @@ function SongsForYou({ preview }: { preview: Preview }) {
               <SongRow
                 key={song.id}
                 song={song}
-                note={song.fresh ? `Perché hai ${song.because}` : "Di un artista che hai già"}
+                note={
+                  !song.fresh
+                    ? "Di un artista che hai già"
+                    : song.because
+                      ? `Perché hai ${song.because}`
+                      : "Di un artista nuovo per te"
+                }
                 saved={discover.saved.some((s) => s.id === song.id)}
                 preview={preview}
                 onToggle={() => toggleSaved(song)}
