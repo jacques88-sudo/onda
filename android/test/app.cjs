@@ -571,10 +571,23 @@ async function widget(page, tracks) {
   await wait(3000);
   shot("41-widget");
   const title = session().about.split(",")[0];
-  const there = await until(() => screen().includes(`text="${title}"`), 20);
+  const there = await until(
+    () => screen().replaceAll("&amp;", "&").includes(`text="${title}"`),
+    20,
+  );
   check("the widget shows the song", there, `${title}`);
   check("pauses", (await tap(/content-desc="Pausa"/, 5)) && (await until(() => !playing(), 10)));
   check("plays", (await tap(/content-desc="Riproduci"/, 10)) && (await until(playing, 10)));
+  // Made taller, as by hand: it has a big cover then.
+  const box = screen().match(/content-desc="Successivo"[^>]*bounds="\[\d+,(\d+)\]\[\d+,(\d+)\]"/);
+  const middle = box ? (Number(box[1]) + Number(box[2])) >> 1 : 370;
+  sh(`input swipe 300 ${middle} 300 ${middle} 1200`);
+  await wait(1500);
+  sh(`input swipe 540 ${middle + 136} 540 ${middle + 480} 1000`);
+  await wait(1500);
+  sh("input tap 540 1500");
+  await wait(2000);
+  shot("41-widget-tall");
   const before = session().about;
   check(
     "goes to the next song",

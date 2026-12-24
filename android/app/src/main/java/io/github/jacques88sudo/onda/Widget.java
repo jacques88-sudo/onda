@@ -115,7 +115,7 @@ public final class Widget extends AppWidgetProvider {
                 Map.of(
                         new SizeF(110, 40), narrow,
                         new SizeF(230, 40), row,
-                        new SizeF(180, 120), fill(context, R.layout.widget_tall, playing)));
+                        new SizeF(180, 154), fill(context, R.layout.widget_tall, playing)));
     }
 
     private static RemoteViews fill(Context context, int layout, boolean playing) {
