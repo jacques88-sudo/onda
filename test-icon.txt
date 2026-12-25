@@ -1,0 +1,26 @@
+ls: /sdcard/Music: No such file or directory
+/tmp/Music/: 40 files pushed, 0 skipped. 1.7 MB/s (8358447 bytes in 4.822s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 88.1 MB/s (227703 bytes in 0.002s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 14.5 MB/s (126688 bytes in 0.008s)
+OK   offers the icon of Natale 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 22.4 MB/s (256715 bytes in 0.011s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 103.5 MB/s (146223 bytes in 0.001s)
+OK   offers the icon of Natale 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 141.3 MB/s (1398526 bytes in 0.009s)
+OK   touches it with Onda open 
+OK   plays Brano 1.4 #100% & più, Artista 1, Album è 1
+OK   shows the playlist http://localhost:8123/onda/playlists/smart/natale
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 106.7 MB/s (235998 bytes in 0.002s)
+OK   touches the other 
+FAIL changes the music 
+OK   shows the other http://localhost:8123/onda/playlists/smart/natale
+OK   stays quiet when opened as usual PAUSED
+OK   touches it with Onda closed 
+OK   plays from nothing Brano 1.4 #100% & più, Artista 1, Album è 1
+OK   the first song of that playlist Brano 1.4 #100% & più, Artista 1, Album è 1 -> Brano 1.4 #100% & più, Artista 1, Album è 1
+OK   and keeps going 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 3.6 MB/s (232082 bytes in 0.061s)
+1 FAILED
