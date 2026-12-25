@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
   BarChart3,
@@ -22,6 +23,7 @@ import { usePlayerSheet } from "@/components/player/sheet";
 import { PlayerProvider, usePlayer } from "@/components/player/PlayerProvider";
 import { CoversProvider, useCoverEnrichment, useOnline, useTracks } from "@/hooks/use-library";
 import { useReadyPlaylists } from "@/hooks/use-settings";
+import { followAccount } from "@/lib/account";
 import { countLabel, sizeLabel } from "@/lib/music";
 import { useWantedInbox } from "@/hooks/use-wanted";
 import { registerOffline } from "@/lib/pwa";
@@ -148,6 +150,8 @@ function Frame({ children }: { children: ReactNode }) {
   useReadyPlaylists(useTracks().tracks);
   useCoverEnrichment();
   useWantedInbox();
+  const queryClient = useQueryClient();
+  useEffect(() => followAccount(queryClient), [queryClient]);
 
   useEffect(() => {
     void registerOffline();

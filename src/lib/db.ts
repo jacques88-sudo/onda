@@ -451,7 +451,12 @@ export async function getSetting(key: string): Promise<unknown> {
   return db.get("settings", key);
 }
 
+/** How many times each setting was written since the app opened. */
+const written = new Map<string, number>();
+export const timesWritten = (key: string) => written.get(key) ?? 0;
+
 export async function setSetting(key: string, value: unknown): Promise<void> {
+  written.set(key, timesWritten(key) + 1);
   const db = await getDb();
   await db.put("settings", value, key);
 }
@@ -516,4 +521,68 @@ export async function mergePlays(stats: PlayStat[]): Promise<void> {
     });
   }
   await tx.done;
+}
+
+/* ---------- what the devices of an account share: see sync.ts ---------- */
+
+export interface SharedStores {
+  tracks: Track[];
+  playlists: Playlist[];
+  plays: PlayStat[];
+  history: PlayEvent[];
+  settings: Record<string, unknown>;
+}
+
+export interface SharedChanges {
+  tracks: Track[];
+  playlists: Playlist[];
+  gonePlaylists: string[];
+  plays: PlayStat[];
+  /** The whole history, oldest first; null to leave it as it is. */
+  history: PlayEvent[] | null;
+  settings: Record<string, unknown>;
+}
+
+/** Reads these stores and writes the changes at once: nothing can happen in between. */
+export async function changeShared<T extends { changes: SharedChanges }>(
+  settings: readonly string[],
+  work: (stores: SharedStores) => T,
+): Promise<T> {
+  const db = await getDb();
+  const tx = db.transaction(["tracks", "playlists", "plays", "history", "settings"], "readwrite");
+  const [tracks, playlists, plays, history, ...values] = await Promise.all([
+    tx.objectStore("tracks").getAll(),
+    tx.objectStore("playlists").getAll(),
+    tx.objectStore("plays").getAll(),
+    tx.objectStore("history").getAll(),
+    ...settings.map((key) => tx.objectStore("settings").get(key)),
+  ]);
+  let result: T;
+  try {
+    result = work({
+      tracks,
+      playlists,
+      plays,
+      history,
+      settings: Object.fromEntries(settings.map((key, i) => [key, values[i]])),
+    });
+  } catch (error) {
+    tx.abort();
+    await tx.done.catch(() => undefined);
+    throw error;
+  }
+  const { changes } = result;
+  const writes: Promise<unknown>[] = [
+    ...changes.tracks.map((t) => tx.objectStore("tracks").put(t)),
+    ...changes.playlists.map((p) => tx.objectStore("playlists").put(p)),
+    ...changes.gonePlaylists.map((id) => tx.objectStore("playlists").delete(id)),
+    ...changes.plays.map((p) => tx.objectStore("plays").put(p)),
+    ...Object.entries(changes.settings).map(([k, v]) => tx.objectStore("settings").put(v, k)),
+  ];
+  if (changes.history) {
+    writes.push(tx.objectStore("history").clear());
+    writes.push(...changes.history.map((e) => tx.objectStore("history").add(e)));
+  }
+  await Promise.all([...writes, tx.done]);
+  return result;
 }

@@ -2,6 +2,7 @@
 
 Lettore per ascoltare i brani che hai già sul telefono o sul computer. È una PWA: si apre dal
 browser, si installa come un'app e funziona anche senza rete. La musica non lascia il dispositivo.
+Con un account facoltativo, playlist, preferiti e ascolti sono gli stessi su più dispositivi.
 
 ## Sviluppo
 

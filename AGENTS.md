@@ -1,11 +1,12 @@
 # Onda
 
-Static single-page app (Vite, React, TanStack Router). No server, no accounts, no secrets.
+Static single-page app (Vite, React, TanStack Router). No server of its own, no secrets.
 
 ## Project rules
 
 - Playlists, likes, covers, corrections and artist info live on the device in IndexedDB (`src/lib/db.ts`). Never commit the owner's music or track list.
 - The network is used only for public catalogues, straight from the browser (`src/lib/catalogue.ts`, `lookup.ts`, `discover.ts`). Only artist, album or song names go out; audio and the list of tracks never leave the device.
+- The account is optional (`src/lib/account.ts`, `sync.ts`): it shares playlists, likes, hearted artists, "Da avere" and listens between the devices of one person through a Supabase table, one row per part. Each device merges against what was last agreed (`base`), so removals travel and nothing is lost offline. Songs are named between devices by `sync-songs.ts`, never by track id or path; songs a device lacks must stay in what it sends back. Files, pictures and corrections are not shared. Address and publishable key are public; rows are protected by `supabase/migrations`, and emails allowed to register are never committed.
 - Offline support uses `vite-plugin-pwa` (generateSW) registered only from `src/lib/pwa.ts`, which refuses previews and dev: never register a service worker elsewhere.
 - Listener choices, the last listening session and play counts also live in IndexedDB (`settings`, `plays` and `history` stores), read through `src/hooks/use-settings.ts`: backups must carry everything a new device needs.
 - The music folder (`src/lib/folder.ts`, `folder-sync.ts`) is read in place, never copied and never written to. Tracks with a `path` belong to it. Nothing is removed from the library unless the whole folder was read; above 10% the listener is asked. Fields in `edited` are never overwritten by the file.

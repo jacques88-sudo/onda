@@ -27,6 +27,7 @@ import {
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
+import { AccountPanel } from "@/components/AccountCard";
 import { BatteryNotice } from "@/components/BatteryNotice";
 import { ImportButton } from "@/components/ImportButton";
 import { Page, PageTitle } from "@/components/PageParts";
@@ -36,6 +37,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useTracks } from "@/hooks/use-library";
 import { useHomeLayout, useOnlineLyrics } from "@/hooks/use-settings";
+import { hasAccounts, useAccount } from "@/lib/account";
 import {
   BackupError,
   backupFileName,
@@ -298,7 +300,7 @@ function BackupCard() {
   return (
     <Card
       title="Backup e ripristino"
-      text="Playlist, preferiti, ascolti e correzioni vivono solo dentro Onda: se cancelli i dati del browser o cambi telefono li perdi. Un backup li mette al sicuro. I file nella cartella della musica non vengono mai toccati."
+      text="Playlist, preferiti, ascolti e correzioni vivono dentro Onda: se cancelli i dati del browser o cambi telefono li perdi. Un backup li mette al sicuro. I file nella cartella della musica non vengono mai toccati."
     >
       <div className="grid gap-3">
         <BigAction
@@ -521,10 +523,26 @@ function Version() {
 }
 
 function SettingsPage() {
+  const { status } = useAccount();
   return (
     <Page>
-      <PageTitle title="Impostazioni" subtitle="Tutto resta su questo dispositivo" />
+      <PageTitle
+        title="Impostazioni"
+        subtitle={
+          status === "in"
+            ? "La musica resta su questo dispositivo"
+            : "Tutto resta su questo dispositivo"
+        }
+      />
       <BatteryNotice />
+      {hasAccounts && (
+        <Card
+          title="Il tuo account"
+          text="Con lo stesso account su telefono e computer ritrovi le stesse playlist, i preferiti, gli artisti con il cuore, Da avere e gli ascolti. I file della musica non vengono caricati: devono essere su ogni dispositivo."
+        >
+          <AccountPanel />
+        </Card>
+      )}
       <FolderCard />
       <BackupCard />
       <Card title="Libreria" text="Metti in ordine i dati dei brani e guarda cosa ascolti di più.">
