@@ -1,23 +1,24 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 1.8 MB/s (8358447 bytes in 4.428s)
+/tmp/Music/: 40 files pushed, 0 skipped. 1.4 MB/s (8358447 bytes in 5.775s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
 output {"kind":"speaker","name":"sdk_gphone64_x86_64"}
 OK   knows the loudspeaker of the phone 
 OK   knows the car 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 106.3 MB/s (231284 bytes in 0.002s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 29.4 MB/s (222102 bytes in 0.007s)
 OK   another device is as before 
 OK   the car has its sound again 
+slow phone <node index="0" text="Pixel Launcher isn't responding" resource-id="android:id/alertTitle" class="android.widget.TextView" package="android" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[133,1072][947,1135]" />
 OK   offers the widget 
-OK   a mood plays Brano 7.5 #100% & più, Artista 7, Album è 7
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 91.3 MB/s (1237495 bytes in 0.013s)
-OK   the widget shows the song Brano 7.5 #100% & più
-OK   pauses 
-OK   plays 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 157.2 MB/s (1059886 bytes in 0.006s)
-OK   goes to the next song 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 21.5 MB/s (1060162 bytes in 0.047s)
-OK   a touch opens Onda again 
-OK   and the music goes on Brano 6.1 #100% & più, Artista 6, Album è 6 -> Brano 6.1 #100% & più, Artista 6, Album è 6
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 159.4 MB/s (1060880 bytes in 0.006s)
-ALL GOOD
+OK   a mood plays Brano 7.3 #100% & più, Artista 7, Album è 7
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 67.1 MB/s (250207 bytes in 0.004s)
+FAIL the widget shows the song Brano 7.3 #100% & più
+FAIL pauses 
+FAIL plays 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 191.7 MB/s (1374231 bytes in 0.007s)
+FAIL goes to the next song 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 203.7 MB/s (1374231 bytes in 0.006s)
+FAIL a touch opens Onda again 
+FAIL and the music goes on Brano 5.5 #100% & più, Artista 5, Album è 5 -> 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 73.7 MB/s (1373976 bytes in 0.018s)
+6 FAILED

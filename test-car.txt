@@ -1,34 +1,25 @@
-ls: /sdcard/Music: No such file or directory
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
-/tmp/Music/: 40 files pushed, 0 skipped. 13.2 MB/s (8358447 bytes in 0.603s)
-adb: error: failed to read copy response: EOF
-not ready Command failed: adb push /tmp/Music /sdcard/
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
-/tmp/Music/: 40 files pushed, 0 skipped. 1.9 MB/s (8358447 bytes in 4.262s)
+/tmp/Music/: 40 files pushed, 0 skipped. 2.3 MB/s (8358447 bytes in 3.413s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
-ERROR: null root node returned by UiTestAutomationBridge.
-cat: /data/local/tmp/ui.xml: No such file or directory
 OK   asks to meet the car 
 OK   knows it can 
-OK   tells its version Versione dell'app: 1.2.74
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 43.1 MB/s (265660 bytes in 0.006s)
+OK   tells its version Versione dell'app: 1.2.75
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 15.0 MB/s (267575 bytes in 0.017s)
 OK   the car pauses 
 OK   goes on after the pause of the car 
-OK   is closed 4081 -> 
+OK   is closed 3998 -> 
 OK   the car opens Onda 
 OK   quiet until the sound is there 
-OK   goes on by itself after being closed Brano 7.4 #100% & più, Artista 7, Album è 7 -> Brano 7.4 #100% & più, Artista 7, Album è 7
+OK   goes on by itself after being closed Brano 7.5 #100% & più, Artista 7, Album è 7 -> Brano 7.5 #100% & più, Artista 7, Album è 7
 OK   with the same song 
 OK   and keeps going 
 OK   stays in the foreground 
 OK   pauses 
-OK   is closed 5422 -> 
-OK   the play button opens Onda Brano 7.4 #100% & più, Artista 7, Album è 7
+OK   is closed 5272 -> 
+OK   the play button opens Onda Brano 7.5 #100% & più, Artista 7, Album è 7
 OK   the window joins the music true true true true true true
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 29.8 MB/s (252207 bytes in 0.008s)
-Killed 
-OK   and shows Onda 0 s
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 19.4 MB/s (217856 bytes in 0.011s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 4.1 MB/s (253167 bytes in 0.060s)
+OK   and shows Onda 1 s
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 33.4 MB/s (220163 bytes in 0.006s)
 ALL GOOD

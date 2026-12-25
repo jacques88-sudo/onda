@@ -1,16 +1,16 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 1.4 MB/s (8358447 bytes in 5.900s)
+/tmp/Music/: 40 files pushed, 0 skipped. 1.7 MB/s (8358447 bytes in 4.557s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
 OK   plays on, song after song, with the screen off 8 songs, silent 0
 CONSOLE Failed to load resource: the server responded with a status of 404 (Not Found)
-OK   starts again after broken sound ["25/12/26, 13:14:17: cartella: 40 file, non letti 0, aggiunti: 40","25/12/26, 13:16:55: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1"]
+OK   starts again after broken sound ["25/12/26, 17:30:46: cartella: 40 file, non letti 0, aggiunti: 40","25/12/26, 17:33:29: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1"]
 OK   stops when paused from outside 
-OK   goes on if nothing else is heard ["25/12/26, 13:14:17: cartella: 40 file, non letti 0, aggiunti: 40","25/12/26, 13:16:55: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1","25/12/26, 13:16:59: messo in pausa dal telefono a 3 s","25/12/26, 13:16:59: telefono: Android 35, primo piano sì (125), batteria ottimizzata, gruppo 10, risparmio energetico spento, altri suoni sì, modo 0","25/12/26, 13:17:13: nessun altro suono da 14 s, la musica riprende"]
+OK   goes on if nothing else is heard ["25/12/26, 17:30:46: cartella: 40 file, non letti 0, aggiunti: 40","25/12/26, 17:33:29: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1","25/12/26, 17:33:33: messo in pausa dal telefono a 3 s","25/12/26, 17:33:33: telefono: Android 35, primo piano sì (125), batteria ottimizzata, gruppo 10, risparmio energetico spento, altri suoni sì, modo 0","25/12/26, 17:33:47: nessun altro suono da 14 s, la musica riprende"]
 OK   stays quiet with the car off PAUSED
-OK   goes on when the car is back ["25/12/26, 13:14:17: cartella: 40 file, non letti 0, aggiunti: 40","25/12/26, 13:16:55: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1","25/12/26, 13:16:59: messo in pausa dal telefono a 3 s","25/12/26, 13:16:59: telefono: Android 35, primo piano sì (125), batteria ottimizzata, gruppo 10, risparmio energetico spento, altri suoni sì, modo 0","25/12/26, 13:17:13: nessun altro suono da 14 s, la musica riprende","25/12/26, 13:17:18: uscita audio scollegata, pausa","25/12/26, 13:17:32: stesso Bluetooth ricollegato, la musica riprende"]
+OK   goes on when the car is back ["25/12/26, 17:30:46: cartella: 40 file, non letti 0, aggiunti: 40","25/12/26, 17:33:29: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1","25/12/26, 17:33:33: messo in pausa dal telefono a 3 s","25/12/26, 17:33:33: telefono: Android 35, primo piano sì (125), batteria ottimizzata, gruppo 10, risparmio energetico spento, altri suoni sì, modo 0","25/12/26, 17:33:47: nessun altro suono da 14 s, la musica riprende","25/12/26, 17:33:51: uscita audio scollegata, pausa","25/12/26, 17:34:05: stesso Bluetooth ricollegato, la musica riprende"]
 OK   stays paused if the listener paused it PAUSED
-OK   goes on after the page is lost Brano 8.5 #100% & più, Artista 8, Album è 8
-OK   and keeps going Brano 8.5 #100% & più, Artista 8, Album è 8
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 71.9 MB/s (265187 bytes in 0.004s)
+OK   goes on after the page is lost Brano 7.2 #100% & più, Artista 7, Album è 7
+OK   and keeps going Brano 7.2 #100% & più, Artista 7, Album è 7
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 39.7 MB/s (253551 bytes in 0.006s)
 ALL GOOD

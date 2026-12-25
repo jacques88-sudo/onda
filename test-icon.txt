@@ -1,26 +1,26 @@
-/tmp/Music/: 40 files pushed, 0 skipped. 1.4 MB/s (8358447 bytes in 5.504s)
+/tmp/Music/: 40 files pushed, 0 skipped. 1.9 MB/s (8358447 bytes in 4.091s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 70.1 MB/s (213452 bytes in 0.003s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 26.2 MB/s (143315 bytes in 0.005s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 94.9 MB/s (226844 bytes in 0.002s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 103.5 MB/s (144547 bytes in 0.001s)
 OK   offers the icon of Natale 
 OK   opens the other playlist http://localhost:8123/onda/playlists/auto/added
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 90.9 MB/s (241988 bytes in 0.003s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 94.1 MB/s (152904 bytes in 0.002s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 67.5 MB/s (255213 bytes in 0.004s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 129.5 MB/s (154073 bytes in 0.001s)
 OK   offers the icon of Aggiunti di recente 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 116.0 MB/s (1389548 bytes in 0.011s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 140.2 MB/s (1390810 bytes in 0.009s)
 OK   touches it with Onda open 
-OK   plays Brano 1.1 #100% & più, Artista 1, Album è 1
+OK   plays Brano 1.4 #100% & più, Artista 1, Album è 1
 OK   shows the playlist http://localhost:8123/onda/playlists/smart/natale
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 175.5 MB/s (232958 bytes in 0.001s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 67.4 MB/s (236109 bytes in 0.003s)
 OK   touches the other 
 OK   shows the other http://localhost:8123/onda/playlists/auto/added
-OK   plays the whole of it, in casual order Brano 3.3 #100% & più, Artista 3, Album è 3
+OK   plays the whole of it, in casual order Brano 2.2 #100% & più, Artista 2, Album è 2
 OK   stays quiet when opened as usual PAUSED
 OK   touches it with Onda closed 
-OK   plays from nothing Brano 1.1 #100% & più, Artista 1, Album è 1
-OK   the first song of that playlist Brano 1.1 #100% & più, Artista 1, Album è 1 -> Brano 1.1 #100% & più, Artista 1, Album è 1
+OK   plays from nothing Brano 1.4 #100% & più, Artista 1, Album è 1
+OK   the first song of that playlist Brano 1.4 #100% & più, Artista 1, Album è 1 -> Brano 1.4 #100% & più, Artista 1, Album è 1
 OK   and keeps going 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 15.1 MB/s (229437 bytes in 0.015s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 212.9 MB/s (231949 bytes in 0.001s)
 ALL GOOD
