@@ -642,11 +642,13 @@ async function icon(page, tracks) {
     .click();
   await add("Natale", "Parte dal primo brano");
   await go("/onda/playlists/auto/added");
-  const recent = await heading();
+  const recent = "Aggiunti di recente";
+  const arrived = await until(async () => (await heading()) === recent, 10);
+  check("opens the other playlist", arrived, page.url());
   await add(recent, "Parte in ordine casuale");
   await go("/onda/");
   sh("input keyevent 3");
-  await wait(3000);
+  await wait(6000);
   shot("51-home");
   const natale = /text="Natale"/;
 
@@ -661,8 +663,24 @@ async function icon(page, tracks) {
   sh("input keyevent 3");
   await wait(2000);
   check("touches the other", await tap(new RegExp(`text="${recent}"`), 10));
-  check("changes the music", await until(() => playing() && session().about !== first, 20));
-  check("shows the other", (await heading()) === recent, page.url());
+  check("shows the other", await until(async () => (await heading()) === recent, 10), page.url());
+  // Its order is casual: now and then it begins with the very song that was playing.
+  const shuffled = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const open = indexedDB.open("onda");
+          open.onsuccess = () => {
+            const get = open.result.transaction("settings").objectStore("settings").getAll();
+            get.onsuccess = () => resolve(JSON.stringify(get.result));
+          };
+        }),
+    );
+  check(
+    "plays the whole of it, in casual order",
+    await until(async () => playing() && /"shuffle":true/.test(await shuffled()), 20),
+    session().about,
+  );
 
   // Opened again from the usual icon, it must not start the playlist over.
   sh("cmd media_session dispatch pause");
