@@ -30,7 +30,17 @@
     { "artist": "Aitana", "title": "CONEXIÓN PSÍQUICA" },
     { "artist": "Commodores", "title": "Easy" },
     { "artist": "2Pac", "title": "California Love" },
-    { "artist": "Laura Pausini", "title": "Amores extraños" }
+    { "artist": "Laura Pausini", "title": "Amores extraños" },
+    { "artist": "Domenico Modugno", "title": "Nel blu, dipinto di blu" },
+    { "artist": "Eurythmics", "title": "Here Comes the Rain Again" },
+    { "artist": "Noemi", "title": "Bianca" },
+    { "artist": "David Bowie", "title": "Space Oddity" },
+    { "artist": "Tiziano Ferro", "title": "Stop! Dimentica" },
+    { "artist": "Alex Baroni", "title": "La distanza di un amore" },
+    { "artist": "sombr", "title": "My Body Isn't Ready" },
+    { "artist": "Queen", "title": "Thank God It's Christmas... Again!" },
+    { "artist": "José Feliciano", "title": "Feliz Navidad" },
+    { "artist": "Achille Lauro", "title": "Comuni Immortali" }
   ],
   "anyway": [
     { "artist": "Tom Jones", "title": "It's Not Unusual", "album": "Along Came Jones" },
