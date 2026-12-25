@@ -37,7 +37,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useTracks } from "@/hooks/use-library";
 import { useHomeLayout, useOnlineLyrics } from "@/hooks/use-settings";
-import { hasAccounts, useAccount } from "@/lib/account";
+import { useAccount } from "@/lib/account";
 import {
   BackupError,
   backupFileName,
@@ -535,14 +535,13 @@ function SettingsPage() {
         }
       />
       <BatteryNotice />
-      {hasAccounts && (
-        <Card
-          title="Il tuo account"
-          text="Con lo stesso account su telefono e computer ritrovi le stesse playlist, i preferiti, gli artisti con il cuore, Da avere e gli ascolti. I file della musica non vengono caricati: devono essere su ogni dispositivo."
-        >
-          <AccountPanel />
-        </Card>
-      )}
+
+      <Card
+        title="Il tuo account"
+        text="Con lo stesso account su telefono e computer ritrovi le stesse playlist, i preferiti, gli artisti con il cuore, Da avere e gli ascolti. I file della musica non vengono caricati: devono essere su ogni dispositivo."
+      >
+        <AccountPanel />
+      </Card>
       <FolderCard />
       <BackupCard />
       <Card title="Libreria" text="Metti in ordine i dati dei brani e guarda cosa ascolti di più.">

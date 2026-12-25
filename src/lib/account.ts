@@ -21,11 +21,10 @@ import {
  * the devices of one person. Without it, or without a connection, everything works as before.
  *
  * Address and key are public by design: the rows are guarded by the rules of the database, in
- * supabase/migrations. While they are empty Onda does not mention accounts at all.
+ * supabase/migrations.
  */
-const URL = (import.meta.env["VITE_ACCOUNT_URL"] as string | undefined) ?? "";
-const KEY = (import.meta.env["VITE_ACCOUNT_KEY"] as string | undefined) ?? "";
-export const hasAccounts = URL !== "" && KEY !== "";
+const URL = "https://dlmjhciaxkbwlshzscaz.supabase.co";
+const KEY = "sb_publishable_7iH6WP8Ut-3PDsibO-x5yA_AUF7Pe5u";
 
 const TABLE = "shared_parts";
 /** The library of Supabase keeps the session here; loaded only for those who have one. */
@@ -50,8 +49,8 @@ const remembered = () => {
     return null;
   }
 };
-const recovering = hasAccounts && /[#&?]type=recovery\b/.test(globalThis.location?.hash ?? "");
-const known = hasAccounts ? remembered() : null;
+const recovering = /[#&?]type=recovery\b/.test(globalThis.location?.hash ?? "");
+const known = remembered();
 let view: AccountView = {
   status: known === null ? "out" : "in",
   email: known ?? "",
@@ -332,7 +331,7 @@ let again = false;
 
 /** Makes this device and the account the same. Asked while it is at it, it goes round once more. */
 export function syncNow(): Promise<void> {
-  if (!hasAccounts || view.status !== "in") return Promise.resolve();
+  if (view.status !== "in") return Promise.resolve();
   if (running) {
     again = true;
     return running;
@@ -368,7 +367,6 @@ const WATCHED = new Set(["tracks", "playlists", "plays", "settings"]);
 
 /** Kept running by the frame of the app. */
 export function followAccount(client: QueryClient): () => void {
-  if (!hasAccounts) return () => undefined;
   queries = client;
   if (recovering) void connect().catch(() => undefined);
   let timer: ReturnType<typeof setTimeout> | undefined;

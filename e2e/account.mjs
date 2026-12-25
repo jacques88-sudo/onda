@@ -3,9 +3,6 @@
  * invented server that answers as Supabase does. Nothing leaves the computer.
  *
  *     npm run build && npm run test:account
- *
- * Needs a build that knows where the accounts are, the real place or any other:
- * VITE_ACCOUNT_URL=https://account.test VITE_ACCOUNT_KEY=key npm run build
  */
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync } from "node:fs";
