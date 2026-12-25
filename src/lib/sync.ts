@@ -3,6 +3,7 @@ import { normalizeDiscover, songKey, type Suggestion } from "@/lib/discover";
 import { LOVED_ARTISTS, lovedKey, normalizeLoved } from "@/lib/loved-artists";
 import { normalizePlaylistCovers, PLAYLIST_COVERS } from "@/lib/playlist-covers";
 import { normalizeFolders, PLAYLIST_FOLDERS, type PlaylistFolder } from "@/lib/playlist-folders";
+import { normalizeProfile, PROFILE, type Profile } from "@/lib/profile";
 import { normalizeSmart, type SmartPlaylist } from "@/lib/smart";
 import { mergeList, pick, same, weave } from "@/lib/sync-merge";
 import { Songs, type SongRef } from "@/lib/sync-songs";
@@ -38,9 +39,17 @@ export interface Shared {
   artists: string[];
   wanted: SharedWanted[];
   plays: Record<SongRef, SharedPlays>;
+  profile: Profile;
 }
 export type Part = keyof Shared;
-export const PARTS: readonly Part[] = ["likes", "playlists", "artists", "wanted", "plays"];
+export const PARTS: readonly Part[] = [
+  "likes",
+  "playlists",
+  "artists",
+  "wanted",
+  "plays",
+  "profile",
+];
 
 const nothing = (): Shared => ({
   likes: [],
@@ -48,6 +57,7 @@ const nothing = (): Shared => ({
   artists: [],
   wanted: [],
   plays: {},
+  profile: { photo: "" },
 });
 
 /** Where the state of the exchange is kept, among the settings. */
@@ -59,6 +69,7 @@ export const SHARED_SETTINGS = [
   PLAYLIST_FOLDERS,
   PLAYLIST_COVERS,
   LOVED_ARTISTS,
+  PROFILE,
   ACCOUNT_SYNC,
 ] as const;
 
@@ -343,6 +354,9 @@ export function exchange(stores: SharedStores, before: SyncState, incoming: Inco
   const discover = normalizeDiscover(stores.settings["discover"]);
   const loved = normalizeLoved(stores.settings[LOVED_ARTISTS]);
   const playlists = sharePlaylists(stores, songs, base.playlists);
+  const mine = normalizeProfile(stores.settings[PROFILE]);
+  // Just entered: the picture here, if any, is of whoever was in before.
+  const entering = Object.keys(before.versions).length === 0;
   const renamed =
     before.base.playlists === undefined
       ? adoptNames(playlists, there.playlists)
@@ -355,6 +369,7 @@ export function exchange(stores: SharedStores, before: SyncState, incoming: Inco
     artists: mergeList(base.artists, loved, there.artists, lovedKey),
     wanted: mergeWanted(base.wanted, shareWanted(discover.saved, songs, base.wanted), there.wanted),
     plays: mergePlays(stores, songs, before.device, before.base.plays, there.plays),
+    profile: entering ? there.profile : pick(base.profile, mine, there.profile),
   };
 
   /* what changes on this device */
@@ -394,6 +409,7 @@ export function exchange(stores: SharedStores, before: SyncState, incoming: Inco
     settings["smart-playlists"] = merged.playlists.smart;
   if (!same(merged.playlists.folders, normalizeFolders(stores.settings[PLAYLIST_FOLDERS])))
     settings[PLAYLIST_FOLDERS] = merged.playlists.folders;
+  if (!same(merged.profile, mine)) settings[PROFILE] = merged.profile;
   const covers = normalizePlaylistCovers(stores.settings[PLAYLIST_COVERS]);
   if (Object.keys(covers).some((id) => renamed.has(id)))
     settings[PLAYLIST_COVERS] = Object.fromEntries(

@@ -9,7 +9,6 @@ import {
   House,
   ListMusic,
   MicVocal,
-  Settings,
   WifiOff,
 } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
@@ -22,6 +21,7 @@ import { usePhoneIcons } from "@/components/PhoneIcon";
 import { NowPlaying, PlayerBar } from "@/components/player/PlayerUI";
 import { usePlayerSheet } from "@/components/player/sheet";
 import { PlayerProvider, usePlayer } from "@/components/player/PlayerProvider";
+import { SettingsIcon } from "@/components/ProfilePhoto";
 import { CoversProvider, useCoverEnrichment, useOnline, useTracks } from "@/hooks/use-library";
 import { useReadyPlaylists } from "@/hooks/use-settings";
 import { followAccount } from "@/lib/account";
@@ -104,7 +104,7 @@ function Sidebar() {
           className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-muted-foreground hover:bg-sidebar-accent"
           activeProps={{ className: "bg-sidebar-accent text-foreground!" }}
         >
-          <Settings className="size-5" /> Impostazioni
+          <SettingsIcon photoClass="size-6" /> Impostazioni
         </Link>
       </nav>
       <div className="mt-auto grid gap-1 text-xs text-muted-foreground">
@@ -193,7 +193,7 @@ function Frame({ children }: { children: ReactNode }) {
               aria-label="Apri le impostazioni"
               className="flex size-11 items-center justify-center rounded-full hover:bg-accent"
             >
-              <Settings className="size-5" />
+              <SettingsIcon photoClass="size-8" />
             </Link>
           </div>
         </header>

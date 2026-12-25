@@ -177,6 +177,7 @@ const LISTS: Partial<Record<string, Part>> = {
   "smart-playlists": "playlists",
   "playlist-folders": "playlists",
   "loved-artists": "artists",
+  profile: "profile",
 };
 
 /** Brings this device in step, and gives what is to be sent. */

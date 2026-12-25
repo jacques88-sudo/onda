@@ -1,7 +1,8 @@
-import { Check, CloudOff, LogOut, RefreshCw } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { Camera, Check, CloudOff, LogOut, RefreshCw, X } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { ProfilePhoto, useProfilePhoto } from "@/components/ProfilePhoto";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +17,7 @@ import {
   useAccount,
   type AccountView,
 } from "@/lib/account";
+import { toProfilePhoto } from "@/lib/profile";
 
 const MOST_SIMPLE = 8;
 
@@ -165,10 +167,60 @@ function NewPassword() {
   );
 }
 
+function Photo() {
+  const [photo, save] = useProfilePhoto();
+  const input = useRef<HTMLInputElement>(null);
+  const choose = async (file: File) => {
+    const small = await toProfilePhoto(file);
+    if (small) await save(small);
+    else toast.error("Non riesco a leggere questa immagine. Prova con una foto JPG o PNG.");
+  };
+  return (
+    <div className="mb-5 flex items-center gap-4">
+      <ProfilePhoto className="size-20" />
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        data-testid="profile-photo"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (file) void choose(file);
+        }}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="secondary"
+          className="h-10 rounded-full"
+          onClick={() => input.current?.click()}
+        >
+          <Camera /> {photo ? "Cambia foto" : "Scegli una foto"}
+        </Button>
+        {photo && (
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-10 rounded-full"
+            onClick={() => void save("")}
+          >
+            <X /> Togli
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Inside({ email, busy, last, problem }: AccountView) {
   const [leaving, run] = useWork();
   return (
     <>
+      <Photo />
       <p className="font-semibold break-words">{email}</p>
       <p role="status" className="mt-1 mb-4 flex items-center gap-2 text-sm text-muted-foreground">
         {problem ? (
