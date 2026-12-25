@@ -1,38 +1,28 @@
-ls: /sdcard/Music: No such file or directory
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
-/tmp/Music/: 40 files pushed, 0 skipped. 27.1 MB/s (8358447 bytes in 0.294s)
-adb: error: failed to read copy response: EOF
-not ready Command failed: adb push /tmp/Music /sdcard/
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
-/tmp/Music/: 40 files pushed, 0 skipped. 1.0 MB/s (8358447 bytes in 7.713s)
+/tmp/Music/: 40 files pushed, 0 skipped. 0.9 MB/s (8358447 bytes in 8.928s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 59.7 MB/s (227121 bytes in 0.004s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 22.3 MB/s (126529 bytes in 0.005s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 98.8 MB/s (194120 bytes in 0.002s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 22.6 MB/s (133421 bytes in 0.006s)
+slow phone <node index="0" text="Pixel Launcher isn't responding" resource-id="android:id/alertTitle" class="android.widget.TextView" package="android" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[133,1072][947,1135]" />
 OK   offers the icon of Natale 
 OK   opens the other playlist http://localhost:8123/onda/playlists/auto/added
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 25.6 MB/s (257512 bytes in 0.010s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 32.0 MB/s (145743 bytes in 0.004s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 103.4 MB/s (211543 bytes in 0.002s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 30.6 MB/s (140432 bytes in 0.004s)
+slow phone <node index="0" text="Pixel Launcher isn't responding" resource-id="android:id/alertTitle" class="android.widget.TextView" package="android" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[133,1072][947,1135]" />
 OK   offers the icon of Aggiunti di recente 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 54.9 MB/s (1382069 bytes in 0.024s)
-FAIL touches it with Onda open 
-FAIL plays null, null, null
-FAIL shows the playlist http://localhost:8123/onda/
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 10.4 MB/s (507481 bytes in 0.046s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 181.8 MB/s (1384808 bytes in 0.007s)
+OK   touches it with Onda open 
+OK   plays Brano 1.3 #100% & più, Artista 1, Album è 1
+OK   shows the playlist http://localhost:8123/onda/playlists/smart/natale
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 96.4 MB/s (234587 bytes in 0.002s)
 OK   touches the other 
-STOPPED locator.innerText: Target page, context or browser has been closed
-    at heading (/home/runner/work/onda/onda/android/test/app.cjs:624:73)
-    at /home/runner/work/onda/onda/android/test/app.cjs:666:59
-    at until (/home/runner/work/onda/onda/android/test/app.cjs:614:17)
-    at icon (/home/runner/work/onda/onda/android/test/app.cjs:666:34)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 192.6 MB/s (1386310 bytes in 0.007s)
-ANR ACTIVITY MANAGER LAST ANR (dumpsys activity lastanr)
-  ANR time: Dec 25, 2026 10:54:02 AM
-  Reason: Input dispatching timed out (8eb4e0b io.github.jacques88sudo.onda/io.github.jacques88sudo.onda.MainActivity (server) is not responding. Waited 5001ms for FocusEvent(hasFocus=false)).
-
-  * Task{93367da #8 type=standard A=10209:io.github.jacques88sudo.onda U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=1}
-    mLastPausedActivity: ActivityRecord{c08a01e u0 io.github.jacques88sudo.onda/.MainActivity t8}
-    mLastNonFullscreenBounds=Rect(276, 696 - 805, 1776)
-    isSleep
-5 FAILED
+OK   shows the other http://localhost:8123/onda/playlists/auto/added
+OK   plays the whole of it, in casual order Brano 5.2 #100% & più, Artista 5, Album è 5
+OK   stays quiet when opened as usual PAUSED
+OK   touches it with Onda closed 
+OK   plays from nothing Brano 1.3 #100% & più, Artista 1, Album è 1
+OK   the first song of that playlist Brano 1.3 #100% & più, Artista 1, Album è 1 -> Brano 1.3 #100% & più, Artista 1, Album è 1
+OK   and keeps going 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 12.8 MB/s (230777 bytes in 0.017s)
+ALL GOOD
