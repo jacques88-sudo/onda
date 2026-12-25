@@ -38,7 +38,8 @@
     { "artist": "Level 42", "title": "Running in the Family", "album": "Running in the Family" },
     { "artist": "Mannarino", "title": "Marylou" },
     { "artist": "Fabrizio De André", "title": "Don Raffaè", "album": "Le nuvole" },
-    { "artist": "Pooh", "title": "Chi fermerà la musica", "album": "Buona fortuna" }
+    { "artist": "Pooh", "title": "Chi fermerà la musica", "album": "Buona fortuna" },
+    { "artist": "Pet Shop Boys", "title": "Domino Dancing", "album": "Discography" }
   ],
   "withdrawn": [
     { "artist": "Tiziano Ferro", "title": "Rojo Relativo" },
