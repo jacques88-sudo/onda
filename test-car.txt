@@ -1,0 +1,26 @@
+/tmp/Music/: 40 files pushed, 0 skipped. 1.3 MB/s (8358447 bytes in 6.146s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+slow phone <node index="0" text="Pixel Launcher isn't responding" resource-id="android:id/alertTitle" class="android.widget.TextView" package="android" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[133,1072][947,1135]" />
+OK   asks to meet the car 
+OK   knows it can 
+OK   tells its version Versione dell'app: 1.2.73
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 21.1 MB/s (288202 bytes in 0.013s)
+OK   the car pauses 
+OK   goes on after the pause of the car 
+OK   is closed 4052 -> 
+OK   the car opens Onda 
+OK   quiet until the sound is there 
+OK   goes on by itself after being closed Brano 8.5 #100% & più, Artista 8, Album è 8 -> Brano 8.5 #100% & più, Artista 8, Album è 8
+OK   with the same song 
+OK   and keeps going 
+OK   stays in the foreground 
+OK   pauses 
+OK   is closed 5573 -> 
+OK   the play button opens Onda Brano 8.5 #100% & più, Artista 8, Album è 8
+OK   the window joins the music true true true true true true
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 25.3 MB/s (255549 bytes in 0.010s)
+OK   and shows Onda 1 s
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 35.6 MB/s (235927 bytes in 0.006s)
+ALL GOOD
