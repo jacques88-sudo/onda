@@ -1,0 +1,24 @@
+ls: /sdcard/Music: No such file or directory
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 10.0 MB/s (8358447 bytes in 0.800s)
+adb: error: failed to read copy response: EOF
+not ready Command failed: adb push /tmp/Music /sdcard/
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
+/tmp/Music/: 40 files pushed, 0 skipped. 0.8 MB/s (8358447 bytes in 9.705s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+OK   keeps the site on the phone workbox-precache-v2-http://localhost:8123/onda/ 134
+CONSOLE Failed to load resource: net::ERR_CONNECTION_REFUSED
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 17.2 MB/s (225454 bytes in 0.013s)
+OK   opens again without asking 40
+OK   plays 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 86.2 MB/s (234707 bytes in 0.003s)
+CONSOLE Failed to load resource: net::ERR_CONNECTION_REFUSED
+CONSOLE Failed to load resource: net::ERR_CONNECTION_REFUSED
+OK   notices a new song when seen again 41 /sdcard/Music/Stranieri/A/Artista 6/Album è 6_/01 Brano 6.1 #100% & più.mp3
+CONSOLE Failed to load resource: net::ERR_CONNECTION_REFUSED
+OK   plays before changing version 
+CONSOLE Failed to load resource: net::ERR_CONNECTION_REFUSED
+OK   goes on after changing version 
+ALL GOOD

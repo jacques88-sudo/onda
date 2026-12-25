@@ -1,0 +1,27 @@
+ls: /sdcard/Music: No such file or directory
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 11.6 MB/s (8358447 bytes in 0.687s)
+adb: error: failed to read copy response: EOF
+not ready Command failed: adb push /tmp/Music /sdcard/
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
+/tmp/Music/: 40 files pushed, 0 skipped. 0.9 MB/s (8358447 bytes in 9.028s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)
+hardening 
+OK   says that the phone limits it 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 23.5 MB/s (313753 bytes in 0.013s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 103.6 MB/s (187132 bytes in 0.002s)
+OK   opens the settings 
+OK   and is quiet once it is allowed 
+OK   the button, before any song after 1 s, in the foreground: true
+OK   the button, after a short pause after 0 s, in the foreground: true
+OK   quiet without the loudspeaker 
+OK   the loudspeaker is back after 2 s, in the foreground: true
+OK   goes on when the screen goes off after 0 s, in the foreground: true
+["25/12/26, 13:15:01: cartella: 40 file, non letti 0, aggiunti: 40","25/12/26, 13:15:15: cartella: 40 file, non letti 0","25/12/26, 13:15:46: Onda torna in primo piano prima di suonare","25/12/26, 13:16:26: uscita audio scollegata, pausa","25/12/26, 13:16:48: stesso Bluetooth ricollegato, la musica riprende"]
+mHardeningOverride=0
+## Hardening enforcement
+	android.media.audio.autoPublicVolumeApiHardening:true
+	android.media.audio.Flags.registerVolumeCallbackApiHardening:true
+ALL GOOD

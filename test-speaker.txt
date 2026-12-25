@@ -1,0 +1,15 @@
+ls: /sdcard/Music: No such file or directory
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 27.3 MB/s (8358447 bytes in 0.292s)
+adb: error: failed to read copy response: EOF
+not ready Command failed: adb push /tmp/Music /sdcard/
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
+/tmp/Music/: 40 files pushed, 0 skipped. 1.8 MB/s (8358447 bytes in 4.522s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)
+STOPPED androidDevice.webView: Timeout 30000ms exceeded while waiting for event "webview"
+    at start (/home/runner/work/onda/onda/android/test/app.cjs:790:31)
+    at /home/runner/work/onda/onda/android/test/app.cjs:815:20
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 25.9 MB/s (225016 bytes in 0.008s)
+1 FAILED
