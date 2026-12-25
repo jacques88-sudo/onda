@@ -467,7 +467,7 @@ function WidgetCard() {
   return (
     <Card
       title="Widget"
-      text="Copertina e tasti sulla schermata iniziale del telefono. Si può allargare: tienilo premuto e trascina i bordi."
+      text="Copertina e tasti sulla schermata iniziale del telefono. Si può allargare: tienilo premuto e trascina i bordi. Per una playlist, aprila e tocca Icona sul telefono."
     >
       <Button className="justify-self-start" onClick={addWidget}>
         <LayoutGrid /> Metti il widget

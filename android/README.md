@@ -4,6 +4,7 @@ L'app apre il sito pubblicato di Onda e gli presta quello che un browser non pu√
 
 - legge la cartella Music con un permesso dato una volta sola (`Library.java`);
 - continua a suonare a schermo spento e risponde a blocco schermo, cuffie e auto (`Playback.java`, `PlaybackService.java`);
+- mette sulla schermata iniziale il widget e le icone delle playlist (`Widget.java`, `Shortcuts.java`);
 - salva i backup tra i download (`Downloads.java`).
 
 Dal lato del sito tutto passa da `src/lib/native.ts`. Le novit√† del sito arrivano nell'app da sole:

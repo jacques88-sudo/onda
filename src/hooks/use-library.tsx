@@ -55,6 +55,9 @@ export function usePlays(): PlayStat[] {
   return data ?? NO_PLAYS;
 }
 
+/** Whether the listens were read, even if there are none. */
+export const usePlaysLoaded = () => useQuery(playsQueryOptions).isFetched;
+
 const NO_HISTORY: db.PlayEvent[] = [];
 
 /** The latest listens on this device, newest first. */

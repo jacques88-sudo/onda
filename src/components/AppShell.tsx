@@ -18,6 +18,7 @@ import logo from "@/assets/logo.svg";
 import logoLight from "@/assets/logo-light.svg";
 import { FolderSync } from "@/components/FolderSync";
 import { ImportButton } from "@/components/ImportButton";
+import { usePhoneIcons } from "@/components/PhoneIcon";
 import { NowPlaying, PlayerBar } from "@/components/player/PlayerUI";
 import { usePlayerSheet } from "@/components/player/sheet";
 import { PlayerProvider, usePlayer } from "@/components/player/PlayerProvider";
@@ -150,6 +151,7 @@ function Frame({ children }: { children: ReactNode }) {
   useReadyPlaylists(useTracks().tracks);
   useCoverEnrichment();
   useWantedInbox();
+  usePhoneIcons();
   const queryClient = useQueryClient();
   useEffect(() => followAccount(queryClient), [queryClient]);
 

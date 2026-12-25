@@ -3,6 +3,7 @@ import { Heart } from "lucide-react";
 import { useMemo } from "react";
 
 import { BackLink, CollectionHeader, EmptyState, ListSkeleton, Page } from "@/components/PageParts";
+import { PhoneIcon } from "@/components/PhoneIcon";
 import { TrackList } from "@/components/TrackList";
 import { useTracks } from "@/hooks/use-library";
 
@@ -40,7 +41,9 @@ function Favorites() {
             eyebrow="Playlist"
             title="Brani che ti piacciono"
             tracks={liked}
-          />
+          >
+            <PhoneIcon kind="liked" id="" name="Brani che ti piacciono" tracks={liked} />
+          </CollectionHeader>
           {liked.length === 0 ? (
             <EmptyState
               icon={<Heart />}

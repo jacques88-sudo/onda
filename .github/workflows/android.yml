@@ -3,7 +3,7 @@ name: App Android
 on:
   push:
     branches: [main, android-app]
-    paths: ["android/**", ".github/workflows/android.yml", "src/lib/native.ts"]
+    paths: ["android/**", ".github/workflows/android.yml", "src/lib/native.ts", "src/lib/phone-icon.ts"]
   workflow_dispatch:
     inputs:
       only:
@@ -26,7 +26,7 @@ jobs:
       - id: parts
         # Android takes ten minutes to forget who was playing: "pocket" and "return" are long.
         run: |
-          echo 'parts={"part":["first","again","long","car","widget","starts","offline","published"],"api":[35],"include":[{"part":"speaker","api":"37.0"},{"part":"restricted","api":"37.0"},{"part":"saver","api":"37.0"},{"part":"pocket","api":"37.0","minutes":28},{"part":"return","api":"37.0","minutes":28}]}' >> "$GITHUB_OUTPUT"
+          echo 'parts={"part":["first","again","long","car","widget","icon","starts","offline","published"],"api":[35],"include":[{"part":"speaker","api":"37.0"},{"part":"restricted","api":"37.0"},{"part":"saver","api":"37.0"},{"part":"pocket","api":"37.0","minutes":28},{"part":"return","api":"37.0","minutes":28}]}' >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
