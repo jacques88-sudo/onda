@@ -33,6 +33,7 @@ jobs:
       - run: npm run build
       # Every page in a real browser: nothing is published if one breaks.
       - run: npm run test:pages
+      - run: npm run test:account
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
