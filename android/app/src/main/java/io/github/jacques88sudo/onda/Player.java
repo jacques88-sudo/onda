@@ -66,6 +66,8 @@ final class Player {
     private ViewGroup frame;
     /** Sent by another app, until the site takes it. */
     private String shared = "";
+    /** The playlist whose icon was touched on the home screen, until the site takes it. */
+    private String opened = "";
     /** The site has the last song in its hands, and answers the buttons. */
     private boolean ready;
     /** Play was asked before the site was ready. */
@@ -220,6 +222,20 @@ final class Player {
         String text = shared;
         shared = "";
         return text;
+    }
+
+    /** Keeps the playlist touched on the home screen, and tells the site. */
+    void open(String list) {
+        synchronized (this) {
+            opened = list;
+        }
+        run("window.dispatchEvent(new Event('onda:open'))");
+    }
+
+    private synchronized String takeOpened() {
+        String list = opened;
+        opened = "";
+        return list;
     }
 
     void allowed(boolean yes) {
@@ -508,6 +524,25 @@ final class Player {
         @JavascriptInterface
         public void addWidget() {
             main.post(() -> Widget.offer(activity == null ? app : activity));
+        }
+
+        /** The playlist whose icon was touched, once. */
+        @JavascriptInterface
+        public String opened() {
+            return takeOpened();
+        }
+
+        @JavascriptInterface
+        public boolean takesIcons() {
+            return Shortcuts.possible(app);
+        }
+
+        @JavascriptInterface
+        public void addIcon(String list, String name, String base64) {
+            byte[] data = Base64.decode(base64, Base64.DEFAULT);
+            Bitmap picture = BitmapFactory.decodeByteArray(data, 0, data.length);
+            if (picture == null) return;
+            main.post(() -> Shortcuts.offer(activity == null ? app : activity, list, name, picture));
         }
 
         @JavascriptInterface

@@ -605,6 +605,92 @@ async function widget(page, tracks) {
   shot("43-again");
 }
 
+/** Playlists with an icon of their own on the home screen: a touch opens Onda and plays them. */
+async function icon(page, tracks) {
+  await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
+  for (let i = 0; i < 90 && (await tracks(page)).length < 40; i++) await wait(1000);
+  const until = async (test, seconds) => {
+    for (let i = 0; i < seconds; i++) {
+      if (await test()) return `${i} s`;
+      await wait(1000);
+    }
+    return "";
+  };
+  const go = (to) =>
+    page.evaluate((where) => {
+      history.pushState({}, "", where);
+      dispatchEvent(new PopStateEvent("popstate"));
+    }, to);
+  const heading = () => page.getByRole("heading", { level: 1 }).first().innerText();
+  const add = async (name, how) => {
+    await page.getByRole("button", { name: "Icona sul telefono" }).click();
+    shot(`50-${name}-menu`);
+    await page.getByRole("menuitem", { name: how }).click();
+    await wait(2000);
+    shot(`50-${name}-asks`);
+    check(
+      `offers the icon of ${name}`,
+      await tap(/text="(Add to home screen|Add automatically|Add)"/i, 20),
+    );
+    await wait(3000);
+  };
+
+  await page.locator('a[href$="/playlists"]:visible').first().click();
+  await page
+    .locator("main a:visible", { hasText: /^Natale/ })
+    .first()
+    .click();
+  await add("Natale", "Parte dal primo brano");
+  await go("/onda/playlists/auto/added");
+  const recent = await heading();
+  await add(recent, "Parte in ordine casuale");
+  await go("/onda/");
+  sh("input keyevent 3");
+  await wait(3000);
+  shot("51-home");
+  const natale = /text="Natale"/;
+
+  check("touches it with Onda open", await tap(natale, 10));
+  check("plays", await until(playing, 20), session().about);
+  check("shows the playlist", (await heading()) === "Natale", page.url());
+  await wait(2000);
+  shot("52-open");
+  const first = session().about;
+
+  // Another one, in the middle of the music.
+  sh("input keyevent 3");
+  await wait(2000);
+  check("touches the other", await tap(new RegExp(`text="${recent}"`), 10));
+  check("changes the music", await until(() => playing() && session().about !== first, 20));
+  check("shows the other", (await heading()) === recent, page.url());
+
+  // Opened again from the usual icon, it must not start the playlist over.
+  sh("cmd media_session dispatch pause");
+  await wait(2000);
+  sh("input keyevent 3");
+  sh(
+    `am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ${APP}/.MainActivity`,
+  );
+  await wait(5000);
+  check("stays quiet when opened as usual", !playing(), session().state);
+
+  // Closed by Android: the icon opens it from nothing.
+  sh("input keyevent 3");
+  await wait(2000);
+  sh(`run-as ${APP} kill -9 ${sh(`pidof ${APP}`).trim()}`);
+  await wait(4000);
+  check("touches it with Onda closed", await tap(natale, 10));
+  check("plays from nothing", await until(playing, 60), session().about);
+  check(
+    "the first song of that playlist",
+    session().about === first,
+    `${first} -> ${session().about}`,
+  );
+  await wait(3000);
+  check("and keeps going", playing());
+  shot("53-closed");
+}
+
 /** Opened for the first time, over and over: it must always answer at once. */
 async function starts() {
   const times = [];
@@ -712,6 +798,7 @@ async function published() {
   if (part === "long") return long(page, tracks);
   if (part === "car") return car(page, tracks);
   if (part === "widget") return widget(page, tracks);
+  if (part === "icon") return icon(page, tracks);
   if (part === "speaker") return speaker(page, tracks, reopen);
   if (part === "restricted" || part === "saver") return speaker(page, tracks, reopen, part);
   if (part === "pocket" || part === "return") return pocket(page, tracks);

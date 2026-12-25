@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Cover } from "@/components/Cover";
 import { NameDialog } from "@/components/NameDialog";
 import { BackLink, CollectionHeader, EmptyState, ListSkeleton, Page } from "@/components/PageParts";
+import { PhoneIcon } from "@/components/PhoneIcon";
 import { PlaylistCover } from "@/components/PlaylistCover";
 import { PlaylistIdeas } from "@/components/PlaylistIdeas";
 import { SearchableTracks } from "@/components/SearchableTracks";
@@ -118,6 +119,7 @@ function PlaylistPage() {
                 }}
               />
             )}
+            <PhoneIcon kind="playlist" id={playlist.id} name={playlist.name} tracks={list} />
             <Button
               type="button"
               variant="ghost"

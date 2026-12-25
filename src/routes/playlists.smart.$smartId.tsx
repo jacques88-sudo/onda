@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { BackLink, CollectionHeader, EmptyState, ListSkeleton, Page } from "@/components/PageParts";
 import { SmartEditor } from "@/components/SmartEditor";
+import { PhoneIcon } from "@/components/PhoneIcon";
 import { PlaylistCover } from "@/components/PlaylistCover";
 import { SearchableTracks } from "@/components/SearchableTracks";
 import { TempoButton } from "@/components/TempoButton";
@@ -110,6 +111,7 @@ function SmartPage() {
                 />
               )
             )}
+            <PhoneIcon kind="smart" id={playlist.id} name={playlist.name} tracks={list} />
             <Button
               type="button"
               variant="ghost"

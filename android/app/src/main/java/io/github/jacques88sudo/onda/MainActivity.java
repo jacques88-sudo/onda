@@ -64,10 +64,12 @@ public final class MainActivity extends Activity {
         receive(intent);
     }
 
-    /** Keeps what "Condividi" of another app sends, and tells the site. */
+    /** Keeps what "Condividi" of another app or an icon of the home screen asks for. */
     private void receive(Intent intent) {
-        if (!Intent.ACTION_SEND.equals(intent.getAction())) return;
         if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        String list = intent.getStringExtra(Shortcuts.LIST);
+        if (list != null) player.open(list);
+        if (!Intent.ACTION_SEND.equals(intent.getAction())) return;
         String text = intent.getStringExtra(Intent.EXTRA_TEXT);
         if (text == null || text.isBlank()) return;
         player.receive(text);

@@ -3,6 +3,7 @@ import { ListMusic } from "lucide-react";
 import { useMemo } from "react";
 
 import { BackLink, CollectionHeader, EmptyState, ListSkeleton, Page } from "@/components/PageParts";
+import { PhoneIcon } from "@/components/PhoneIcon";
 import { PlaylistCover } from "@/components/PlaylistCover";
 import { SearchableTracks } from "@/components/SearchableTracks";
 import { usePlays, useTracks } from "@/hooks/use-library";
@@ -65,7 +66,9 @@ function AutoPlaylistPage() {
             title={found.name}
             subtitle={found.text}
             tracks={found.tracks}
-          />
+          >
+            <PhoneIcon kind="auto" id={kind} name={found.name} tracks={found.tracks} />
+          </CollectionHeader>
           {found.tracks.length === 0 ? (
             <EmptyState
               icon={<ListMusic />}

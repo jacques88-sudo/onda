@@ -29,6 +29,11 @@ interface NativeBridge {
   output?(): string;
   /** Offers to put the widget on the home screen. Missing in the first versions. */
   addWidget?(): void;
+  /** A playlist with an icon on the home screen. Missing in the first versions. */
+  takesIcons?(): boolean;
+  addIcon?(list: string, name: string, base64: string): void;
+  /** The playlist whose icon was touched, once; an "onda:open" event tells there is one. */
+  opened?(): string;
   /** What the lock screen and the car show. */
   track(json: string): void;
   artwork(base64: string): void;
@@ -285,6 +290,13 @@ export const currentOutput = () => bridge?.output?.() ?? "";
 
 export const hasWidget = bridge?.addWidget !== undefined;
 export const addWidget = () => bridge?.addWidget?.();
+
+/** Whether the home screen of this phone can hold the icon of a playlist. */
+export const takesIcons = bridge?.takesIcons?.() ?? false;
+export const takeOpened = () => bridge?.opened?.() ?? "";
+export async function addIcon(list: string, name: string, picture: Blob): Promise<void> {
+  bridge?.addIcon?.(list, name, await toBase64(picture));
+}
 
 async function toBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
