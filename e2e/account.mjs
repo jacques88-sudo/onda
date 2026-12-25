@@ -215,6 +215,19 @@ await update(phone);
 assert.equal(liked(await read(phone, "tracks")).length, liked(here).length - 1);
 assert.equal(total(await read(phone, "plays")), heard);
 
+// The picture chosen on the phone is on the computer too.
+await phone.getByTestId("profile-photo").setInputFiles({
+  name: "io.png",
+  mimeType: "image/png",
+  buffer: await phone.screenshot(),
+});
+await phone.getByRole("button", { name: "Cambia foto" }).waitFor();
+await update(phone);
+await update(mac);
+await mac.getByRole("button", { name: "Cambia foto" }).waitFor();
+assert.ok((await mac.locator('img[src^="data:image/jpeg"]').count()) >= 2);
+if (shots) await phone.screenshot({ path: `${shots}/account-foto.png` });
+
 // Without a connection everything goes on, and what was done leaves later.
 unreachable = true;
 await phone.context().setOffline(true);

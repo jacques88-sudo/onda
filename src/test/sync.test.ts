@@ -346,6 +346,20 @@ describe("two devices of one account", () => {
     expect(mac.wanted()[0]?.despite).toEqual({ [mac.id("Sale")]: 128 });
   });
 
+  it("shows the picture of the account, and never that of who was in before", () => {
+    const { account, phone, mac } = pair();
+    settle(account, phone, mac);
+    phone.stores.settings["profile"] = { photo: "data:image/jpeg;base64,io" };
+    const guest = new Device("guest", account);
+    guest.stores.settings["profile"] = { photo: "data:image/jpeg;base64,altri" };
+    settle(account, phone, mac, guest);
+    expect(mac.stores.settings["profile"]).toEqual({ photo: "data:image/jpeg;base64,io" });
+    mac.stores.settings["profile"] = { photo: "" };
+    settle(account, mac, phone, guest);
+    for (const device of [phone, guest])
+      expect(device.stores.settings["profile"]).toEqual({ photo: "" });
+  });
+
   it("keeps one entry when both devices recognise the same song", () => {
     const { account, phone, mac } = pair();
     phone.want("Luna");
