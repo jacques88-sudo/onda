@@ -1,1 +1,125 @@
-{ "week": "", "songs": [] }
+{
+  "week": "2026-12-28",
+  "songs": [
+    {
+      "artist": "Orishas",
+      "title": "A lo cubano"
+    },
+    {
+      "artist": "Matia Bazar",
+      "title": "Vacanze romane"
+    },
+    {
+      "artist": "Pulp",
+      "title": "Common People"
+    },
+    {
+      "artist": "Talk Talk",
+      "title": "Life's What You Make It"
+    },
+    {
+      "artist": "Suede",
+      "title": "Beautiful Ones"
+    },
+    {
+      "artist": "Placebo",
+      "title": "Every You Every Me"
+    },
+    {
+      "artist": "Diaframma",
+      "title": "Siberia"
+    },
+    {
+      "artist": "Massive Attack",
+      "title": "Teardrop"
+    },
+    {
+      "artist": "Röyksopp",
+      "title": "What Else Is There?"
+    },
+    {
+      "artist": "Black Sabbath",
+      "title": "The Wizard"
+    },
+    {
+      "artist": "Goldfrapp",
+      "title": "Strict Machine"
+    },
+    {
+      "artist": "Ivan Graziani",
+      "title": "Lugano addio"
+    },
+    {
+      "artist": "The Knife",
+      "title": "Heartbeats"
+    },
+    {
+      "artist": "Erasure",
+      "title": "A Little Respect"
+    },
+    {
+      "artist": "Curtis Mayfield",
+      "title": "Move On Up"
+    },
+    {
+      "artist": "Lucio Corsi",
+      "title": "Astronave giradisco"
+    },
+    {
+      "artist": "Orchestral Manoeuvres in the Dark",
+      "title": "Enola Gay"
+    },
+    {
+      "artist": "Marlene Kuntz",
+      "title": "Nuotando nell'aria"
+    },
+    {
+      "artist": "Judas Priest",
+      "title": "Breaking the Law"
+    },
+    {
+      "artist": "Pino Daniele",
+      "title": "Quanno chiove"
+    },
+    {
+      "artist": "Ultravox",
+      "title": "Vienna"
+    },
+    {
+      "artist": "Carmen Consoli",
+      "title": "Fiori d'arancio"
+    },
+    {
+      "artist": "Thievery Corporation",
+      "title": "Lebanese Blonde"
+    },
+    {
+      "artist": "Nada",
+      "title": "Amore disperato"
+    },
+    {
+      "artist": "Dio",
+      "title": "Holy Diver"
+    },
+    {
+      "artist": "Moloko",
+      "title": "Sing It Back"
+    },
+    {
+      "artist": "Almamegretta",
+      "title": "Nun te scurdà"
+    },
+    {
+      "artist": "Gil Scott-Heron",
+      "title": "The Bottle"
+    },
+    {
+      "artist": "Litfiba",
+      "title": "Istanbul"
+    },
+    {
+      "artist": "Skunk Anansie",
+      "title": "Hedonism (Just Because You Feel Good)"
+    }
+  ]
+}
