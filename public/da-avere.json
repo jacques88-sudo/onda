@@ -40,7 +40,11 @@
     { "artist": "sombr", "title": "My Body Isn't Ready" },
     { "artist": "Queen", "title": "Thank God It's Christmas... Again!" },
     { "artist": "José Feliciano", "title": "Feliz Navidad" },
-    { "artist": "Achille Lauro", "title": "Comuni Immortali" }
+    { "artist": "Achille Lauro", "title": "Comuni Immortali" },
+    { "artist": "Sinéad O'Connor", "title": "Nothing Compares 2 U" },
+    { "artist": "Jennifer Lopez", "title": "Qué Hiciste" },
+    { "artist": "A Tribe Called Quest", "title": "Can I Kick It?" },
+    { "artist": "Santana", "title": "Oye Como Va" }
   ],
   "anyway": [
     { "artist": "Tom Jones", "title": "It's Not Unusual", "album": "Along Came Jones" },
