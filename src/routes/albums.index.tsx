@@ -19,21 +19,17 @@ import { Button } from "@/components/ui/button";
 import { useArtistImages, useTracks } from "@/hooks/use-library";
 import { useSetting } from "@/hooks/use-settings";
 import { artistKey } from "@/lib/db";
-import {
-  albumIdOf,
-  artistOf,
-  compareShelf,
-  groupAlbums,
-  groupArtists,
-  letterOf,
-  type AlbumGroup,
-} from "@/lib/music";
+import { albumIdOf, artistOf, groupAlbums, groupArtists } from "@/lib/music";
 import {
   activeFilters,
   albumDisc,
   artistDisc,
+  byLetter,
   parseShelfSearch,
   searchShelf,
+  standingAlbum,
+  standingArtist,
+  standingByLetter,
   type Disc,
 } from "@/lib/shelf";
 
@@ -58,19 +54,6 @@ export const Route = createFileRoute("/albums/")({
 
 type View = "albums" | "artists";
 
-/** What stands on each letter, in order. */
-function byLetter<T extends { name: string }>(all: readonly T[]): Map<string, T[]> {
-  const groups = new Map<string, T[]>();
-  for (const one of all) {
-    const letter = letterOf(one.name);
-    const group = groups.get(letter);
-    if (group) group.push(one);
-    else groups.set(letter, [one]);
-  }
-  for (const list of groups.values()) list.sort((a, b) => compareShelf(a.name, b.name));
-  return groups;
-}
-
 function ShelfPage() {
   const { tracks, isLoading } = useTracks();
   const images = useArtistImages();
@@ -83,7 +66,6 @@ function ShelfPage() {
   /** Albums stand side by side as in a real shelf, or face the room one at a time. */
   const [faces, setFaces, facesReady] = useSetting("shelf-view");
   const onSide = faces !== "covers";
-  const spines = !byArtist && onSide;
 
   const { q, genre, decade, year, liked, length, browse } = search;
   const found = useMemo(
@@ -125,10 +107,17 @@ function ShelfPage() {
   const current = player.current;
   const playing = !current ? null : byArtist ? artistOf(current) : albumIdOf(current);
 
-  const letters = useMemo(() => byLetter(discs), [discs]);
-  const albums = useMemo(
-    () => (spines ? byLetter(groupAlbums(tracks)) : new Map<string, AlbumGroup[]>()),
-    [spines, tracks],
+  const letters = useMemo(() => byLetter(discs, ({ name }) => name), [discs]);
+  const standing = useMemo(
+    () =>
+      standingByLetter(
+        !onSide
+          ? []
+          : byArtist
+            ? groupArtists(tracks).map((a) => standingArtist(a, images[artistKey(a.name)]))
+            : groupAlbums(tracks).map((album) => standingAlbum(album)),
+      ),
+    [onSide, byArtist, tracks, images],
   );
   function show(next: View) {
     if (next === view) return;
@@ -149,21 +138,21 @@ function ShelfPage() {
           <h1 className="text-3xl font-bold">Scaffale</h1>
           {browsing && <p className="text-sm text-muted-foreground">{counted}</p>}
         </div>
-        {((browsing && !byArtist) || (found?.folders && !search.folder && !browse)) &&
-          discs.length > 0 && (
-            <Choice
-              label="Come vedere i dischi"
-              value={onSide ? "spines" : "covers"}
-              options={[
-                ["spines", "Dorsi", LibraryBig],
-                ["covers", "Copertine", GalleryHorizontal],
-              ]}
-              onChange={(next) => {
-                setSearch({ disc: undefined });
-                void setFaces(next);
-              }}
-            />
-          )}
+        {/* The menu of filters and a list of songs are the same either way. */}
+        {discs.length > 0 && browse !== "menu" && search.folder !== "tracks" && (
+          <Choice
+            label="Come vedere i dischi"
+            value={onSide ? "spines" : "covers"}
+            options={[
+              ["spines", "Dorsi", LibraryBig],
+              ["covers", "Copertine", GalleryHorizontal],
+            ]}
+            onChange={(next) => {
+              setSearch({ disc: undefined });
+              void setFaces(next);
+            }}
+          />
+        )}
       </div>
       {tracks.length > 0 && <SearchBar search={search} setSearch={setSearch} rail={browsing} />}
       {found && !browse && (
@@ -201,7 +190,7 @@ function ShelfPage() {
           text="Quando aggiungi la tua musica, qui trovi i dischi da sfogliare per album o per artista."
         />
       ) : browse ? (
-        <FilterList tracks={tracks} search={search} setSearch={setSearch} />
+        <FilterList tracks={tracks} search={search} setSearch={setSearch} spines={onSide} />
       ) : found ? (
         <FoundShelves
           found={found}
@@ -210,8 +199,12 @@ function ShelfPage() {
           setSearch={setSearch}
           spines={onSide}
         />
-      ) : spines ? (
-        <SpineShelves letters={albums} playingAlbum={playing} />
+      ) : onSide ? (
+        <SpineShelves
+          key={view}
+          letters={standing}
+          current={playing === null ? [] : [byArtist ? `artist:${playing}` : playing]}
+        />
       ) : (
         <LetterShelves key={view} letters={letters} playingDisc={playing} />
       )}

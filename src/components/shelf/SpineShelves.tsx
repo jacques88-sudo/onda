@@ -3,6 +3,7 @@ import { Crop, Pause, Play, SkipForward, X } from "lucide-react";
 import {
   memo,
   useCallback,
+  useDeferredValue,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -19,10 +20,10 @@ import { SpineCutter } from "@/components/shelf/SpineCutter";
 import { useNear } from "@/hooks/use-near";
 import { useSetting } from "@/hooks/use-settings";
 import { hashOf, useSpineArt, useSpineColors } from "@/hooks/use-spine";
-import { countLabel, LETTERS, type AlbumGroup } from "@/lib/music";
+import { countLabel } from "@/lib/music";
 import { formatDuration } from "@/lib/queue";
 import { cardPicture, vinylPicture } from "@/lib/record-art";
-import { sectionId, standingAlbum, type Standing } from "@/lib/shelf";
+import { letterRows, sectionId, type SpineShelfOf, type Standing } from "@/lib/shelf";
 import {
   cardFor,
   normalizeCuts,
@@ -35,7 +36,11 @@ import {
 /** How wide a spine is: with a drawn name on it, or thin with plain lettering. */
 const WIDE = 24;
 const widthOf = ({ kind, key, tracks }: Standing) =>
-  kind === "artist" ? 19 : kind === "album" && tracks.length > 14 ? 19 : 15 + (hashOf(key) % 3);
+  kind === "artist" || kind === "filter"
+    ? 19
+    : kind === "album" && tracks.length > 14
+      ? 19
+      : 15 + (hashOf(key) % 3);
 /** Songs listed beside an open record: enough to go on, whatever the filter found. */
 const LISTED = 60;
 /** Spines on one shelf: the rest are behind "Vedi tutti". */
@@ -45,8 +50,12 @@ const cutOf = (record: Standing, cuts: SpineCuts) =>
   record.kind === "album" && record.album ? cuts[record.album] : undefined;
 const PAD = 10;
 
-const label = ({ kind, name, artist }: Standing) =>
-  kind === "artist" ? `${artist}, ${name}` : `${name}, ${artist}`;
+/** On these the large name is the artist's or the filter's, with how many songs under it. */
+const isGroup = ({ kind }: Standing) => kind === "artist" || kind === "filter";
+const label = (record: Standing) => {
+  const { name, artist } = record;
+  return isGroup(record) ? `${artist}, ${name}` : `${name}, ${artist}`;
+};
 
 /** A record seen from its side: touched, it turns to show its cover. */
 const Spine = memo(function Spine({
@@ -135,12 +144,15 @@ function OpenRecord({
   leaving,
   onClose,
   onCut,
+  onPick,
 }: {
   record: Standing;
   width: number;
   leaving: boolean;
   onClose: () => void;
   onCut: () => void;
+  /** Chooses the filter this record stands for. */
+  onPick?: ((key: string) => void) | undefined;
 }) {
   const player = usePlayer();
   const { back } = useSpineColors(record.coverId, record.key);
@@ -156,11 +168,25 @@ function OpenRecord({
   const sounding = at >= 0 && player.playing;
   const play = (index: number) =>
     index === at ? player.toggle() : player.playTracks(tracks, index);
+  const track = tracks[from];
+  const pick = () => onPick?.(record.key);
   const several = record.artist === "Artisti vari";
   const page =
     record.album === null
       ? ({ to: "/artists/$artist", params: { artist: record.artist } } as const)
       : ({ to: "/albums/$album", params: { album: record.album } } as const);
+  const picture = (
+    <>
+      <span className="record-wax">
+        <span className="record-label" data-playing={sounding}>
+          <Cover coverId={record.coverId} seed={record.key} priority round person={false} />
+        </span>
+      </span>
+      <span className="record-sleeve">
+        <Cover coverId={record.coverId} seed={record.key} priority className="rounded-[2px]" />
+      </span>
+    </>
+  );
   return (
     <div
       className="record-open"
@@ -168,6 +194,7 @@ function OpenRecord({
       aria-label={label(record)}
       data-out={out && !leaving}
       data-leaving={leaving}
+      data-kind={record.kind}
       inert={leaving}
       style={{ width, "--card": back } as CSSProperties}
       onKeyDown={(event) => {
@@ -175,13 +202,17 @@ function OpenRecord({
       }}
     >
       <div className="record-name">
-        <Link {...page} className="record-title">
-          {record.kind === "artist" ? record.artist : record.name}
-        </Link>
-        {several || record.kind === "artist" ? (
-          <span className="record-artist">
-            {record.kind === "artist" ? record.name : record.artist}
-          </span>
+        {record.kind === "filter" ? (
+          <button type="button" className="record-title" onClick={pick}>
+            {record.artist}
+          </button>
+        ) : (
+          <Link {...page} className="record-title">
+            {record.kind === "artist" ? record.artist : record.name}
+          </Link>
+        )}
+        {several || isGroup(record) ? (
+          <span className="record-artist">{isGroup(record) ? record.name : record.artist}</span>
         ) : (
           <Link
             to="/artists/$artist"
@@ -191,20 +222,24 @@ function OpenRecord({
             {record.artist}
           </Link>
         )}
+        {record.kind === "track" && track?.album.trim() && (
+          <Link {...page} className="record-artist underline">
+            {track.album}
+          </Link>
+        )}
       </div>
       <button type="button" className="record-shut" aria-label="Rimetti a posto" onClick={onClose}>
         <X aria-hidden />
       </button>
-      <Link {...page} className="record-set" tabIndex={-1} aria-hidden>
-        <span className="record-wax">
-          <span className="record-label" data-playing={sounding}>
-            <Cover coverId={record.coverId} seed={record.key} priority round person={false} />
-          </span>
-        </span>
-        <span className="record-sleeve">
-          <Cover coverId={record.coverId} seed={record.key} priority className="rounded-[2px]" />
-        </span>
-      </Link>
+      {record.kind === "filter" ? (
+        <button type="button" className="record-set" tabIndex={-1} aria-hidden onClick={pick}>
+          {picture}
+        </button>
+      ) : (
+        <Link {...page} className="record-set" tabIndex={-1} aria-hidden>
+          {picture}
+        </Link>
+      )}
       <ol className="record-songs">
         {tracks.slice(from, from + LISTED).map((track, i) => (
           <li key={track.id}>
@@ -226,6 +261,7 @@ function OpenRecord({
           type="button"
           className="record-play"
           aria-label={sounding ? "Pausa" : `Ascolta ${label(record)}`}
+          onPointerDown={() => track && player.warm(track)}
           onClick={() => play(Math.max(from, at))}
         >
           {sounding ? <Pause aria-hidden /> : <Play aria-hidden />}
@@ -242,6 +278,11 @@ function OpenRecord({
           {record.year && record.kind === "album" ? " · " : ""}
           {record.kind === "album" && countLabel(tracks.length)}
         </span>
+        {record.kind === "filter" && (
+          <button type="button" className="record-pick" onClick={pick}>
+            Scegli
+          </button>
+        )}
         {record.kind === "album" && record.coverId && (
           <button type="button" aria-label="Scritta sul dorso" onClick={onCut}>
             <Crop aria-hidden />
@@ -266,6 +307,7 @@ const SpineShelf = memo(function SpineShelf({
   onSeen,
   onCut,
   onAll,
+  onPick,
 }: {
   id: string;
   title: string;
@@ -281,6 +323,7 @@ const SpineShelf = memo(function SpineShelf({
   onCut: (record: Standing) => void;
   /** Opens everything found as a page. */
   onAll?: (() => void) | undefined;
+  onPick?: ((key: string) => void) | undefined;
 }) {
   const section = useRef<HTMLElement>(null);
   const row = useRef<HTMLUListElement>(null);
@@ -310,6 +353,7 @@ const SpineShelf = memo(function SpineShelf({
     [records, cuts],
   );
   const before = useRef<string | null>(null);
+  const settled = useRef("");
 
   useLayoutEffect(() => {
     const list = row.current;
@@ -327,6 +371,10 @@ const SpineShelf = memo(function SpineShelf({
       setLeaving(null);
       return;
     }
+    // The library is read again now and then: nothing moves when nothing changed place.
+    const place = `${to} ${panel} ${room} ${widths.join()}`;
+    if (from === to && settled.current === place) return;
+    settled.current = "";
     const sizes = (opened: number) => widths.map((width, i) => (i === opened ? panel : width));
     const start = (all: number[]) => all.slice(0, focus).reduce((sum, width) => sum + width, PAD);
     const [old, next] = [sizes(from), sizes(to)];
@@ -346,6 +394,7 @@ const SpineShelf = memo(function SpineShelf({
     let frame = 0;
     const end = () => {
       set(1);
+      settled.current = place;
       setLeaving(null);
     };
     if (still) end();
@@ -423,6 +472,7 @@ const SpineShelf = memo(function SpineShelf({
                     leaving={record.key !== open}
                     onClose={() => onOpen(null)}
                     onCut={() => onCut(record)}
+                    onPick={onPick}
                   />
                 )}
               </li>
@@ -433,14 +483,6 @@ const SpineShelf = memo(function SpineShelf({
   );
 });
 
-export interface SpineShelfOf {
-  id: string;
-  title: string;
-  records: Standing[];
-  /** Opens everything on the shelf as a page. */
-  onAll?: () => void;
-}
-
 /** Shelves of records seen from their side; one at a time is taken out. */
 export function SpineRows({
   shelves,
@@ -448,6 +490,7 @@ export function SpineRows({
   disc,
   onTurn,
   onSeen,
+  onPick,
 }: {
   shelves: readonly SpineShelfOf[];
   /** Keys of the records with the song that is playing. */
@@ -456,29 +499,40 @@ export function SpineRows({
   disc: string | undefined;
   onTurn: (key: string | null) => void;
   onSeen?: (seen: boolean) => void;
+  /** Chooses a filter by its record. */
+  onPick?: (key: string) => void;
 }) {
   const [open, setOpen] = useState<string | null>(disc ?? null);
+  // Another search puts back the record that was out.
+  const [given, setGiven] = useState(disc);
+  if (disc !== given) {
+    setGiven(disc);
+    setOpen(disc ?? null);
+  }
   const [raw, save] = useSetting(SPINE_CUTS);
   const cuts = useMemo(() => normalizeCuts(raw), [raw]);
   const [cutting, setCutting] = useState<Standing | null>(null);
 
-  const latest = useRef({ onTurn, onSeen });
+  const latest = useRef({ onTurn, onSeen, onPick });
   useEffect(() => {
-    latest.current = { onTurn, onSeen };
+    latest.current = { onTurn, onSeen, onPick };
   });
   const turn = useCallback((key: string | null) => {
     setOpen(key);
     latest.current.onTurn(key);
   }, []);
+  const pick = useCallback((key: string) => latest.current.onPick?.(key), []);
   const see = useCallback((seen: boolean) => latest.current.onSeen?.(seen), []);
 
+  // The shelves follow the words being typed when there is time: the keyboard comes first.
+  const later = useDeferredValue(shelves);
   const shown = useMemo(
     () =>
-      shelves.map((shelf) => ({
+      later.map((shelf) => ({
         ...shelf,
         stand: shelf.onAll ? shelf.records.slice(0, MOST) : shelf.records,
       })),
-    [shelves],
+    [later],
   );
   // Coming back from an album or an artist: show the shelf it was taken from.
   const placed = useRef(false);
@@ -511,6 +565,7 @@ export function SpineRows({
             onSeen={see}
             onCut={setCutting}
             onAll={onAll}
+            onPick={pick}
           />
         );
       })}
@@ -536,31 +591,24 @@ export function SpineRows({
   );
 }
 
-/** The albums as they stand in a real shelf, one shelf a letter. */
+/** The whole library as it stands in a real shelf, with the column of letters at the side. */
 export function SpineShelves({
   letters,
-  playingAlbum,
+  current,
 }: {
-  letters: ReadonlyMap<string, AlbumGroup[]>;
-  playingAlbum: string | null;
+  letters: ReadonlyMap<string, Standing[]>;
+  /** Key of the record with the song that is playing. */
+  current: readonly string[];
 }) {
   const { disc } = useSearch({ from: "/albums/" });
   const navigate = useNavigate({ from: "/albums/" });
   const [seen, setSeen] = useState(false);
-  const shelves = useMemo(
-    () =>
-      LETTERS.map((letter) => ({
-        id: letter,
-        title: letter === "0" ? "0-9" : letter,
-        records: (letters.get(letter) ?? []).map((album) => standingAlbum(album)),
-      })),
-    [letters],
-  );
+  const shelves = useMemo(() => letterRows(letters), [letters]);
   return (
     <>
       <SpineRows
         shelves={shelves}
-        current={playingAlbum === null ? [] : [playingAlbum]}
+        current={current}
         disc={disc}
         onSeen={setSeen}
         onTurn={(key) =>

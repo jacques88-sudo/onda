@@ -2,6 +2,7 @@ import { looseKey } from "@/lib/cleanup";
 import {
   albumIdOf,
   artistOf,
+  compareShelf,
   countLabel,
   groupAlbums,
   groupArtists,
@@ -33,13 +34,15 @@ export interface Disc {
   count: number;
   /** The song itself, on the records that are one. */
   track?: Track;
+  /** What a filter finds. */
+  tracks?: Track[];
 }
 
 /** A record seen from its side: an album, everything of an artist, or a song. */
 export interface Standing {
   /** Tells it apart from all the others on screen. */
   key: string;
-  kind: "album" | "artist" | "track";
+  kind: "album" | "artist" | "track" | "filter";
   /** Of the album; the one the song is on, for a song. */
   album: string | null;
   name: string;
@@ -86,6 +89,52 @@ export const standingTrack = (track: Track, from: number, found: Track[]): Stand
   from,
 });
 
+/** A genre, a year or a length, with all it finds. */
+export const standingFilter = ({ id, name, detail, coverId, tracks = [] }: Disc): Standing => ({
+  key: id,
+  kind: "filter",
+  album: null,
+  name: detail,
+  artist: name,
+  coverId,
+  year: null,
+  tracks,
+  from: 0,
+});
+
+/** What stands on each letter, in order. */
+export function byLetter<T>(all: readonly T[], nameOf: (one: T) => string): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const one of all) {
+    const letter = letterOf(nameOf(one));
+    const group = groups.get(letter);
+    if (group) group.push(one);
+    else groups.set(letter, [one]);
+  }
+  for (const list of groups.values()) list.sort((a, b) => compareShelf(nameOf(a), nameOf(b)));
+  return groups;
+}
+/** Artists stand by their name, the others by their title. */
+export const standingByLetter = (records: readonly Standing[]) =>
+  byLetter(records, ({ kind, artist, name }) => (kind === "artist" ? artist : name));
+
+/** A shelf of records seen from their side. */
+export interface SpineShelfOf {
+  id: string;
+  title: string;
+  records: Standing[];
+  /** Opens everything on the shelf as a page. */
+  onAll?: () => void;
+}
+
+/** One shelf a letter. */
+export const letterRows = (letters: ReadonlyMap<string, Standing[]>): SpineShelfOf[] =>
+  LETTERS.map((letter) => ({
+    id: letter,
+    title: letter === "0" ? "0-9" : letter,
+    records: letters.get(letter) ?? [],
+  }));
+
 /** The record a shelf shows in front at first: one with a couple of others on both sides. */
 export const startAt = (total: number) => Math.max(0, Math.min(2, Math.floor((total - 1) / 2)));
 
@@ -122,6 +171,7 @@ const filterDisc = (id: string, name: string, tracks: Track[]): Disc => ({
   detail: countLabel(tracks.length),
   coverId: tracks.find((track) => track.cover_id)?.cover_id ?? null,
   count: tracks.length,
+  tracks,
 });
 
 /** How many genres stand together before a new shelf starts. */

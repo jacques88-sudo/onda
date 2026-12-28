@@ -137,7 +137,7 @@ export function useSpineArt(
   const { artist, name } = record;
   // Only an album has a spine of its own; the others carry the name of the artist.
   const id = record.kind === "album" ? record.album : null;
-  const nobody = artist === UNKNOWN_ARTIST || artist === "Artisti vari";
+  const nobody = record.kind === "filter" || artist === UNKNOWN_ARTIST || artist === "Artisti vari";
   const [, redraw] = useState(0);
   useEffect(() => {
     const node = ref.current;

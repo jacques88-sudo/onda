@@ -15,11 +15,19 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { EmptyState } from "@/components/PageParts";
 import { LetterShelf } from "@/components/shelf/LetterShelf";
+import { SpineRows } from "@/components/shelf/SpineShelves";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { countLabel, type Track } from "@/lib/music";
 import { isLength } from "@/lib/search";
-import { activeFilters, BROWSE, filterShelves, sectionId, type ShelfSearch } from "@/lib/shelf";
+import {
+  activeFilters,
+  BROWSE,
+  filterShelves,
+  sectionId,
+  standingFilter,
+  type ShelfSearch,
+} from "@/lib/shelf";
 
 /** Changes some of the search; `step` adds a step the back button undoes. */
 export type SetSearch = (
@@ -173,15 +181,22 @@ export function FilterList({
   tracks,
   search,
   setSearch,
+  spines,
 }: {
   tracks: Track[];
   search: ShelfSearch;
   setSearch: SetSearch;
+  spines: boolean;
 }) {
   const { browse, liked } = search;
   const shelves = useMemo(
     () => (browse && browse !== "menu" ? filterShelves(tracks, browse) : []),
     [tracks, browse],
+  );
+  const rows = useMemo(
+    () =>
+      shelves.map(({ id, title, discs }) => ({ id, title, records: discs.map(standingFilter) })),
+    [shelves],
   );
   // The record turned, or else the value already in use.
   const inUse = browse && browse !== "menu" ? search[browse] : undefined;
@@ -261,7 +276,16 @@ export function FilterList({
         </Button>
         <h2 className="truncate text-2xl font-bold">{BROWSE[browse]}</h2>
       </div>
-      {shelves.some((shelf) => shelf.discs.length > 0) ? (
+      {shelves.some((shelf) => shelf.discs.length > 0) && spines ? (
+        <SpineRows
+          key={browse}
+          shelves={rows}
+          current={[]}
+          disc={search.disc}
+          onTurn={(key) => setSearch({ disc: key ?? undefined })}
+          onPick={pick}
+        />
+      ) : shelves.some((shelf) => shelf.discs.length > 0) ? (
         shelves.map(({ id, title, discs }) => (
           <LetterShelf
             key={id}

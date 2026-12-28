@@ -424,8 +424,10 @@
 @keyframes record-in { from { opacity: 0; } }
 .record-open :focus-visible { outline: 2px solid var(--light); outline-offset: 1px; border-radius: 4px; }
 .record-name { position: absolute; left: 12px; top: 4px; right: 56px; height: 78px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
-.record-title { padding-block: 3px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 230px; overflow: hidden; font: 700 18px/1.1 var(--font-display); letter-spacing: -0.02em; }
+.record-title { padding-block: 3px; text-align: left; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 230px; overflow: hidden; font: 700 18px/1.1 var(--font-display); letter-spacing: -0.02em; }
 .record-artist { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 26px; font-weight: 600; text-underline-offset: 3px; opacity: 0.88; }
+.record-open[data-kind="track"] .record-title { -webkit-line-clamp: 1; padding-block: 0; line-height: 25px; }
+.record-open[data-kind="track"] .record-artist { line-height: 24px; }
 .record-shut { position: absolute; z-index: 1; right: 2px; top: 2px; display: grid; place-items: center; width: 44px; height: 44px; }
 .record-shut svg { width: 22px; height: 22px; }
 .record-set { position: absolute; left: var(--px); bottom: 7px; width: var(--s); height: var(--s); perspective: calc(var(--s) * 6); }
@@ -439,6 +441,7 @@
 .record-sleeve { position: absolute; inset: 0; transform: rotateY(9deg); transform-origin: 0 50%; box-shadow: 3px 1px 5px oklch(0 0 0 / 55%), 0 5px 8px -2px oklch(0 0 0 / 60%); }
 .record-sleeve::after { content: ""; position: absolute; inset: 0; border-radius: 2px; background: linear-gradient(100deg, oklch(1 0 0 / 28%), transparent 22% 70%, oklch(0 0 0 / 17%)); box-shadow: inset 1.5px 0 oklch(1 0 0 / 45%), inset 0 1px oklch(1 0 0 / 40%), inset -1px 0 oklch(0 0 0 / 33%), inset 0 -1.5px oklch(0 0 0 / 40%); }
 .record-songs { position: absolute; left: calc(var(--px) + var(--s) * 1.36 + 6px); right: 6px; top: 46px; bottom: 50px; padding-bottom: 14px; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: none; mask: linear-gradient(black calc(100% - 16px), transparent); }
+.record-open[data-kind="track"] .record-songs { top: 82px; }
 .record-songs::-webkit-scrollbar { display: none; }
 .record-songs button { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 4px; width: 100%; min-height: 32px; padding: 3px 0; text-align: left; font-size: 13.5px; font-weight: 500; line-height: 1.15; }
 .record-songs button > span:first-child, .record-songs button > span:last-child { font-variant-numeric: tabular-nums; opacity: 0.7; }
@@ -451,6 +454,8 @@
 .record-keys .record-play { border-radius: 50%; color: oklch(0.17 0.015 305); background: var(--light); }
 .record-keys :is(.record-play, button[aria-label="Brano successivo"]) svg { fill: currentColor; }
 .record-keys button:last-child:not([aria-label="Brano successivo"]) { margin-left: auto; opacity: 0.85; }
+.record-keys .record-pick { width: auto; padding-inline: 8px; border-radius: 999px; font-size: 14px; font-weight: 700; background: oklch(1 0 0 / 16%); }
+.record-open[data-kind="filter"] .record-keys button:nth-child(2) { width: 36px; }
 .record-facts { display: none; }
 @container (min-width: 500px) {
   .record-name { left: 325px; height: 66px; }
@@ -458,9 +463,11 @@
   .record-set { width: 200px; height: 200px; left: 16px; bottom: 14px; }
   .record-open[data-out="true"] .record-wax { transform: translateX(48%); }
   .record-songs { left: 325px; right: 14px; top: 72px; }
+  .record-open[data-kind="track"] .record-name { height: 78px; }
   .record-songs button { grid-template-columns: 22px minmax(0, 1fr) auto; font-size: 14px; }
   .record-songs button > span:last-child { display: block; }
   .record-keys { left: 325px; right: 10px; }
+  .record-keys .record-pick { padding-inline: 16px; }
   .record-facts { display: block; margin-left: auto; font-size: 13px; opacity: 0.8; }
   .record-keys button:last-child:not([aria-label="Brano successivo"]) { margin-left: 4px; }
 }

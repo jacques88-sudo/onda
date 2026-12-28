@@ -12,14 +12,16 @@ import { TrackList } from "@/components/TrackList";
 import { Button } from "@/components/ui/button";
 import { useArtistImages } from "@/hooks/use-library";
 import { artistKey } from "@/lib/db";
-import { albumIdOf, artistOf, countLabel } from "@/lib/music";
+import { albumIdOf, artistOf, countLabel, type Track } from "@/lib/music";
 import type { SearchResults } from "@/lib/search";
 import {
   albumDisc,
   artistDisc,
   FOLDERS,
+  letterRows,
   standingAlbum,
   standingArtist,
+  standingByLetter,
   standingTrack,
   trackDisc,
   type Disc,
@@ -73,24 +75,20 @@ export function FoundShelves({
         title={title}
         found={found}
         discs={discs[search.folder]}
+        images={images}
+        disc={search.disc}
+        setSearch={setSearch}
+        spines={spines}
         onClose={() => setSearch({ folder: undefined })}
       />
     );
+  if (spines)
+    return <FoundSpines found={found} images={images} disc={search.disc} setSearch={setSearch} />;
   if (!found.folders)
     return (
       <Records
         shelves={IDS.map((id) => ({ id, title: FOLDERS[id], discs: discs[id] }))}
         found={found}
-        disc={search.disc}
-        setSearch={setSearch}
-      />
-    );
-  if (spines)
-    return (
-      <FoundSpines
-        key={title}
-        found={found}
-        images={images}
         disc={search.disc}
         setSearch={setSearch}
       />
@@ -133,7 +131,11 @@ export function FoundShelves({
   );
 }
 
-/** Artists, albums and songs of a filter, each on a shelf of spines. */
+/** The records on which a song is. */
+const keysOf = (track: Track | null) =>
+  track ? [`artist:${artistOf(track)}`, `album:${albumIdOf(track)}`, `track:${track.id}`] : [];
+
+/** Artists, albums and songs of a search or a filter, each on a shelf of spines. */
 function FoundSpines({
   found,
   images,
@@ -160,10 +162,14 @@ function FoundSpines({
         id: id as string,
         title: FOLDERS[id] as string,
         records: all[id],
-        onAll: () => {
-          window.scrollTo({ top: 0 });
-          setSearch({ folder: id }, true);
-        },
+        ...(all[id].length > 1
+          ? {
+              onAll: () => {
+                window.scrollTo({ top: 0 });
+                setSearch({ folder: id, disc: undefined }, true);
+              },
+            }
+          : {}),
       })),
       {
         id: "named",
@@ -172,9 +178,7 @@ function FoundSpines({
       },
     ];
   }, [found, images, setSearch]);
-  const playing = current
-    ? [`artist:${artistOf(current)}`, `album:${albumIdOf(current)}`, `track:${current.id}`]
-    : [];
+  const playing = keysOf(current);
   return (
     <SpineRows
       shelves={shelves}
@@ -261,16 +265,32 @@ function OpenFolder({
   title,
   found,
   discs,
+  images,
+  disc,
+  setSearch,
+  spines,
   onClose,
 }: {
   folder: Folder;
   title: string;
   found: Found;
   discs: Disc[];
+  images: Record<string, string | null>;
+  disc: string | undefined;
+  setSearch: SetSearch;
+  spines: boolean;
   onClose: () => void;
 }) {
   const player = usePlayer();
   const { tracks } = found;
+  const shelves = useMemo(() => {
+    if (!spines || folder === "tracks") return null;
+    const records =
+      folder === "albums"
+        ? found.albums.map((a) => standingAlbum(a, `album:${a.id}`))
+        : found.artists.map((a) => standingArtist(a, images[artistKey(a.name)]));
+    return letterRows(standingByLetter(records));
+  }, [found, folder, images, spines]);
   return (
     <section aria-label={`${title}: ${FOLDERS[folder]}`} className="mt-3">
       <div className="mb-4 flex items-center justify-between gap-3">
@@ -303,6 +323,13 @@ function OpenFolder({
       )}
       {folder === "tracks" ? (
         <TrackList tracks={tracks} />
+      ) : shelves ? (
+        <SpineRows
+          shelves={shelves}
+          current={keysOf(player.current)}
+          disc={disc}
+          onTurn={(key) => setSearch({ disc: key ?? undefined })}
+        />
       ) : (
         <ul className="artist-tiles">
           {discs.map((disc) => (
