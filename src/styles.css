@@ -10,6 +10,7 @@
 @import "tw-animate-css";
 @import "@fontsource-variable/bricolage-grotesque/opsz.css";
 @import "@fontsource-variable/figtree";
+@import "@fontsource-variable/archivo-narrow";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -374,6 +375,106 @@
   .shelf-tag { font-size: 11px; }
   .beside-rail .letter-shelf { margin-right: 24px; }
 }
+/* The same shelves seen from the side: thin cards, with the black edge of the vinyl on top. */
+.spine-shelf { --niche: 232px; padding-bottom: 14px; scroll-margin-bottom: calc(var(--nav-h) + var(--player-h) + env(safe-area-inset-bottom) + 12px); contain-intrinsic-size: auto 284px; }
+.spine-shelf .letter-shelf-name { position: static; height: 38px; padding-left: 16px; align-items: center; }
+.spine-shelf::before { inset: 38px 0 auto; }
+/* As wide as the screen from the start, so nothing moves when a record needs the room of the letters. */
+.beside-rail .spine-shelf { margin-right: -16px; }
+.beside-rail:has(.spine-shelf) + .letter-rail { background: var(--background); }
+.spine-row { position: relative; display: flex; height: var(--niche); padding: 0 40px 0 10px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; border-bottom: 2px solid var(--shelf); }
+.spine-row::-webkit-scrollbar { display: none; }
+.spine-slot { position: relative; flex: none; height: 100%; contain: layout style; }
+.spine {
+  position: absolute; left: 0; bottom: 0; height: calc(100% - 24px); cursor: pointer; color: var(--ink);
+  background:
+    var(--grain, linear-gradient(transparent, transparent)) var(--at, 0) 0,
+    linear-gradient(90deg, oklch(1 0 0 / 40%) 0 0.7px, transparent 1.2px calc(100% - 1.7px), oklch(0 0 0 / 65%) calc(100% - 1px)),
+    linear-gradient(oklch(1 0 0 / 32%) 0 1px, transparent 2px 86%, oklch(0 0 0 / 25%)),
+    var(--card);
+}
+.spine::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 13px;
+  background:
+    linear-gradient(oklch(0.1 0.01 300), oklch(0.1 0.01 300 / 69%) 45%, oklch(0.1 0.01 300 / 22%)),
+    linear-gradient(90deg, var(--card) 0 24%, black 26% 38%, oklch(0.44 0.015 300) 45% 53%, black 60% 74%, var(--card) 76% 95%, black 96%);
+}
+.spine[data-current="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 4px; background: var(--primary); }
+.spine:focus-visible { z-index: 1; outline: 2px solid var(--ring); outline-offset: 1px; }
+.spine-text { position: absolute; inset: 9px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; font: 600 11px/1 "Archivo Narrow Variable", sans-serif; }
+.spine[data-face="1"] .spine-text { font-family: var(--font-sans); font-size: 10.5px; }
+.spine-text :is(b, i, em) { writing-mode: vertical-rl; white-space: nowrap; font-style: normal; font-weight: inherit; max-height: 100%; }
+.spine-text :is(b, i) { min-height: 0; overflow: hidden; text-overflow: ellipsis; }
+.spine-text b { flex: 0 1 auto; text-transform: uppercase; letter-spacing: 0.03em; }
+.spine-text i { flex: 0 2 auto; }
+.spine-text em { flex: none; margin-top: auto; font-family: "Archivo Narrow Variable", sans-serif; font-size: 10px; opacity: 0.85; }
+.spine-lying { position: relative; display: block; flex: none; }
+.spine-lying img { position: absolute; top: 50%; left: 50%; max-width: none; transform: translate(-50%, -50%) rotate(90deg); }
+.spine-real { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The record taken out, in its own place: the light of a studio, by day and by night. */
+.record-open {
+  --s: 140px; --px: 7px; --light: color-mix(in oklab, var(--card) 42%, white);
+  position: absolute; z-index: 2; inset: 0 auto 0 0; overflow: hidden; container-type: inline-size; color: oklch(0.97 0.008 80);
+  background:
+    radial-gradient(60% 75% at 36% 62%, color-mix(in oklab, color-mix(in oklab, var(--card) 72%, oklch(0.7 0.12 45)) 46%, transparent), transparent),
+    linear-gradient(transparent 88%, oklch(1 0 0 / 7%) 89%, transparent), oklch(0.165 0.012 305);
+  box-shadow: 0 0 14px oklch(0 0 0 / 70%); transition: opacity 200ms ease; animation: record-in 160ms ease;
+}
+.record-open[data-leaving="true"] { opacity: 0; }
+@keyframes record-in { from { opacity: 0; } }
+.record-open :focus-visible { outline: 2px solid var(--light); outline-offset: 1px; border-radius: 4px; }
+.record-name { position: absolute; left: 12px; top: 4px; right: 56px; height: 78px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.record-title { padding-block: 3px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 230px; overflow: hidden; font: 700 18px/1.1 var(--font-display); letter-spacing: -0.02em; }
+.record-artist { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 26px; font-weight: 600; text-underline-offset: 3px; opacity: 0.88; }
+.record-shut { position: absolute; z-index: 1; right: 2px; top: 2px; display: grid; place-items: center; width: 44px; height: 44px; }
+.record-shut svg { width: 22px; height: 22px; }
+.record-set { position: absolute; left: var(--px); bottom: 7px; width: var(--s); height: var(--s); perspective: calc(var(--s) * 6); }
+.record-set::before { content: ""; position: absolute; left: 0; bottom: -4px; width: 135%; height: 10px; border-radius: 50%; background: black; opacity: 0.85; filter: blur(5px); }
+.record-wax { position: absolute; top: 2.5%; left: 2%; width: 95%; aspect-ratio: 1; border-radius: 50%; background: var(--vinyl-disc) center / 100% 100%; filter: drop-shadow(3px 4px 5px oklch(0 0 0 / 65%)); transition: transform 550ms cubic-bezier(0.2, 0.8, 0.25, 1) 160ms; }
+.record-open[data-out="true"] .record-wax { transform: translateX(38%); }
+.record-label { position: absolute; inset: 31%; animation: record-spin 1.8s linear infinite paused; }
+.record-label[data-playing="true"] { animation-play-state: running; }
+.record-label::after { content: ""; position: absolute; inset: 46%; border-radius: 50%; background: oklch(0.12 0 0); box-shadow: 0 0 0 1px oklch(1 0 0 / 35%); }
+@keyframes record-spin { to { rotate: 360deg; } }
+.record-sleeve { position: absolute; inset: 0; transform: rotateY(9deg); transform-origin: 0 50%; box-shadow: 3px 1px 5px oklch(0 0 0 / 55%), 0 5px 8px -2px oklch(0 0 0 / 60%); }
+.record-sleeve::after { content: ""; position: absolute; inset: 0; border-radius: 2px; background: linear-gradient(100deg, oklch(1 0 0 / 28%), transparent 22% 70%, oklch(0 0 0 / 17%)); box-shadow: inset 1.5px 0 oklch(1 0 0 / 45%), inset 0 1px oklch(1 0 0 / 40%), inset -1px 0 oklch(0 0 0 / 33%), inset 0 -1.5px oklch(0 0 0 / 40%); }
+.record-songs { position: absolute; left: calc(var(--px) + var(--s) * 1.36 + 6px); right: 6px; top: 46px; bottom: 50px; padding-bottom: 14px; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: none; mask: linear-gradient(black calc(100% - 16px), transparent); }
+.record-songs::-webkit-scrollbar { display: none; }
+.record-songs button { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 4px; width: 100%; min-height: 32px; padding: 3px 0; text-align: left; font-size: 13.5px; font-weight: 500; line-height: 1.15; }
+.record-songs button > span:first-child, .record-songs button > span:last-child { font-variant-numeric: tabular-nums; opacity: 0.7; }
+.record-songs button > span:nth-child(2) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.record-songs button > span:last-child { display: none; }
+.record-songs [aria-current="true"] { font-weight: 700; color: var(--light); }
+.record-keys { position: absolute; left: calc(var(--px) + var(--s) * 1.36 + 4px); right: 4px; bottom: 4px; display: flex; align-items: center; gap: 2px; }
+.record-keys button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; }
+.record-keys svg { width: 22px; height: 22px; }
+.record-keys .record-play { border-radius: 50%; color: oklch(0.17 0.015 305); background: var(--light); }
+.record-keys :is(.record-play, button[aria-label="Brano successivo"]) svg { fill: currentColor; }
+.record-keys button:last-child:not([aria-label="Brano successivo"]) { margin-left: auto; opacity: 0.85; }
+.record-facts { display: none; }
+@container (min-width: 500px) {
+  .record-name { left: 325px; height: 66px; }
+  .record-title { max-width: none; -webkit-line-clamp: 1; font-size: 22px; line-height: 1.2; }
+  .record-set { width: 200px; height: 200px; left: 16px; bottom: 14px; }
+  .record-open[data-out="true"] .record-wax { transform: translateX(48%); }
+  .record-songs { left: 325px; right: 14px; top: 72px; }
+  .record-songs button { grid-template-columns: 22px minmax(0, 1fr) auto; font-size: 14px; }
+  .record-songs button > span:last-child { display: block; }
+  .record-keys { left: 325px; right: 10px; }
+  .record-facts { display: block; margin-left: auto; font-size: 13px; opacity: 0.8; }
+  .record-keys button:last-child:not([aria-label="Brano successivo"]) { margin-left: 4px; }
+}
+@media (min-width: 640px) { .beside-rail .spine-shelf { margin-right: 24px; } }
+@media (prefers-reduced-motion: reduce) {
+  .record-wax, .record-open { transition: none; animation: none; }
+  .record-label { animation: none; }
+}
+/* Framing the lettering on a cover. */
+.cutter-cover { position: relative; flex: 1; max-width: 300px; touch-action: none; cursor: crosshair; user-select: none; }
+.cutter-cover img { display: block; width: 100%; border-radius: 6px; pointer-events: none; }
+.cutter-frame { position: absolute; border: 2px solid white; box-shadow: 0 0 0 1.5px black, 0 0 0 999px oklch(0 0 0 / 40%); clip-path: none; pointer-events: none; }
+.cutter-cover { overflow: hidden; border-radius: 6px; }
+.spine.cutter-spine { position: relative; flex: none; width: 24px; height: 212px; margin-top: 14px; cursor: default; }
 /* Everything of a genre: one folder a shelf, with a few of its sleeves sticking out. */
 .folder-row { position: relative; display: flex; align-items: flex-end; height: var(--niche); padding-left: 20px; }
 .shelf-folder { position: relative; display: block; width: 190px; height: 122px; text-align: left; }
@@ -397,6 +498,7 @@
   touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer;
 }
 /* A wider area than the eye sees, so a thumb does not miss it. */
+.letter-rail[data-away="true"] { opacity: 0; pointer-events: none; }
 .letter-rail::before { content: ""; position: absolute; inset: 0 0 0 -8px; }
 .letter-rail button {
   position: relative; flex: 1; min-height: 0; display: grid; place-items: center; font-size: 11px; font-weight: 600; line-height: 1;

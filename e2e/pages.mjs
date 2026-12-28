@@ -25,6 +25,9 @@ const album = encodeURIComponent("Notte 1971|banda del molo");
 const PAGES = [
   ["home", "/"],
   ["scaffale", "/albums"],
+  ["scaffale-disco", `/albums?disc=${album}`],
+  ["scaffale-scritta", `/albums?disc=${album}`, tap(/^scritta sul dorso/i)],
+  ["scaffale-copertine", "/albums", tap(/^copertine/i)],
   ["scaffale-ricerca", "/albums?q=luna"],
   ["album", `/albums/${album}`],
   ["artisti", "/artists"],
@@ -174,7 +177,8 @@ async function look(context, [name, path, ...acts], label) {
     await page.addScriptTag({ path: axe });
     const { violations } = await page.evaluate(() =>
       globalThis.axe.run(
-        { exclude: [".letter-rail"] },
+        // Letters and spines are as narrow as in a shop; search and covers do the same.
+        { exclude: [".letter-rail", ".spine"] },
         {
           runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
           // Names such as "Riproduci Titolo" do say what is written, in another order.

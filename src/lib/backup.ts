@@ -12,6 +12,7 @@ import { SOUND_OUTPUTS } from "@/lib/output";
 import { normalizePlaylistCovers, PLAYLIST_COVERS } from "@/lib/playlist-covers";
 import { normalizeFolders, PLAYLIST_FOLDERS } from "@/lib/playlist-folders";
 import { normalizeSmart } from "@/lib/smart";
+import { normalizeCuts, SPINE_CUTS } from "@/lib/spine";
 
 export const MANIFEST = "onda-backup.json";
 /** Without a "save as" window the backup is split into files a phone can hold in memory. */
@@ -124,6 +125,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
     playlistCovers,
     folders,
     loved,
+    cuts,
     history,
   ] = await Promise.all([
     db.listTracks(),
@@ -143,6 +145,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
     db.getSetting(PLAYLIST_COVERS),
     db.getSetting(PLAYLIST_FOLDERS),
     db.getSetting(LOVED_ARTISTS),
+    db.getSetting(SPINE_CUTS),
     db.listHistory(),
   ]);
   return {
@@ -166,6 +169,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
       ...(playlistCovers ? { [PLAYLIST_COVERS]: playlistCovers } : {}),
       ...(folders ? { [PLAYLIST_FOLDERS]: folders } : {}),
       ...(loved ? { [LOVED_ARTISTS]: loved } : {}),
+      ...(cuts ? { [SPINE_CUTS]: cuts } : {}),
       ...(sound ? { sound } : {}),
       ...(outputs ? { [SOUND_OUTPUTS]: outputs } : {}),
       ...(home ? { home } : {}),
@@ -331,6 +335,7 @@ function mergeSetting(key: string, saved: unknown, here: unknown): unknown {
     ];
   }
   if (key === LOVED_ARTISTS) return normalizeLoved([saved, here].flatMap(normalizeLoved));
+  if (key === SPINE_CUTS) return { ...normalizeCuts(here), ...normalizeCuts(saved) };
   // A device met only here keeps its sound.
   if (key === SOUND_OUTPUTS && isRecord(saved) && isRecord(here)) return { ...here, ...saved };
   if (key === "ready-playlists" || key === HANDED) {

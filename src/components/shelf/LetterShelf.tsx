@@ -15,6 +15,7 @@ import { hueOf } from "@/components/Cover";
 import { TrackPlaces } from "@/components/TrackPlaces";
 import { useCoverThumb } from "@/hooks/use-cover-thumb";
 import { useCoverUrl } from "@/hooks/use-library";
+import { useNear } from "@/hooks/use-near";
 import { countLabel } from "@/lib/music";
 import { sectionId, startAt, type Disc } from "@/lib/shelf";
 
@@ -131,26 +132,7 @@ export const LetterShelf = memo(function LetterShelf({
   const [wide] = useState(() => matchMedia("(min-width: 640px)").matches);
   const around = wide ? WIDE : leafing ? LEAFING : STILL;
 
-  // Hundreds of records: a shelf is filled when it comes near the screen, and not while
-  // the letters fly past it.
-  const [filled, setFilled] = useState(open !== null);
-  useEffect(() => {
-    const node = section.current;
-    if (!node || filled) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        clearTimeout(timer);
-        if (entries.at(-1)?.isIntersecting) timer = setTimeout(() => setFilled(true), 60);
-      },
-      { rootMargin: "500px 0px" },
-    );
-    observer.observe(node);
-    return () => {
-      clearTimeout(timer);
-      observer.disconnect();
-    };
-  }, [filled]);
+  const filled = useNear(section, open !== null);
 
   const slotWidth = () => row.current?.querySelector("li")?.offsetWidth || 62;
   const bring = useCallback((index: number, smooth: boolean) => {

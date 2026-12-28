@@ -1,11 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Disc3, Headphones, MicVocal } from "lucide-react";
+import {
+  Disc3,
+  GalleryHorizontal,
+  Headphones,
+  LibraryBig,
+  MicVocal,
+  type LucideIcon,
+} from "lucide-react";
 import { useCallback, useMemo } from "react";
 
 import { EmptyState, ListSkeleton, Page } from "@/components/PageParts";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import { FoundShelves } from "@/components/shelf/FoundShelves";
 import { LetterShelves } from "@/components/shelf/LetterShelves";
+import { SpineShelves } from "@/components/shelf/SpineShelves";
 import { FilterChips, FilterList, SearchBar, type SetSearch } from "@/components/shelf/SearchBar";
 import { Button } from "@/components/ui/button";
 import { useArtistImages, useTracks } from "@/hooks/use-library";
@@ -18,6 +26,7 @@ import {
   groupAlbums,
   groupArtists,
   letterOf,
+  type AlbumGroup,
 } from "@/lib/music";
 import {
   activeFilters,
@@ -49,6 +58,19 @@ export const Route = createFileRoute("/albums/")({
 
 type View = "albums" | "artists";
 
+/** What stands on each letter, in order. */
+function byLetter<T extends { name: string }>(all: readonly T[]): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const one of all) {
+    const letter = letterOf(one.name);
+    const group = groups.get(letter);
+    if (group) group.push(one);
+    else groups.set(letter, [one]);
+  }
+  for (const list of groups.values()) list.sort((a, b) => compareShelf(a.name, b.name));
+  return groups;
+}
+
 function ShelfPage() {
   const { tracks, isLoading } = useTracks();
   const images = useArtistImages();
@@ -58,6 +80,9 @@ function ShelfPage() {
   const [saved, save, ready] = useSetting("shelf");
   const view: View = saved === "artists" ? "artists" : "albums";
   const byArtist = view === "artists";
+  /** Albums stand side by side as in a real shelf, or face the room one at a time. */
+  const [faces, setFaces, facesReady] = useSetting("shelf-view");
+  const spines = !byArtist && faces !== "covers";
 
   const { q, genre, decade, year, liked, length, browse } = search;
   const found = useMemo(
@@ -99,15 +124,11 @@ function ShelfPage() {
   const current = player.current;
   const playing = !current ? null : byArtist ? artistOf(current) : albumIdOf(current);
 
-  const letters = useMemo(() => {
-    const groups = new Map<string, Disc[]>();
-    for (const disc of discs) {
-      const letter = letterOf(disc.name);
-      groups.set(letter, [...(groups.get(letter) ?? []), disc]);
-    }
-    for (const list of groups.values()) list.sort((a, b) => compareShelf(a.name, b.name));
-    return groups;
-  }, [discs]);
+  const letters = useMemo(() => byLetter(discs), [discs]);
+  const albums = useMemo(
+    () => (spines ? byLetter(groupAlbums(tracks)) : new Map<string, AlbumGroup[]>()),
+    [spines, tracks],
+  );
   function show(next: View) {
     if (next === view) return;
     void navigate({ to: ".", search: {}, replace: true });
@@ -122,9 +143,25 @@ function ShelfPage() {
 
   return (
     <Page>
-      <div className="mb-2 flex items-baseline justify-between gap-3 pr-4">
-        <h1 className="text-3xl font-bold">Scaffale</h1>
-        {browsing && <p className="text-sm text-muted-foreground">{counted}</p>}
+      <div className="mb-2 flex min-h-12 items-center justify-between gap-3 pr-3">
+        <div>
+          <h1 className="text-3xl font-bold">Scaffale</h1>
+          {browsing && <p className="text-sm text-muted-foreground">{counted}</p>}
+        </div>
+        {browsing && !byArtist && discs.length > 0 && (
+          <Choice
+            label="Come vedere gli album"
+            value={spines ? "spines" : "covers"}
+            options={[
+              ["spines", "Dorsi", LibraryBig],
+              ["covers", "Copertine", GalleryHorizontal],
+            ]}
+            onChange={(next) => {
+              void navigate({ to: ".", search: {}, replace: true });
+              void setFaces(next);
+            }}
+          />
+        )}
       </div>
       {tracks.length > 0 && <SearchBar search={search} setSearch={setSearch} rail={browsing} />}
       {found && !browse && (
@@ -137,29 +174,15 @@ function ShelfPage() {
       )}
       {browsing && (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2 pr-1">
-          <div
-            role="group"
-            aria-label="Dischi dello scaffale"
-            className="flex rounded-full bg-secondary p-1"
-          >
-            {(
-              [
-                ["albums", "Album", Disc3],
-                ["artists", "Artisti", MicVocal],
-              ] as const
-            ).map(([id, label, Icon]) => (
-              <Button
-                key={id}
-                type="button"
-                variant={view === id ? "default" : "ghost"}
-                aria-pressed={view === id}
-                className="h-10 rounded-full px-4"
-                onClick={() => show(id)}
-              >
-                <Icon /> {label}
-              </Button>
-            ))}
-          </div>
+          <Choice
+            label="Dischi dello scaffale"
+            value={view}
+            options={[
+              ["albums", "Album", Disc3],
+              ["artists", "Artisti", MicVocal],
+            ]}
+            onChange={show}
+          />
           <Button asChild variant="ghost" className="h-10 rounded-full px-3 text-primary">
             <Link to="/local">
               <Headphones /> Tutti i brani
@@ -167,7 +190,7 @@ function ShelfPage() {
           </Button>
         </div>
       )}
-      {isLoading || !ready ? (
+      {isLoading || !ready || !facesReady ? (
         <ListSkeleton />
       ) : discs.length === 0 ? (
         <EmptyState
@@ -179,9 +202,41 @@ function ShelfPage() {
         <FilterList tracks={tracks} search={search} setSearch={setSearch} />
       ) : found ? (
         <FoundShelves found={found} title={title} search={search} setSearch={setSearch} />
+      ) : spines ? (
+        <SpineShelves letters={albums} playingAlbum={playing} />
       ) : (
         <LetterShelves key={view} letters={letters} playingDisc={playing} />
       )}
     </Page>
+  );
+}
+
+/** Two ways side by side, one of them in use. */
+function Choice<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: readonly (readonly [T, string, LucideIcon])[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex rounded-full bg-secondary p-1">
+      {options.map(([id, name, Icon]) => (
+        <Button
+          key={id}
+          type="button"
+          variant={value === id ? "default" : "ghost"}
+          aria-pressed={value === id}
+          className="h-10 rounded-full px-3"
+          onClick={() => onChange(id)}
+        >
+          <Icon /> {name}
+        </Button>
+      ))}
+    </div>
   );
 }

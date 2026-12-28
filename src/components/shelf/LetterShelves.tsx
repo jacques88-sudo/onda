@@ -74,7 +74,14 @@ export function LetterShelves({
 }
 
 /** Touch a letter, or slide along them, to jump to its shelf. */
-function LetterRail({ letters }: { letters: Map<string, Disc[]> }) {
+export function LetterRail({
+  letters,
+  away = false,
+}: {
+  letters: ReadonlyMap<string, unknown>;
+  /** Out of the way while an open record needs the whole width. */
+  away?: boolean;
+}) {
   const { current } = usePlayer();
   const rail = useRef<HTMLElement>(null);
   const [here, setHere] = useState<string | null>(null);
@@ -132,6 +139,7 @@ function LetterRail({ letters }: { letters: Map<string, Disc[]> }) {
         ref={rail}
         aria-label="Vai alla lettera"
         className="letter-rail"
+        data-away={away}
         style={{ "--rail-player": current ? "var(--player-h)" : "0px" } as CSSProperties}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
