@@ -20,7 +20,7 @@ import { SpineCutter } from "@/components/shelf/SpineCutter";
 import { useNear } from "@/hooks/use-near";
 import { useSetting } from "@/hooks/use-settings";
 import { hashOf, useSpineArt, useSpineColors } from "@/hooks/use-spine";
-import { countLabel } from "@/lib/music";
+import { factsLabel } from "@/lib/music";
 import { formatDuration } from "@/lib/queue";
 import { cardPicture, vinylPicture } from "@/lib/record-art";
 import { letterRows, sectionId, type SpineShelfOf, type Standing } from "@/lib/shelf";
@@ -222,6 +222,11 @@ function OpenRecord({
             {record.artist}
           </Link>
         )}
+        {record.kind === "album" && (
+          <span className="record-about">
+            {[record.year, factsLabel(tracks)].filter(Boolean).join(" · ")}
+          </span>
+        )}
         {record.kind === "track" && track?.album.trim() && (
           <Link {...page} className="record-artist underline">
             {track.album}
@@ -276,7 +281,7 @@ function OpenRecord({
         <span className="record-facts">
           {record.year}
           {record.year && record.kind === "album" ? " · " : ""}
-          {record.kind === "album" && countLabel(tracks.length)}
+          {record.kind === "album" && factsLabel(tracks)}
         </span>
         {record.kind === "filter" && (
           <button type="button" className="record-pick" onClick={pick}>

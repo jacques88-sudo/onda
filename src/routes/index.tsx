@@ -13,7 +13,7 @@ import { useArtistImages, usePlaylists, usePlays, useTracks } from "@/hooks/use-
 import { useHomeLayout, usePlaylistCovers } from "@/hooks/use-settings";
 import { artistKey } from "@/lib/db";
 import { isApple } from "@/lib/apple";
-import { albumIdOf, albumOf, artistOf, autoPlaylistTracks, countLabel, groupAlbums, groupArtists, type Track } from "@/lib/music";
+import { albumIdOf, albumOf, artistOf, autoPlaylistTracks, countLabel, factsLabel, groupAlbums, groupArtists, type Track } from "@/lib/music";
 import { HOME_SECTIONS, type HomeSectionId } from "@/lib/settings";
 
 export const Route = createFileRoute("/")({
@@ -156,7 +156,7 @@ function Home() {
           artists: (
         <HomeSection key="artists" title={HOME_SECTIONS.artists} more={<Link to="/artists" className={MORE}>Vedi tutto</Link>}>
           <ul className="home-media-row">
-            {artists.slice(0, 12).map(artist => <li key={artist.name}><Link to="/artists/$artist" params={{ artist: artist.name }} className="media-card text-center"><Cover coverId={images[artistKey(artist.name)] ?? artist.coverId} seed={artist.name} round className="w-full" /><p className="mt-3 truncate font-semibold">{artist.name}</p><p className="text-sm text-muted-foreground">{countLabel(artist.tracks.length)}</p></Link></li>)}
+            {artists.slice(0, 12).map(artist => <li key={artist.name}><Link to="/artists/$artist" params={{ artist: artist.name }} className="media-card text-center"><Cover coverId={images[artistKey(artist.name)] ?? artist.coverId} seed={artist.name} round className="w-full" /><p className="mt-3 truncate font-semibold">{artist.name}</p><p className="text-sm text-muted-foreground">{factsLabel(artist.tracks)}</p></Link></li>)}
           </ul>
         </HomeSection>
           ),

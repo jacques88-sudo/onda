@@ -3,7 +3,7 @@ import {
   albumIdOf,
   artistOf,
   compareShelf,
-  countLabel,
+  factsLabel,
   groupAlbums,
   groupArtists,
   letterOf,
@@ -34,6 +34,8 @@ export interface Disc {
   count: number;
   /** The song itself, on the records that are one. */
   track?: Track;
+  /** Of an album: how many songs and how long they last. */
+  facts?: string;
   /** What a filter finds. */
   tracks?: Track[];
 }
@@ -69,7 +71,7 @@ export const standingArtist = (artist: ArtistGroup, photo?: string | null): Stan
   key: `artist:${artist.name}`,
   kind: "artist",
   album: null,
-  name: countLabel(artist.tracks.length),
+  name: factsLabel(artist.tracks),
   artist: artist.name,
   coverId: photo ?? artist.coverId,
   year: null,
@@ -145,12 +147,13 @@ export const albumDisc = (album: AlbumGroup): Disc => ({
   detail: album.artist,
   coverId: album.coverId,
   count: album.tracks.length,
+  facts: factsLabel(album.tracks),
 });
 export const artistDisc = (artist: ArtistGroup, photo?: string | null): Disc => ({
   kind: "artist",
   id: artist.name,
   name: artist.name,
-  detail: countLabel(artist.tracks.length),
+  detail: factsLabel(artist.tracks),
   coverId: photo ?? artist.coverId,
   count: artist.tracks.length,
 });
@@ -168,7 +171,7 @@ const filterDisc = (id: string, name: string, tracks: Track[]): Disc => ({
   kind: "filter",
   id,
   name,
-  detail: countLabel(tracks.length),
+  detail: factsLabel(tracks),
   coverId: tracks.find((track) => track.cover_id)?.cover_id ?? null,
   count: tracks.length,
   tracks,

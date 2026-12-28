@@ -10,7 +10,7 @@ import { usePlayer } from "@/components/player/PlayerProvider";
 import { TrackList } from "@/components/TrackList";
 import { Button } from "@/components/ui/button";
 import { useArtistInfo, useTracks } from "@/hooks/use-library";
-import { artistOf, groupAlbums } from "@/lib/music";
+import { artistOf, factsLabel, groupAlbums, totalDurationLabel } from "@/lib/music";
 
 export const Route = createFileRoute("/artists/$artist")({
   // The chosen album stays in the address, so coming back finds it still chosen.
@@ -123,7 +123,10 @@ function ArtistPage() {
                       seed={album.name}
                       className="w-full rounded-none"
                     />
-                    <span className="album-tile-name">{album.name}</span>
+                    <span className="album-tile-name">
+                      <span className="line-clamp-2">{album.name}</span>
+                      <small>{totalDurationLabel(album.tracks)}</small>
+                    </span>
                   </button>
                 </li>
               ))}
@@ -132,9 +135,14 @@ function ArtistPage() {
 
           <section aria-label={chosen ? `Brani di ${chosen.name}` : "Tutti i brani"}>
             <div className="mb-3 flex min-h-11 items-center gap-2">
-              <h2 className="min-w-0 flex-1 text-lg font-semibold text-balance">
-                {chosen ? chosen.name : "Tutti i brani"}
-              </h2>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-lg font-semibold text-balance">
+                  {chosen ? chosen.name : "Tutti i brani"}
+                </h2>
+                {chosen && (
+                  <p className="text-sm text-muted-foreground">{factsLabel(chosen.tracks)}</p>
+                )}
+              </div>
               {chosen && (
                 <>
                   <Button type="button" variant="ghost" size="sm" onClick={() => choose()}>

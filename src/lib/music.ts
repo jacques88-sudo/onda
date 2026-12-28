@@ -149,11 +149,22 @@ export function groupArtists(tracks: Track[]): ArtistGroup[] {
     .sort((a, b) => compareText(a.name, b.name));
 }
 
-export function totalDurationLabel(tracks: Track[]): string {
-  const minutes = Math.round(tracks.reduce((sum, t) => sum + t.duration_seconds, 0) / 60);
-  if (minutes < 60) return `${minutes} min`;
-  return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+/** How long some songs last together, to the second when they are few: empty when nobody knows. */
+export function totalDurationLabel(tracks: readonly Track[]): string {
+  const seconds = Math.round(tracks.reduce((sum, t) => sum + (t.duration_seconds || 0), 0));
+  if (seconds <= 0) return "";
+  if (seconds < 600) {
+    const [minutes, rest] = [Math.floor(seconds / 60), seconds % 60];
+    return [minutes && `${minutes} min`, rest && `${rest} s`].filter(Boolean).join(" ");
+  }
+  const minutes = Math.round(seconds / 60);
+  const [hours, rest] = [Math.floor(minutes / 60), minutes % 60];
+  return [hours && `${hours} h`, rest && `${rest} min`].filter(Boolean).join(" ");
 }
+
+/** How many songs, and how long they last. */
+export const factsLabel = (tracks: readonly Track[]): string =>
+  [countLabel(tracks.length), totalDurationLabel(tracks)].filter(Boolean).join(" · ");
 
 export function countLabel(n: number): string {
   return n === 1 ? "1 brano" : `${n} brani`;

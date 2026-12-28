@@ -6,13 +6,16 @@ import { Cover } from "@/components/Cover";
 import { EmptyState, ListSkeleton, Page, PageTitle } from "@/components/PageParts";
 import { useArtistImages, useTracks } from "@/hooks/use-library";
 import { artistKey } from "@/lib/db";
-import { countLabel, groupArtists } from "@/lib/music";
+import { factsLabel, groupArtists } from "@/lib/music";
 
 export const Route = createFileRoute("/artists/")({
   head: () => ({
     meta: [
       { title: "Artisti — Onda" },
-      { name: "description", content: "Gli artisti della tua libreria musicale su Onda, con foto e informazioni." },
+      {
+        name: "description",
+        content: "Gli artisti della tua libreria musicale su Onda, con foto e informazioni.",
+      },
       { property: "og:title", content: "Artisti — Onda" },
       { property: "og:description", content: "Sfoglia la tua musica artista per artista." },
       { property: "og:type", content: "website" },
@@ -57,7 +60,7 @@ function Artists() {
                   className="mx-auto w-4/5 shadow-lg transition-transform group-hover:scale-[1.03]"
                 />
                 <p className="mt-3 truncate font-semibold">{artist.name}</p>
-                <p className="text-sm text-muted-foreground">{countLabel(artist.tracks.length)}</p>
+                <p className="text-sm text-muted-foreground">{factsLabel(artist.tracks)}</p>
               </Link>
             </li>
           ))}

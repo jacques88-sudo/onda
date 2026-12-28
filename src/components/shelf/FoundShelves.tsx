@@ -341,7 +341,10 @@ function OpenFolder({
                 className="artist-tile"
               >
                 <Cover coverId={disc.coverId} seed={disc.name} className="artist-tile-art" />
-                <span className="artist-tile-name">{disc.name}</span>
+                <span className="artist-tile-name">
+                  {disc.name}
+                  <small>{disc.facts ?? disc.detail}</small>
+                </span>
               </Link>
             </li>
           ))}

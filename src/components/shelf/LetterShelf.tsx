@@ -16,7 +16,6 @@ import { TrackPlaces } from "@/components/TrackPlaces";
 import { useCoverThumb } from "@/hooks/use-cover-thumb";
 import { useCoverUrl } from "@/hooks/use-library";
 import { useNear } from "@/hooks/use-near";
-import { countLabel } from "@/lib/music";
 import { sectionId, startAt, type Disc } from "@/lib/shelf";
 
 /** A one-letter search can find a thousand songs: the rest are behind "Vedi tutti". */
@@ -273,7 +272,7 @@ export const LetterShelf = memo(function LetterShelf({
         <p aria-hidden className="shelf-plate" data-current={playingDisc === shown.id}>
           <span className="block truncate font-bold">{shown.name}</span>
           <span className="block truncate text-[11.5px] text-muted-foreground">
-            {shown.kind === "album" ? `${shown.detail} · ${countLabel(shown.count)}` : shown.detail}
+            {shown.kind === "album" ? `${shown.detail} · ${shown.facts}` : shown.detail}
           </span>
         </p>
       )}

@@ -426,6 +426,9 @@
 .record-name { position: absolute; left: 12px; top: 4px; right: 56px; height: 78px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
 .record-title { padding-block: 3px; text-align: left; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 230px; overflow: hidden; font: 700 18px/1.1 var(--font-display); letter-spacing: -0.02em; }
 .record-artist { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 26px; font-weight: 600; text-underline-offset: 3px; opacity: 0.88; }
+.record-about { font-size: 12.5px; line-height: 16px; opacity: 0.88; }
+.record-open[data-kind="album"] .record-title { min-height: 24px; padding-block: 1px 0; }
+.record-open[data-kind="album"] .record-artist { line-height: 24px; }
 .record-open[data-kind="track"] .record-title { -webkit-line-clamp: 1; padding-block: 0; line-height: 25px; }
 .record-open[data-kind="track"] .record-artist { line-height: 24px; }
 .record-shut { position: absolute; z-index: 1; right: 2px; top: 2px; display: grid; place-items: center; width: 44px; height: 44px; }
@@ -459,6 +462,7 @@
 .record-facts { display: none; }
 @container (min-width: 500px) {
   .record-name { left: 325px; height: 66px; }
+  .record-about { display: none; }
   .record-title { max-width: none; -webkit-line-clamp: 1; font-size: 22px; line-height: 1.2; }
   .record-set { width: 200px; height: 200px; left: 16px; bottom: 14px; }
   .record-open[data-out="true"] .record-wax { transform: translateX(48%); }
@@ -673,15 +677,17 @@ li:nth-child(4n) > * > .hue-tile { --hue-tile: var(--violet); }
 button.album-tile { width: 100%; text-align: start; transition: opacity 0.2s; }
 .album-tile[aria-pressed="true"] { outline: 3px solid var(--primary); outline-offset: -3px; }
 .album-tiles:has([aria-pressed="true"]) .album-tile[aria-pressed="false"] { opacity: 0.6; }
-.album-tile-name { position: absolute; inset: auto 0 0 0; padding: 28px 10px 9px; color: var(--genre-ink); font-size: 13px; font-weight: 600; line-height: 1.2; max-height: calc(37px + 2.4em); overflow: hidden; background: linear-gradient(transparent, color-mix(in oklab, var(--vinyl) 82%, transparent)); }
+.album-tile-name { position: absolute; inset: auto 0 0 0; padding: 28px 10px 9px; color: var(--genre-ink); font-size: 13px; font-weight: 600; line-height: 1.2; background: linear-gradient(transparent, color-mix(in oklab, var(--vinyl) 82%, transparent)); }
 .radio-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; padding: 12px 20px 12px 14px; margin-bottom: 22px; border: 1px solid var(--border); border-radius: 24px; background: var(--card); }
 .radio-card-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, var(--primary), var(--primary-glow)); color: var(--primary-foreground); }
+.album-tile-name small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 500; }
+.artist-tile-name small { font-size: 12.5px; font-weight: 500; }
 .artist-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .artist-tile { position: relative; display: block; height: 108px; overflow: hidden; border-radius: 18px; border: 1px solid var(--border); }
 .artist-tile .artist-tile-art { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
 .artist-tile .artist-tile-art img { object-position: center 22%; }
 .artist-tile .artist-tile-art svg { display: none; }
-.artist-tile-name { position: absolute; inset: 0; display: grid; place-items: center; padding: 8px 12px; text-align: center; color: var(--genre-ink); font-size: 17px; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; background: color-mix(in oklab, var(--vinyl) 52%, transparent); text-shadow: 0 1px 4px var(--vinyl); }
+.artist-tile-name { position: absolute; inset: 0; display: grid; place-content: center; place-items: center; gap: 4px; padding: 8px 12px; text-align: center; color: var(--genre-ink); font-size: 17px; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; background: color-mix(in oklab, var(--vinyl) 52%, transparent); text-shadow: 0 1px 4px var(--vinyl); }
 @media (min-width: 640px) {
   .artist-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
   .artist-tile { height: 140px; }

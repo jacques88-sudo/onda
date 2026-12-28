@@ -7,7 +7,7 @@ import { usePlayer } from "@/components/player/PlayerProvider";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCoverUrl } from "@/hooks/use-library";
-import { countLabel, totalDurationLabel, type Track } from "@/lib/music";
+import { factsLabel, type Track } from "@/lib/music";
 
 export function Page({ children }: { children: ReactNode }) {
   return (
@@ -113,8 +113,7 @@ export function CollectionHeader({
         <h1 className="mt-1 text-3xl font-bold text-balance sm:text-5xl">{title}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {subtitle ? `${subtitle} · ` : ""}
-          {countLabel(tracks.length)}
-          {tracks.length > 0 ? ` · ${totalDurationLabel(tracks)}` : ""}
+          {factsLabel(tracks)}
         </p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
           <PlayButtons tracks={tracks} />
@@ -203,8 +202,7 @@ export function CollectionHero({
       </h1>
       <p className="relative mt-2 text-sm text-muted-foreground">
         {subtitle ? `${subtitle} · ` : ""}
-        {countLabel(tracks.length)}
-        {tracks.length > 0 ? ` · ${totalDurationLabel(tracks)}` : ""}
+        {factsLabel(tracks)}
       </p>
       <div className="mt-4 flex items-center gap-2">
         <ShuffleButton tracks={tracks} />
