@@ -44,7 +44,17 @@
     { "artist": "Sinéad O'Connor", "title": "Nothing Compares 2 U" },
     { "artist": "Jennifer Lopez", "title": "Qué Hiciste" },
     { "artist": "A Tribe Called Quest", "title": "Can I Kick It?" },
-    { "artist": "Santana", "title": "Oye Como Va" }
+    { "artist": "Santana", "title": "Oye Como Va" },
+    { "artist": "De-Phazz", "title": "The Mambo Craze" },
+    { "artist": "Taylor Swift", "title": "Shake It Off" },
+    { "artist": "Stevie Wonder", "title": "Higher Ground" },
+    { "artist": "Norah Jones", "title": "Sunrise" },
+    { "artist": "Francesco Renga", "title": "Angelo" },
+    { "artist": "Alvaro Soler", "title": "La Cintura" },
+    { "artist": "4 Non Blondes", "title": "What's Up?" },
+    { "artist": "Negramaro", "title": "Ora ti canto il mare" },
+    { "artist": "Soft Cell", "title": "Tainted Love" },
+    { "artist": "+44", "title": "When Your Heart Stops Beating" }
   ],
   "anyway": [
     { "artist": "Tom Jones", "title": "It's Not Unusual", "album": "Along Came Jones" },
