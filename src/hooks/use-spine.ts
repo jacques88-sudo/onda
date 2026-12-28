@@ -2,7 +2,8 @@ import { useEffect, useState, type RefObject } from "react";
 
 import { useCoverUrl, useOnline } from "@/hooks/use-library";
 import { getSetting, setSetting } from "@/lib/db";
-import { UNKNOWN_ARTIST, type AlbumGroup } from "@/lib/music";
+import { UNKNOWN_ARTIST } from "@/lib/music";
+import type { Standing } from "@/lib/shelf";
 import {
   css,
   findLogo,
@@ -129,11 +130,13 @@ function watch(node: Element, tell: (seen: boolean) => void) {
 /** The real spine of a record and the name as its artist draws it, looked for once on screen. */
 export function useSpineArt(
   ref: RefObject<HTMLElement | null>,
-  album: AlbumGroup,
+  record: Standing,
   needed: boolean,
 ): { spine: string | null; logo: Logo | null } {
   const online = useOnline();
-  const { id, artist, name } = album;
+  const { artist, name } = record;
+  // Only an album has a spine of its own; the others carry the name of the artist.
+  const id = record.kind === "album" ? record.album : null;
   const nobody = artist === UNKNOWN_ARTIST || artist === "Artisti vari";
   const [, redraw] = useState(0);
   useEffect(() => {
@@ -145,7 +148,7 @@ export function useSpineArt(
       const wanted = () => seen && online && document.visibilityState === "visible";
       const logo = await findLogo(artist, wanted);
       if (logo) redraw((n) => n + 1);
-      if (await findSpine(id, artist, name, wanted)) redraw((n) => n + 1);
+      if (id && (await findSpine(id, artist, name, wanted))) redraw((n) => n + 1);
     };
     const stop = watch(node, (now) => {
       seen = now;
@@ -160,5 +163,7 @@ export function useSpineArt(
       stop();
     };
   }, [ref, needed, nobody, online, id, artist, name]);
-  return needed ? { spine: keptSpine(id), logo: keptLogo(artist) } : { spine: null, logo: null };
+  return needed
+    ? { spine: id ? keptSpine(id) : null, logo: keptLogo(artist) }
+    : { spine: null, logo: null };
 }

@@ -35,6 +35,57 @@ export interface Disc {
   track?: Track;
 }
 
+/** A record seen from its side: an album, everything of an artist, or a song. */
+export interface Standing {
+  /** Tells it apart from all the others on screen. */
+  key: string;
+  kind: "album" | "artist" | "track";
+  /** Of the album; the one the song is on, for a song. */
+  album: string | null;
+  name: string;
+  artist: string;
+  coverId: string | null;
+  year: number | null;
+  /** What it plays, from the song at `from` on. */
+  tracks: Track[];
+  from: number;
+}
+
+export const standingAlbum = (album: AlbumGroup, key = album.id): Standing => ({
+  key,
+  kind: "album",
+  album: album.id,
+  name: album.name,
+  artist: album.artist,
+  coverId: album.coverId,
+  year: album.year,
+  tracks: album.tracks,
+  from: 0,
+});
+export const standingArtist = (artist: ArtistGroup, photo?: string | null): Standing => ({
+  key: `artist:${artist.name}`,
+  kind: "artist",
+  album: null,
+  name: countLabel(artist.tracks.length),
+  artist: artist.name,
+  coverId: photo ?? artist.coverId,
+  year: null,
+  tracks: artist.tracks,
+  from: 0,
+});
+/** A song goes on with those found after it. */
+export const standingTrack = (track: Track, from: number, found: Track[]): Standing => ({
+  key: `track:${track.id}`,
+  kind: "track",
+  album: albumIdOf(track),
+  name: track.title,
+  artist: artistOf(track),
+  coverId: track.cover_id ?? null,
+  year: track.year ?? null,
+  tracks: found,
+  from,
+});
+
 /** The record a shelf shows in front at first: one with a couple of others on both sides. */
 export const startAt = (total: number) => Math.max(0, Math.min(2, Math.floor((total - 1) / 2)));
 

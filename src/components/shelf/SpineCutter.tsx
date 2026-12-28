@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { useCoverUrl } from "@/hooks/use-library";
-import type { AlbumGroup } from "@/lib/music";
+import type { Standing } from "@/lib/shelf";
 import {
   clearBackground,
   css,
@@ -75,7 +75,7 @@ export function SpineCutter({
   onSave,
   onClose,
 }: {
-  album: AlbumGroup;
+  album: Standing;
   cut: SpineCut | undefined;
   /** Null takes the lettering away. */
   onSave: (cut: SpineCut | null) => void;

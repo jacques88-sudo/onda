@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/PageParts";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import { LetterShelf } from "@/components/shelf/LetterShelf";
 import type { SetSearch } from "@/components/shelf/SearchBar";
+import { SpineRows } from "@/components/shelf/SpineShelves";
 import { TrackList } from "@/components/TrackList";
 import { Button } from "@/components/ui/button";
 import { useArtistImages } from "@/hooks/use-library";
@@ -17,6 +18,9 @@ import {
   albumDisc,
   artistDisc,
   FOLDERS,
+  standingAlbum,
+  standingArtist,
+  standingTrack,
   trackDisc,
   type Disc,
   type Folder,
@@ -33,12 +37,15 @@ export function FoundShelves({
   title,
   search,
   setSearch,
+  spines,
 }: {
   found: Found;
   /** What was looked for, as written on the folders. */
   title: string;
   search: ShelfSearch;
   setSearch: SetSearch;
+  /** What a filter finds stands on its side, as the albums do. */
+  spines: boolean;
 }) {
   const images = useArtistImages();
   const discs = useMemo(() => {
@@ -78,6 +85,16 @@ export function FoundShelves({
         setSearch={setSearch}
       />
     );
+  if (spines)
+    return (
+      <FoundSpines
+        key={title}
+        found={found}
+        images={images}
+        disc={search.disc}
+        setSearch={setSearch}
+      />
+    );
   return (
     <>
       {IDS.map((id) => (
@@ -113,6 +130,58 @@ export function FoundShelves({
         setSearch={setSearch}
       />
     </>
+  );
+}
+
+/** Artists, albums and songs of a filter, each on a shelf of spines. */
+function FoundSpines({
+  found,
+  images,
+  disc,
+  setSearch,
+}: {
+  found: Found;
+  images: Record<string, string | null>;
+  disc: string | undefined;
+  setSearch: SetSearch;
+}) {
+  const { current } = usePlayer();
+  const shelves = useMemo(() => {
+    const of = ({ artists, albums, tracks }: SearchResults) => ({
+      artists: artists.map((a) => standingArtist(a, images[artistKey(a.name)])),
+      albums: albums.map((a) => standingAlbum(a, `album:${a.id}`)),
+      tracks: tracks.map((track, i) => standingTrack(track, i, tracks)),
+    });
+    const all = of(found);
+    // Those with the word in their name can be on the shelves above too: only one opens.
+    const named = Object.values(of(found.named)).flat();
+    return [
+      ...IDS.map((id) => ({
+        id: id as string,
+        title: FOLDERS[id] as string,
+        records: all[id],
+        onAll: () => {
+          window.scrollTo({ top: 0 });
+          setSearch({ folder: id }, true);
+        },
+      })),
+      {
+        id: "named",
+        title: "Nel titolo",
+        records: named.map((record) => ({ ...record, key: `named:${record.key}` })),
+      },
+    ];
+  }, [found, images, setSearch]);
+  const playing = current
+    ? [`artist:${artistOf(current)}`, `album:${albumIdOf(current)}`, `track:${current.id}`]
+    : [];
+  return (
+    <SpineRows
+      shelves={shelves}
+      current={[...playing, ...playing.map((key) => `named:${key}`)]}
+      disc={disc}
+      onTurn={(key) => setSearch({ disc: key ?? undefined })}
+    />
   );
 }
 

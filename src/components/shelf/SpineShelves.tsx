@@ -22,7 +22,7 @@ import { hashOf, useSpineArt, useSpineColors } from "@/hooks/use-spine";
 import { countLabel, LETTERS, type AlbumGroup } from "@/lib/music";
 import { formatDuration } from "@/lib/queue";
 import { cardPicture, vinylPicture } from "@/lib/record-art";
-import { sectionId } from "@/lib/shelf";
+import { sectionId, standingAlbum, type Standing } from "@/lib/shelf";
 import {
   cardFor,
   normalizeCuts,
@@ -34,20 +34,30 @@ import {
 
 /** How wide a spine is: with a drawn name on it, or thin with plain lettering. */
 const WIDE = 24;
-const widthOf = (album: AlbumGroup) =>
-  album.tracks.length > 14 ? 19 : 15 + (hashOf(album.id) % 3);
+const widthOf = ({ kind, key, tracks }: Standing) =>
+  kind === "artist" ? 19 : kind === "album" && tracks.length > 14 ? 19 : 15 + (hashOf(key) % 3);
+/** Songs listed beside an open record: enough to go on, whatever the filter found. */
+const LISTED = 60;
+/** Spines on one shelf: the rest are behind "Vedi tutti". */
+const MOST = 150;
+/** Lettering framed on a cover belongs to the album, not to one of its songs. */
+const cutOf = (record: Standing, cuts: SpineCuts) =>
+  record.kind === "album" && record.album ? cuts[record.album] : undefined;
 const PAD = 10;
+
+const label = ({ kind, name, artist }: Standing) =>
+  kind === "artist" ? `${artist}, ${name}` : `${name}, ${artist}`;
 
 /** A record seen from its side: touched, it turns to show its cover. */
 const Spine = memo(function Spine({
-  album,
+  record,
   width,
   cut,
   playing,
   hidden,
   onOpen,
 }: {
-  album: AlbumGroup;
+  record: Standing;
   width: number;
   cut: SpineCut | undefined;
   playing: boolean;
@@ -56,14 +66,14 @@ const Spine = memo(function Spine({
   onOpen: (id: string) => void;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
-  const plain = useSpineColors(album.coverId, album.id);
-  const art = useSpineArt(ref, album, !cut);
+  const plain = useSpineColors(record.coverId, record.key);
+  const art = useSpineArt(ref, record, !cut);
   const [broken, setBroken] = useState<string | null>(null);
   const spine = art.spine !== broken ? art.spine : null;
   const logo = art.logo && art.logo.src !== broken ? art.logo : null;
   const colors = cut ?? (logo && !spine ? cardFor(plain, logo.dark) : plain);
-  const seed = hashOf(album.id);
-  const year = album.year && <em>{album.year}</em>;
+  const seed = hashOf(record.key);
+  const year = record.year && <em>{record.year}</em>;
   return (
     <button
       ref={ref}
@@ -73,8 +83,8 @@ const Spine = memo(function Spine({
       data-face={seed % 2}
       tabIndex={hidden ? -1 : 0}
       aria-hidden={hidden}
-      aria-label={`Apri ${album.name}, ${album.artist}`}
-      onClick={() => onOpen(album.id)}
+      aria-label={`Apri ${label(record)}`}
+      onClick={() => onOpen(record.key)}
       style={
         {
           "--card": colors.back,
@@ -103,12 +113,12 @@ const Spine = memo(function Spine({
                 thick={Math.min(width - 3, 100 / logo.ratio)}
                 onBroken={() => setBroken(logo.src)}
               />
-              <i>{album.name}</i>
+              <i>{record.name}</i>
             </>
           ) : (
             <>
-              <b>{album.artist}</b>
-              <i>{album.name}</i>
+              <b>{record.artist}</b>
+              <i>{record.name}</i>
             </>
           )}
           {year}
@@ -120,37 +130,42 @@ const Spine = memo(function Spine({
 
 /** The record out of the shelf: its cover standing, the vinyl coming out, its songs. */
 function OpenRecord({
-  album,
+  record,
   width,
   leaving,
   onClose,
   onCut,
 }: {
-  album: AlbumGroup;
+  record: Standing;
   width: number;
   leaving: boolean;
   onClose: () => void;
   onCut: () => void;
 }) {
   const player = usePlayer();
-  const { back } = useSpineColors(album.coverId, album.id);
+  const { back } = useSpineColors(record.coverId, record.key);
   const [out, setOut] = useState(false);
   useEffect(() => {
     const frame = requestAnimationFrame(() => setOut(true));
     return () => cancelAnimationFrame(frame);
   }, []);
+  const { tracks, from } = record;
   const at = player.current
-    ? album.tracks.findIndex((track) => track.id === player.current?.id)
+    ? tracks.findIndex((track, i) => i >= from && track.id === player.current?.id)
     : -1;
   const sounding = at >= 0 && player.playing;
   const play = (index: number) =>
-    index === at ? player.toggle() : player.playTracks(album.tracks, index);
-  const several = album.artist === "Artisti vari";
+    index === at ? player.toggle() : player.playTracks(tracks, index);
+  const several = record.artist === "Artisti vari";
+  const page =
+    record.album === null
+      ? ({ to: "/artists/$artist", params: { artist: record.artist } } as const)
+      : ({ to: "/albums/$album", params: { album: record.album } } as const);
   return (
     <div
       className="record-open"
       role="group"
-      aria-label={`${album.name}, ${album.artist}`}
+      aria-label={label(record)}
       data-out={out && !leaving}
       data-leaving={leaving}
       inert={leaving}
@@ -160,48 +175,44 @@ function OpenRecord({
       }}
     >
       <div className="record-name">
-        <Link to="/albums/$album" params={{ album: album.id }} className="record-title">
-          {album.name}
+        <Link {...page} className="record-title">
+          {record.kind === "artist" ? record.artist : record.name}
         </Link>
-        {several ? (
-          <span className="record-artist">{album.artist}</span>
+        {several || record.kind === "artist" ? (
+          <span className="record-artist">
+            {record.kind === "artist" ? record.name : record.artist}
+          </span>
         ) : (
           <Link
             to="/artists/$artist"
-            params={{ artist: album.artist }}
+            params={{ artist: record.artist }}
             className="record-artist underline"
           >
-            {album.artist}
+            {record.artist}
           </Link>
         )}
       </div>
       <button type="button" className="record-shut" aria-label="Rimetti a posto" onClick={onClose}>
         <X aria-hidden />
       </button>
-      <Link
-        to="/albums/$album"
-        params={{ album: album.id }}
-        className="record-set"
-        tabIndex={-1}
-        aria-hidden
-      >
+      <Link {...page} className="record-set" tabIndex={-1} aria-hidden>
         <span className="record-wax">
           <span className="record-label" data-playing={sounding}>
-            <Cover coverId={album.coverId} seed={album.name} priority round person={false} />
+            <Cover coverId={record.coverId} seed={record.key} priority round person={false} />
           </span>
         </span>
         <span className="record-sleeve">
-          <Cover coverId={album.coverId} seed={album.name} priority className="rounded-[2px]" />
+          <Cover coverId={record.coverId} seed={record.key} priority className="rounded-[2px]" />
         </span>
       </Link>
       <ol className="record-songs">
-        {album.tracks.map((track, i) => (
+        {tracks.slice(from, from + LISTED).map((track, i) => (
           <li key={track.id}>
             <button
               type="button"
-              aria-current={i === at}
+              aria-current={from + i === at}
               onPointerDown={() => player.warm(track)}
-              onClick={() => play(i)}
+              onClick={() => play(from + i)}
             >
               <span>{i + 1}</span>
               <span>{track.title}</span>
@@ -214,23 +225,24 @@ function OpenRecord({
         <button
           type="button"
           className="record-play"
-          aria-label={sounding ? "Pausa" : `Ascolta ${album.name}`}
-          onClick={() => play(Math.max(0, at))}
+          aria-label={sounding ? "Pausa" : `Ascolta ${label(record)}`}
+          onClick={() => play(Math.max(from, at))}
         >
           {sounding ? <Pause aria-hidden /> : <Play aria-hidden />}
         </button>
         <button
           type="button"
           aria-label="Brano successivo"
-          onClick={() => (at >= 0 ? player.next() : play(Math.min(1, album.tracks.length - 1)))}
+          onClick={() => (at >= 0 ? player.next() : play(Math.min(from + 1, tracks.length - 1)))}
         >
           <SkipForward aria-hidden />
         </button>
         <span className="record-facts">
-          {album.year ? `${album.year} · ` : ""}
-          {countLabel(album.tracks.length)}
+          {record.year}
+          {record.year && record.kind === "album" ? " · " : ""}
+          {record.kind === "album" && countLabel(tracks.length)}
         </span>
-        {album.coverId && (
+        {record.kind === "album" && record.coverId && (
           <button type="button" aria-label="Scritta sul dorso" onClick={onCut}>
             <Crop aria-hidden />
           </button>
@@ -243,24 +255,32 @@ function OpenRecord({
 const TIME = 380;
 
 const SpineShelf = memo(function SpineShelf({
-  letter,
-  albums,
+  id,
+  title,
+  records,
+  total,
   open,
-  playingAlbum,
+  playing,
   cuts,
   onOpen,
   onSeen,
   onCut,
+  onAll,
 }: {
-  letter: string;
-  albums: AlbumGroup[];
+  id: string;
+  title: string;
+  records: Standing[];
+  /** How many there are, when not all of them stand here. */
+  total: number;
   open: string | null;
-  playingAlbum: string | null;
+  playing: string | null;
   cuts: SpineCuts;
   onOpen: (id: string | null) => void;
   /** Whether the open record is on screen. */
   onSeen: (seen: boolean) => void;
-  onCut: (album: AlbumGroup) => void;
+  onCut: (record: Standing) => void;
+  /** Opens everything found as a page. */
+  onAll?: (() => void) | undefined;
 }) {
   const section = useRef<HTMLElement>(null);
   const row = useRef<HTMLUListElement>(null);
@@ -286,8 +306,8 @@ const SpineShelf = memo(function SpineShelf({
     setLast(open);
   }
   const widths = useMemo(
-    () => albums.map((album) => (cuts[album.id] ? WIDE : widthOf(album))),
-    [albums, cuts],
+    () => records.map((record) => (cutOf(record, cuts) ? WIDE : widthOf(record))),
+    [records, cuts],
   );
   const before = useRef<string | null>(null);
 
@@ -296,8 +316,8 @@ const SpineShelf = memo(function SpineShelf({
     if (!list || !filled || panel <= 0) return;
     const was = before.current;
     before.current = open;
-    const from = albums.findIndex((album) => album.id === was);
-    const to = albums.findIndex((album) => album.id === open);
+    const from = records.findIndex((record) => record.key === was);
+    const to = records.findIndex((record) => record.key === open);
     const focus = to >= 0 ? to : from;
     const slots = list.children as HTMLCollectionOf<HTMLElement>;
     const slot = slots[focus];
@@ -343,7 +363,7 @@ const SpineShelf = memo(function SpineShelf({
     if (to >= 0 && from !== to)
       section.current?.scrollIntoView({ block: "nearest", behavior: still ? "instant" : "smooth" });
     return () => cancelAnimationFrame(frame);
-  }, [open, filled, panel, room, albums, widths]);
+  }, [open, filled, panel, room, records, widths]);
 
   useEffect(() => {
     const node = row.current;
@@ -361,39 +381,48 @@ const SpineShelf = memo(function SpineShelf({
   return (
     <section
       ref={section}
-      id={sectionId(letter)}
-      data-letter={letter}
+      id={sectionId(id)}
+      data-letter={id}
       data-open={open !== null}
       className="letter-shelf spine-shelf"
     >
       <h2 className="letter-shelf-name">
-        {letter === "0" ? "0-9" : letter} <small>{albums.length}</small>
+        {title} <small>{total}</small>
       </h2>
-      <ul ref={row} className="spine-row" aria-label={`Dischi con ${letter}`}>
+      {onAll && (
+        <button type="button" className="letter-shelf-all" onClick={onAll}>
+          Vedi tutti
+        </button>
+      )}
+      <ul
+        ref={row}
+        className="spine-row"
+        aria-label={title.length === 1 ? `Dischi con ${title}` : title}
+      >
         {filled &&
-          albums.map((album, i) => {
-            const shown = album.id === open || album.id === leaving;
+          records.map((record, i) => {
+            const shown = record.key === open || record.key === leaving;
             return (
               <li
-                key={album.id}
+                key={record.key}
                 className="spine-slot"
-                style={{ width: album.id === open && panel > 0 ? panel : widths[i] }}
+                style={{ width: record.key === open && panel > 0 ? panel : widths[i] }}
               >
                 <Spine
-                  album={album}
+                  record={record}
                   width={widths[i]!}
-                  cut={cuts[album.id]}
-                  playing={album.id === playingAlbum}
-                  hidden={album.id === open}
+                  cut={cutOf(record, cuts)}
+                  playing={record.key === playing}
+                  hidden={record.key === open}
                   onOpen={onOpen}
                 />
                 {shown && panel > 0 && (
                   <OpenRecord
-                    album={album}
+                    record={record}
                     width={panel}
-                    leaving={album.id !== open}
+                    leaving={record.key !== open}
                     onClose={() => onOpen(null)}
-                    onCut={() => onCut(album)}
+                    onCut={() => onCut(record)}
                   />
                 )}
               </li>
@@ -404,7 +433,110 @@ const SpineShelf = memo(function SpineShelf({
   );
 });
 
-/** The albums as they stand in a real shelf, seen from their side, one shelf a letter. */
+export interface SpineShelfOf {
+  id: string;
+  title: string;
+  records: Standing[];
+  /** Opens everything on the shelf as a page. */
+  onAll?: () => void;
+}
+
+/** Shelves of records seen from their side; one at a time is taken out. */
+export function SpineRows({
+  shelves,
+  current,
+  disc,
+  onTurn,
+  onSeen,
+}: {
+  shelves: readonly SpineShelfOf[];
+  /** Keys of the records with the song that is playing. */
+  current: readonly string[];
+  /** The record that is out. */
+  disc: string | undefined;
+  onTurn: (key: string | null) => void;
+  onSeen?: (seen: boolean) => void;
+}) {
+  const [open, setOpen] = useState<string | null>(disc ?? null);
+  const [raw, save] = useSetting(SPINE_CUTS);
+  const cuts = useMemo(() => normalizeCuts(raw), [raw]);
+  const [cutting, setCutting] = useState<Standing | null>(null);
+
+  const latest = useRef({ onTurn, onSeen });
+  useEffect(() => {
+    latest.current = { onTurn, onSeen };
+  });
+  const turn = useCallback((key: string | null) => {
+    setOpen(key);
+    latest.current.onTurn(key);
+  }, []);
+  const see = useCallback((seen: boolean) => latest.current.onSeen?.(seen), []);
+
+  const shown = useMemo(
+    () =>
+      shelves.map((shelf) => ({
+        ...shelf,
+        stand: shelf.onAll ? shelf.records.slice(0, MOST) : shelf.records,
+      })),
+    [shelves],
+  );
+  // Coming back from an album or an artist: show the shelf it was taken from.
+  const placed = useRef(false);
+  useLayoutEffect(() => {
+    if (placed.current) return;
+    placed.current = true;
+    const from = shown.find(({ stand }) => stand.some(({ key }) => key === open));
+    if (from) document.getElementById(sectionId(from.id))?.scrollIntoView({ block: "center" });
+  }, [shown, open]);
+
+  const [pictures] = useState(
+    () => ({ "--grain": cardPicture(), "--vinyl-disc": vinylPicture() }) as CSSProperties,
+  );
+  const cutId = cutting?.album;
+  return (
+    <div className={onSeen && "beside-rail"} style={pictures}>
+      {shown.map(({ id, title, records, stand, onAll }) => {
+        if (stand.length === 0) return null;
+        return (
+          <SpineShelf
+            key={id}
+            id={id}
+            title={title}
+            records={stand}
+            total={records.length}
+            open={stand.find(({ key }) => key === open)?.key ?? null}
+            playing={stand.find(({ key }) => current.includes(key))?.key ?? null}
+            cuts={cuts}
+            onOpen={turn}
+            onSeen={see}
+            onCut={setCutting}
+            onAll={onAll}
+          />
+        );
+      })}
+      <p className="pt-2 pr-4 text-xs text-muted-foreground">
+        Dorsi e nomi degli artisti da{" "}
+        <a href={SPINE_SOURCE} target="_blank" rel="noreferrer" className="underline">
+          TheAudioDB
+        </a>
+      </p>
+      {cutting && cutId && (
+        <SpineCutter
+          album={cutting}
+          cut={cuts[cutId]}
+          onClose={() => setCutting(null)}
+          onSave={(cut) => {
+            const { [cutId]: _, ...others } = cuts;
+            void save(cut ? { ...others, [cutId]: cut } : others);
+            setCutting(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+/** The albums as they stand in a real shelf, one shelf a letter. */
 export function SpineShelves({
   letters,
   playingAlbum,
@@ -414,79 +546,33 @@ export function SpineShelves({
 }) {
   const { disc } = useSearch({ from: "/albums/" });
   const navigate = useNavigate({ from: "/albums/" });
-  const [open, setOpen] = useState<string | null>(disc ?? null);
   const [seen, setSeen] = useState(false);
-  const [raw, save] = useSetting(SPINE_CUTS);
-  const cuts = useMemo(() => normalizeCuts(raw), [raw]);
-  const [cutting, setCutting] = useState<AlbumGroup | null>(null);
-
-  const turn = useCallback(
-    (id: string | null) => {
-      setOpen(id);
-      void navigate({
-        to: ".",
-        search: id === null ? {} : { disc: id },
-        replace: true,
-        resetScroll: false,
-      });
-    },
-    [navigate],
-  );
-
-  // Coming back from an album or an artist: show the shelf it was taken from.
-  const placed = useRef(false);
-  useLayoutEffect(() => {
-    if (placed.current) return;
-    placed.current = true;
-    const from = [...letters].find(([, albums]) => albums.some((album) => album.id === open));
-    if (from) document.getElementById(sectionId(from[0]))?.scrollIntoView({ block: "center" });
-  }, [letters, open]);
-
-  const [pictures] = useState(
-    () => ({ "--grain": cardPicture(), "--vinyl-disc": vinylPicture() }) as CSSProperties,
+  const shelves = useMemo(
+    () =>
+      LETTERS.map((letter) => ({
+        id: letter,
+        title: letter === "0" ? "0-9" : letter,
+        records: (letters.get(letter) ?? []).map((album) => standingAlbum(album)),
+      })),
+    [letters],
   );
   return (
     <>
-      <div className="beside-rail" style={pictures}>
-        {LETTERS.map((letter) => {
-          const albums = letters.get(letter);
-          if (!albums) return null;
-          const has = (id: string | null) =>
-            id !== null && albums.some((album) => album.id === id) ? id : null;
-          return (
-            <SpineShelf
-              key={letter}
-              letter={letter}
-              albums={albums}
-              open={has(open)}
-              playingAlbum={has(playingAlbum)}
-              cuts={cuts}
-              onOpen={turn}
-              onSeen={setSeen}
-              onCut={setCutting}
-            />
-          );
-        })}
-        <p className="pt-2 pr-4 text-xs text-muted-foreground">
-          Dorsi e nomi degli artisti da{" "}
-          <a href={SPINE_SOURCE} target="_blank" rel="noreferrer" className="underline">
-            TheAudioDB
-          </a>
-        </p>
-      </div>
+      <SpineRows
+        shelves={shelves}
+        current={playingAlbum === null ? [] : [playingAlbum]}
+        disc={disc}
+        onSeen={setSeen}
+        onTurn={(key) =>
+          void navigate({
+            to: ".",
+            search: key === null ? {} : { disc: key },
+            replace: true,
+            resetScroll: false,
+          })
+        }
+      />
       <LetterRail letters={letters} away={seen} />
-      {cutting && (
-        <SpineCutter
-          album={cutting}
-          cut={cuts[cutting.id]}
-          onClose={() => setCutting(null)}
-          onSave={(cut) => {
-            const { [cutting.id]: _, ...others } = cuts;
-            void save(cut ? { ...others, [cutting.id]: cut } : others);
-            setCutting(null);
-          }}
-        />
-      )}
     </>
   );
 }

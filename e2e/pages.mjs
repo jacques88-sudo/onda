@@ -27,7 +27,11 @@ const PAGES = [
   ["scaffale", "/albums"],
   ["scaffale-disco", `/albums?disc=${album}`],
   ["scaffale-scritta", `/albums?disc=${album}`, tap(/^scritta sul dorso/i)],
+  ["scaffale-filtro", "/albums?genre=Rock"],
+  ["scaffale-filtro-disco", "/albums?genre=Rock", (page) => page.locator(".spine").first().click()],
+  // The choice is remembered: from here on the covers are in front.
   ["scaffale-copertine", "/albums", tap(/^copertine/i)],
+  ["scaffale-filtro-copertine", "/albums?genre=Rock"],
   ["scaffale-ricerca", "/albums?q=luna"],
   ["album", `/albums/${album}`],
   ["artisti", "/artists"],

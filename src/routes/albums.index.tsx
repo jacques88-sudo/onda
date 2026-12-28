@@ -82,7 +82,8 @@ function ShelfPage() {
   const byArtist = view === "artists";
   /** Albums stand side by side as in a real shelf, or face the room one at a time. */
   const [faces, setFaces, facesReady] = useSetting("shelf-view");
-  const spines = !byArtist && faces !== "covers";
+  const onSide = faces !== "covers";
+  const spines = !byArtist && onSide;
 
   const { q, genre, decade, year, liked, length, browse } = search;
   const found = useMemo(
@@ -148,20 +149,21 @@ function ShelfPage() {
           <h1 className="text-3xl font-bold">Scaffale</h1>
           {browsing && <p className="text-sm text-muted-foreground">{counted}</p>}
         </div>
-        {browsing && !byArtist && discs.length > 0 && (
-          <Choice
-            label="Come vedere gli album"
-            value={spines ? "spines" : "covers"}
-            options={[
-              ["spines", "Dorsi", LibraryBig],
-              ["covers", "Copertine", GalleryHorizontal],
-            ]}
-            onChange={(next) => {
-              void navigate({ to: ".", search: {}, replace: true });
-              void setFaces(next);
-            }}
-          />
-        )}
+        {((browsing && !byArtist) || (found?.folders && !search.folder && !browse)) &&
+          discs.length > 0 && (
+            <Choice
+              label="Come vedere i dischi"
+              value={onSide ? "spines" : "covers"}
+              options={[
+                ["spines", "Dorsi", LibraryBig],
+                ["covers", "Copertine", GalleryHorizontal],
+              ]}
+              onChange={(next) => {
+                setSearch({ disc: undefined });
+                void setFaces(next);
+              }}
+            />
+          )}
       </div>
       {tracks.length > 0 && <SearchBar search={search} setSearch={setSearch} rail={browsing} />}
       {found && !browse && (
@@ -201,7 +203,13 @@ function ShelfPage() {
       ) : browse ? (
         <FilterList tracks={tracks} search={search} setSearch={setSearch} />
       ) : found ? (
-        <FoundShelves found={found} title={title} search={search} setSearch={setSearch} />
+        <FoundShelves
+          found={found}
+          title={title}
+          search={search}
+          setSearch={setSearch}
+          spines={onSide}
+        />
       ) : spines ? (
         <SpineShelves letters={albums} playingAlbum={playing} />
       ) : (
