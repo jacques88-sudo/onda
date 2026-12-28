@@ -18,5 +18,11 @@ function extensionOf(name: string): string {
 }
 
 export const hasAudioName = (name: string) => extensionOf(name) in MIME_BY_EXT;
+/**
+ * What computers leave on a disk for themselves: the "._song.mp3" of a Mac, which is not a song,
+ * and the bin of Windows, full of songs already thrown away.
+ */
+export const isLeftover = (name: string) =>
+  name.startsWith(".") || /^(\$recycle\.bin|system volume information)$/i.test(name);
 /** What kind of sound a file holds, from its name. */
 export const mimeOf = (name: string) => MIME_BY_EXT[extensionOf(name)] ?? "audio/mpeg";

@@ -7,6 +7,10 @@ export function isApple(): boolean {
   );
 }
 
+/** A real Mac, where the browser needs the leave of the system to read a disk. */
+export const isMac = (): boolean =>
+  typeof navigator !== "undefined" && navigator.userAgent.includes("Macintosh") && !isApple();
+
 /** True when Onda was opened from its own icon and not inside the browser. */
 export function isInstalled(): boolean {
   if ((navigator as { standalone?: boolean }).standalone === true) return true;

@@ -1,4 +1,4 @@
-import { hasAudioName, mimeOf } from "@/lib/audio-types";
+import { hasAudioName, isLeftover, mimeOf } from "@/lib/audio-types";
 import { addTrack, putCover, type FileInfo, type Track } from "@/lib/db";
 import type { duplicateIndex } from "@/lib/music";
 import { playableUrl } from "@/lib/native";
@@ -14,6 +14,8 @@ function titleFromFilename(name: string): string {
 }
 
 export function isAudioFile(file: File): boolean {
+  const path = file.webkitRelativePath || file.name;
+  if (path.split("/").some(isLeftover)) return false;
   return file.type.startsWith("audio/") || hasAudioName(file.name);
 }
 

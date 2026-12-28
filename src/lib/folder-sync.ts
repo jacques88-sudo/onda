@@ -1,6 +1,6 @@
 import { addFolderTrack, getStoredFile, linkTrackToFile, listTracks, type Track } from "@/lib/db";
 import { getHidden, rememberFiles, type FsDir, type FsFile } from "@/lib/folder";
-import { hasAudioName } from "@/lib/audio-types";
+import { hasAudioName, isLeftover } from "@/lib/audio-types";
 import { newTrack, readAudioFile, saveCover, type ReadTrack } from "@/lib/import";
 import { duplicateIndex } from "@/lib/music";
 
@@ -13,6 +13,8 @@ export interface Walk {
   files: FolderFile[];
   /** Files and subfolders that could not be opened. */
   unreadable: number;
+  /** True when there is nothing at all inside, not even other files. */
+  empty: boolean;
 }
 
 /** How many files are opened at the same time. */
@@ -38,10 +40,17 @@ export async function walkFolder(root: FsDir, atOnce = AT_ONCE): Promise<Walk> {
   const found: { path: string; handle: FsFile }[] = [];
   const files: FolderFile[] = [];
   let unreadable = 0;
+  let empty = true;
   const list = async (dir: FsDir, prefix: string): Promise<void> => {
     try {
       for await (const handle of dir.values()) {
-        if (handle.name.startsWith(".")) continue;
+        // A name the computer cannot read comes out empty, and a folder like that holds itself.
+        if (!handle.name) {
+          unreadable++;
+          continue;
+        }
+        if (isLeftover(handle.name)) continue;
+        empty = false;
         const path = prefix + handle.name;
         if (handle.kind === "directory") await list(handle, `${path}/`);
         else if (hasAudioName(handle.name)) found.push({ path, handle });
@@ -64,7 +73,7 @@ export async function walkFolder(root: FsDir, atOnce = AT_ONCE): Promise<Walk> {
     atOnce,
   );
   files.sort((a, b) => a.path.localeCompare(b.path, "it", { numeric: true }));
-  return { files, unreadable };
+  return { files, unreadable, empty };
 }
 
 export interface SyncReport {
@@ -77,6 +86,7 @@ export interface SyncReport {
   linked: number;
   /** Files that could not be read: they are tried again next time. */
   unreadable: number;
+  empty: boolean;
   /** Tracks whose file is gone. Empty when the look at the folder was not complete. */
   missing: Track[];
 }
@@ -108,7 +118,8 @@ export async function syncFolder(
   const tracks = await listTracks();
   const byPath = new Map(tracks.flatMap((t) => (t.path === undefined ? [] : [[t.path, t]])));
   const present = new Set(walk.files.map((f) => f.path));
-  const complete = walk.unreadable === 0;
+  // An empty folder is what is left in the place of a disk that was taken away.
+  const complete = walk.unreadable === 0 && !walk.empty;
   /** Tracks without a file: a "new" file may be one of these after a move. */
   const lost = new Set(
     complete ? tracks.filter((t) => t.path !== undefined && !present.has(t.path)) : [],
@@ -123,6 +134,7 @@ export async function syncFolder(
     moved: 0,
     linked: 0,
     unreadable: walk.unreadable,
+    empty: walk.empty,
     missing: [],
   };
 

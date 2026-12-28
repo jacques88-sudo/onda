@@ -1,7 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { FolderOpen } from "lucide-react";
+import { FolderOpen, FolderX } from "lucide-react";
 import { useEffect, useRef } from "react";
 
+import { ImportButton } from "@/components/ImportButton";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,12 +13,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import { useFolder } from "@/lib/folder";
 import {
   importRunning,
   keepMissing,
   removeMissing,
   runFolderSync,
+  useFolderProblem,
   useImportBusy,
   useMissingTracks,
 } from "@/lib/import-run";
@@ -40,6 +43,7 @@ export function FolderSync() {
   const { locked } = useFolder();
   const busy = useImportBusy();
   const missing = useMissingTracks();
+  const problem = useFolderProblem();
 
   useEffect(() => {
     let news = false;
@@ -99,6 +103,36 @@ export function FolderSync() {
               ? "Tocca qui per far leggere a Onda la tua musica"
               : "Tocca qui per riaprire la cartella della musica"}
           </button>
+        </div>
+      )}
+      {problem && !locked && (
+        <div className="mx-auto w-full max-w-5xl px-4 pt-4 sm:px-8">
+          <section
+            role="alert"
+            aria-label={problem.title}
+            className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-2xl bg-accent p-4 text-sm"
+          >
+            <FolderX aria-hidden className="size-5 text-primary" />
+            <div>
+              <p className="font-semibold">{problem.title}</p>
+              <p className="mt-1 text-pretty">{problem.text}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  className="rounded-full"
+                  disabled={busy}
+                  onClick={() => void runFolderSync(queryClient)}
+                >
+                  Riprova
+                </Button>
+                <ImportButton
+                  label="Scegli la musica"
+                  variant="secondary"
+                  className="rounded-full"
+                />
+              </div>
+            </div>
+          </section>
         </div>
       )}
       <AlertDialog open={missing.length > 0} onOpenChange={(open) => !open && keepMissing()}>

@@ -7,7 +7,9 @@ import { folderAllowed, getFolder } from "@/lib/folder";
 import { shouldAskBeforeRemoving, syncFolder } from "@/lib/folder-sync";
 import { importTrack, ImportError } from "@/lib/import";
 import { note } from "@/lib/diary";
+import { isMac } from "@/lib/apple";
 import { countLabel, duplicateIndex } from "@/lib/music";
+import { isNative } from "@/lib/native";
 
 let busy = false;
 const listeners = new Set<() => void>();
@@ -111,6 +113,56 @@ export async function removeMissing(queryClient: QueryClient): Promise<void> {
   }
 }
 
+/** Why the folder gives no music: it stays on the page until a look at the folder goes well. */
+export interface FolderProblem {
+  title: string;
+  text: string;
+}
+let problem: FolderProblem | null = null;
+function setProblem(next: FolderProblem | null) {
+  if (next?.title === problem?.title && next?.text === problem?.text) return;
+  problem = next;
+  listeners.forEach((listener) => listener());
+}
+export const useFolderProblem = () => useSyncExternalStore(subscribe, () => problem);
+
+export type FolderFailure = "denied" | "gone" | "empty" | "silent";
+export function explainFailure(why: FolderFailure, name: string): FolderProblem {
+  switch (why) {
+    case "gone":
+      return {
+        title: `Non trovo la cartella «${name}»`,
+        text: "Se è su un disco esterno, controlla che sia collegato e acceso, poi tocca Riprova. Se l'hai spostata, sceglila di nuovo.",
+      };
+    case "empty":
+      return {
+        title: `La cartella «${name}» risulta vuota`,
+        text: "Se è su un disco esterno, controlla che sia collegato, poi tocca Riprova. Altrimenti scegli la cartella che contiene la musica.",
+      };
+    case "silent":
+      return {
+        title: `In «${name}» non ho trovato musica`,
+        text: "Ho guardato anche nelle sottocartelle. Scegli la cartella che contiene i tuoi brani.",
+      };
+    case "denied":
+      return {
+        title: isMac()
+          ? "Il Mac non lascia leggere la musica al browser"
+          : `Non ho il permesso di leggere «${name}»`,
+        text: isMac()
+          ? "Apri Impostazioni di Sistema, poi Privacy e sicurezza, poi File e cartelle. Sotto il nome del browser accendi Volumi rimovibili. Poi chiudi del tutto il browser con Cmd+Q, riaprilo e tocca Riprova."
+          : "Controlla i permessi della cartella su questo computer, poi tocca Riprova.",
+      };
+  }
+}
+/** What the browser says when it cannot open a folder. */
+const failureOf = (error: unknown): FolderFailure | null =>
+  !(error instanceof DOMException) || error.name === "QuotaExceededError"
+    ? null
+    : error.name === "NotFoundError"
+      ? "gone"
+      : "denied";
+
 /** The last check written in the diary: the same again would only take room. */
 let noted = "";
 
@@ -150,6 +202,15 @@ export async function runFolderSync(queryClient: QueryClient, quiet = false): Pr
       },
       quiet,
     );
+    const why: FolderFailure | null =
+      report.found > 0 || isNative
+        ? null
+        : report.unreadable > 0
+          ? "denied"
+          : report.empty
+            ? "empty"
+            : "silent";
+    setProblem(why && explainFailure(why, dir.name));
     const total = (await listTracks()).filter((t) => t.path !== undefined).length;
     let removed = 0;
     if (report.missing.length > 0) {
@@ -170,7 +231,10 @@ export async function runFolderSync(queryClient: QueryClient, quiet = false): Pr
     const about = `cartella: ${report.found} file, non letti ${report.unreadable}${parts.length > 0 ? `, ${parts.join(", ")}` : ""}`;
     if (about !== noted) note(about);
     noted = about;
-    if (report.unreadable > 0) {
+    if (why) {
+      // The page itself says what happened.
+      if (id !== undefined) toast.dismiss(id);
+    } else if (report.unreadable > 0) {
       toast.warning("Cartella letta solo in parte", {
         ...options,
         description: `Non sono riuscito ad aprire ${report.unreadable} tra file e cartelle: non ho tolto nulla. ${parts.join(" · ")}`,
@@ -193,7 +257,11 @@ export async function runFolderSync(queryClient: QueryClient, quiet = false): Pr
   } catch (error) {
     note(`cartella non letta: ${String(error)}`);
     const full = error instanceof DOMException && error.name === "QuotaExceededError";
-    if (id !== undefined || full) {
+    const why = isNative ? null : failureOf(error);
+    if (why) {
+      setProblem(explainFailure(why, dir.name));
+      if (id !== undefined) toast.dismiss(id);
+    } else if (id !== undefined || full) {
       toast.error(full ? "Spazio sul dispositivo esaurito" : "Non riesco a leggere la cartella", {
         ...(id === undefined ? {} : { id }),
         description: full

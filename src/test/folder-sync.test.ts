@@ -217,4 +217,26 @@ describe("cartella della musica", () => {
     forgetFiles();
     await expect(getTrackFile(id)).rejects.toBeInstanceOf(FileMissingError);
   });
+
+  it("lascia stare quello che i computer tengono per sé sul disco", async () => {
+    const dir = folderOf(
+      new Map([
+        ["Italiani/Nicolò/uno.mp3", song("Uno")],
+        ["Italiani/Nicolò/._uno.mp3", song("Ombra")],
+        ["$RECYCLE.BIN/S-1/$R1.mp3", song("Buttato")],
+        [".Trashes/501/due.mp3", song("Buttato anche lui")],
+      ]),
+    );
+    expect(await syncFolder(dir)).toMatchObject({ found: 1, added: 1, unreadable: 0 });
+    expect(await titles()).toEqual(["Uno"]);
+  });
+
+  it("non toglie i brani quando il disco non c'è e al suo posto resta una cartella vuota", async () => {
+    await syncFolder(folderOf(new Map([["uno.mp3", song("Uno")]])));
+    expect(await syncFolder(folderOf(new Map()))).toMatchObject({ empty: true, missing: [] });
+    expect(await syncFolder(folderOf(new Map([["foto.jpg", song("x")]])))).toMatchObject({
+      empty: false,
+      missing: [{ title: "Uno" }],
+    });
+  });
 });
