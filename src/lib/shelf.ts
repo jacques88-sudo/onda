@@ -31,6 +31,8 @@ export interface Disc {
   detail: string;
   coverId: string | null;
   count: number;
+  /** The song itself, on the records that are one. */
+  track?: Track;
 }
 
 /** The record a shelf shows in front at first: one with a couple of others on both sides. */
@@ -59,6 +61,7 @@ export const trackDisc = (track: Track): Disc => ({
   detail: artistOf(track),
   coverId: track.cover_id ?? null,
   count: 1,
+  track,
 });
 
 const filterDisc = (id: string, name: string, tracks: Track[]): Disc => ({

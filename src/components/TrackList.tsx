@@ -1,5 +1,7 @@
+import { useNavigate } from "@tanstack/react-router";
 import {
   CheckCheck,
+  Disc3,
   Heart,
   ImageDown,
   ListEnd,
@@ -7,6 +9,7 @@ import {
   ListPlus,
   ListStart,
   ListX,
+  MicVocal,
   MoreVertical,
   Pencil,
   Plus,
@@ -98,6 +101,8 @@ interface RowActions {
   remove: (track: Track) => void;
   select: (track: Track) => void;
   takeOut: (track: Track) => void;
+  openArtist: (track: Track) => void;
+  openAlbum: (track: Track) => void;
 }
 
 const TrackRow = memo(function TrackRow({
@@ -235,6 +240,16 @@ const TrackRow = memo(function TrackRow({
               {track.liked ? "Togli dai preferiti" : "Aggiungi ai preferiti"}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
+            {(numbered || !cards) && (
+              <DropdownMenuItem onSelect={() => does.current.openArtist(track)}>
+                <MicVocal /> Vai all'artista
+              </DropdownMenuItem>
+            )}
+            {!numbered && track.album.trim() && (
+              <DropdownMenuItem onSelect={() => does.current.openAlbum(track)}>
+                <Disc3 /> Vai all'album
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onSelect={() => does.current.edit(track)}>
               <Pencil /> Modifica informazioni
             </DropdownMenuItem>
@@ -277,6 +292,7 @@ export function TrackList({
   const { tracks: library } = useTracks();
   const [editing, setEditing] = useState<Track | null>(null);
   const [deleting, setDeleting] = useState<Track | null>(null);
+  const navigate = useNavigate();
   const [newPlaylistFor, setNewPlaylistFor] = useState<Track | null>(null);
   /** Ids ticked for a change to several tracks at once; null outside that mode. */
   const [selected, setSelected] = useState<Set<string> | null>(null);
@@ -323,6 +339,10 @@ export function TrackList({
       if (playlistId) void actions.removeFromPlaylist(playlistId, track.id);
       else onExclude?.(track);
     },
+    openArtist: (track) =>
+      void navigate({ to: "/artists/$artist", params: { artist: artistOf(track) } }),
+    openAlbum: (track) =>
+      void navigate({ to: "/albums/$album", params: { album: albumIdOf(track) } }),
   };
 
   const toggleSelected = (id: string) =>

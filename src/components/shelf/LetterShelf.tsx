@@ -12,6 +12,7 @@ import {
 } from "react";
 
 import { hueOf } from "@/components/Cover";
+import { TrackPlaces } from "@/components/TrackPlaces";
 import { useCoverThumb } from "@/hooks/use-cover-thumb";
 import { useCoverUrl } from "@/hooks/use-library";
 import { countLabel } from "@/lib/music";
@@ -293,6 +294,9 @@ export const LetterShelf = memo(function LetterShelf({
             {shown.kind === "album" ? `${shown.detail} · ${countLabel(shown.count)}` : shown.detail}
           </span>
         </p>
+      )}
+      {shown?.track && (
+        <TrackPlaces track={shown.track} onLeave={tell} className="justify-center px-4 pt-1 pb-4" />
       )}
     </section>
   );

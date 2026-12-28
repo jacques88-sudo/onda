@@ -52,6 +52,7 @@ import { LyricsPanel } from "@/components/player/LyricsPanel";
 import { usePlayer, useProgress } from "@/components/player/PlayerProvider";
 import type { PlayerSheet } from "@/components/player/sheet";
 import { SoundControls } from "@/components/SoundControls";
+import { TrackPlaces } from "@/components/TrackPlaces";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -641,19 +642,9 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
           >
             <ChevronDown className="size-6!" />
           </Button>
-          {showQueue ? (
-            <p className="truncate text-center text-sm font-medium text-foreground/85">Coda</p>
-          ) : (
-            <Link
-              to="/albums/$album"
-              params={{ album: albumIdOf(current) }}
-              onClick={onClose}
-              aria-label={`Apri l'album ${albumOf(current)}`}
-              className="truncate rounded text-center text-sm font-medium text-foreground/85 underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {albumOf(current)}
-            </Link>
-          )}
+          <p className="truncate text-center text-sm font-medium text-foreground/85">
+            {showQueue ? "Coda" : "In riproduzione"}
+          </p>
           <Button
             type="button"
             variant="ghost"
@@ -679,15 +670,7 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <div className="min-w-0">
               <h2 className="truncate text-2xl font-bold">{current.title}</h2>
-              <Link
-                to="/artists/$artist"
-                params={{ artist: artistOf(current) }}
-                onClick={onClose}
-                aria-label={`Apri l'artista ${artistOf(current)}`}
-                className="block truncate rounded text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {artistOf(current)}
-              </Link>
+              <TrackPlaces track={current} onLeave={onClose} className="mt-1.5" />
             </div>
             <Button
               type="button"

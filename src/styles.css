@@ -353,6 +353,15 @@
   text-align: center; font-size: 14.5px; line-height: 17px; pointer-events: none; background: var(--background); box-shadow: 0 0 8px 5px var(--background);
 }
 .shelf-plate[data-current="true"] { color: var(--primary); }
+/* The artist and the album of a song, side by side and wide enough for a finger. */
+.track-places { display: flex; gap: 8px; min-width: 0; }
+.track-place {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 60%; height: 36px; padding-inline: 12px; border-radius: 999px;
+  font-size: 13px; font-weight: 500; color: var(--foreground); background: color-mix(in oklab, var(--foreground) 11%, transparent);
+}
+.track-place:active { background: color-mix(in oklab, var(--foreground) 20%, transparent); }
+.track-place:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.track-place svg { flex: none; width: 15px; height: 15px; opacity: 0.8; }
 .sleeve-art { display: block; overflow: hidden; background: var(--sleeve-blank); }
 .sleeve-plain { display: grid; place-items: center; padding: 8px; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.15; color: var(--genre-ink); background: linear-gradient(135deg, oklch(0.5 0.1 var(--hue)), oklch(0.32 0.07 var(--hue))); }
 .sleeve-plain > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; }
