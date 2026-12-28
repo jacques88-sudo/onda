@@ -54,7 +54,9 @@
     { "artist": "4 Non Blondes", "title": "What's Up?" },
     { "artist": "Negramaro", "title": "Ora ti canto il mare" },
     { "artist": "Soft Cell", "title": "Tainted Love" },
-    { "artist": "+44", "title": "When Your Heart Stops Beating" }
+    { "artist": "+44", "title": "When Your Heart Stops Beating" },
+    { "artist": "Tracy Chapman", "title": "Fast Car" },
+    { "artist": "Beenie Man", "title": "Diwali riddim" }
   ],
   "anyway": [
     { "artist": "Tom Jones", "title": "It's Not Unusual", "album": "Along Came Jones" },
