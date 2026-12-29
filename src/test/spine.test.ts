@@ -8,6 +8,7 @@ import {
   normalizeCuts,
   pickColors,
   plainInk,
+  printedSpine,
   readBackground,
   readLogo,
   readSpine,
@@ -95,6 +96,24 @@ describe("Names and spines found online", () => {
     expect(
       readLogo({ artists: [{ strArtist: "東京", strArtistLogo: "https://x.org/a.png" }] }, "大阪"),
     ).toBeNull();
+  });
+  it("leaves out a namesake from another country for an Italian artist", () => {
+    const from = (strCountry: string | null, strCountryCode: string | null) => ({
+      artists: [
+        { strArtist: "MEG", strArtistLogo: "https://x.org/meg.png", strCountry, strCountryCode },
+      ],
+    });
+    const url = "https://x.org/meg.png";
+    expect(readLogo(from("Hiroshima, Japan", "JP"), "Meg", true)).toBeNull();
+    expect(readLogo(from("Madrid, Spain", ""), "Meg", true)).toBeNull();
+    expect(readLogo(from("Hiroshima, Japan", "JP"), "Meg")).toBe(url);
+    expect(readLogo(from("Molfetta, BA", "IT"), "Meg", true)).toBe(url);
+    expect(readLogo(from(" Siena, Italy", null), "Meg", true)).toBe(url);
+    expect(readLogo(from(null, null), "Meg", true)).toBe(url);
+  });
+  it("knows a sleeve seen by the listener", () => {
+    expect(printedSpine("Meg", "Psychodelice")).not.toBeNull();
+    expect(printedSpine("Meg", "Maria")).toBeNull();
   });
   it("takes a spine only for the very same record", () => {
     const album = [

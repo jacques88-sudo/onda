@@ -219,8 +219,21 @@ const isWeb = (url: string) => url.startsWith("https://");
 /** The same name; one in another alphabet leaves nothing to compare, and is never the same. */
 const same = (a: string, b: string) => norm(a) !== "" && norm(a) === norm(b);
 
-export function readLogo(answer: unknown, artist: string): string | null {
-  const found = rows(answer, "artists").find((a) => same(str(a["strArtist"]), artist));
+/** False only when it is said to be from somewhere else. */
+function maybeItalian(artist: Record<string, unknown>): boolean {
+  const code = str(artist["strCountryCode"]).trim();
+  const country = str(artist["strCountry"]).trim();
+  return (!code && !country) || code.toUpperCase() === "IT" || /\bital(y|ia)\b/i.test(country);
+}
+
+/**
+ * The name as this artist draws it. Many share one: for an artist kept with the Italian ones,
+ * somebody from another country is a namesake.
+ */
+export function readLogo(answer: unknown, artist: string, italian = false): string | null {
+  const found = rows(answer, "artists").find(
+    (a) => same(str(a["strArtist"]), artist) && (!italian || maybeItalian(a)),
+  );
   const url = str(found?.["strArtistLogo"]);
   return isWeb(url) ? url : null;
 }
@@ -337,27 +350,37 @@ async function trimLogo(blob: Blob, url: string): Promise<Logo> {
 interface Kept<T> {
   at: number;
   found: T | null;
+  /** Told from the namesakes of other countries. */
+  checked?: boolean;
 }
 /** After this long, what was not there is looked for again. */
 const AGAIN = 60 * 86_400_000;
 const known = new Map<string, Kept<unknown>>();
+
+async function recall<T>(key: string): Promise<Kept<T> | undefined> {
+  const here = (known.get(key) ?? (await getSetting(key))) as Kept<T> | undefined;
+  if (here && !known.has(key)) known.set(key, here);
+  return known.get(key) as Kept<T> | undefined;
+}
 
 /** Reads what is kept on the device, or asks for it once and keeps the answer, even a no. */
 async function keep<T>(
   key: string,
   wanted: () => boolean,
   find: (wanted: () => boolean) => Promise<{ found: T | null } | null>,
+  /** What was found before may be of a namesake: look once more. */
+  check = false,
 ): Promise<T | null> {
-  const here = (known.get(key) ?? (await getSetting(key))) as Kept<T> | undefined;
+  const here = await recall<T>(key);
   if (here) {
-    known.set(key, here);
-    if (here.found || Date.now() - here.at < AGAIN) return here.found;
+    const good = here.found ? !check || here.checked : Date.now() - here.at < AGAIN;
+    if (good) return here.found;
   }
-  if (!wanted()) return null;
+  if (!wanted()) return here?.found ?? null;
   // Another record of the same artist may have had the answer while this one waited.
   const answer = await find(() => wanted() && known.get(key) === here);
   if (!answer) return kept<T>(key);
-  const now: Kept<T> = { at: Date.now(), found: answer.found };
+  const now: Kept<T> = { at: Date.now(), found: answer.found, ...(check && { checked: true }) };
   known.set(key, now);
   await setSetting(key, now);
   return now.found;
@@ -369,16 +392,43 @@ const spineKey = (album: string) => `spine-album:${album}`;
 export const keptLogo = (artist: string) => kept<Logo>(logoKey(artist));
 export const keptSpine = (album: string) => kept<string>(spineKey(album));
 
-export const findLogo = (artist: string, wanted: () => boolean): Promise<Logo | null> =>
-  keep(logoKey(artist), wanted, (needed) =>
-    ask(`search.php?s=${encodeURIComponent(artist)}`, true, needed, async (answer) => {
-      const url = readLogo(answer, artist);
-      if (!url) return null;
-      // Where its site does not let it be read, it can still be shown from there.
-      const blob = await getImage(url).catch(() => null);
-      return blob ? trimLogo(blob, url) : { src: url, ratio: SHEET, dark: true };
-    }),
+/** The logo kept on the device, to show while it is checked. */
+export const recallLogo = async (artist: string): Promise<Logo | null> =>
+  (await recall<Logo>(logoKey(artist)))?.found ?? null;
+
+export const findLogo = (
+  artist: string,
+  italian: boolean,
+  wanted: () => boolean,
+): Promise<Logo | null> =>
+  keep(
+    logoKey(artist),
+    wanted,
+    (needed) =>
+      ask(`search.php?s=${encodeURIComponent(artist)}`, true, needed, async (answer) => {
+        const url = readLogo(answer, artist, italian);
+        if (!url) return null;
+        const before = keptLogo(artist);
+        if (before) return before;
+        // Where its site does not let it be read, it can still be shown from there.
+        const blob = await getImage(url).catch(() => null);
+        return blob ? trimLogo(blob, url) : { src: url, ratio: SHEET, dark: true };
+      }),
+    italian,
   );
+
+/* ---------- spines known by sight ---------- */
+
+/** How a sleeve is printed: its card, and the inks of the artist and of the title. */
+export interface PrintedSpine extends SpineColors {
+  title: string;
+}
+/** Records the listener has shown, which neither the cover nor the web tells rightly. */
+const PRINTED: Record<string, PrintedSpine> = {
+  "meg|psychodelice": { back: "rgb(246 244 245)", ink: "rgb(26 24 26)", title: "rgb(232 52 140)" },
+};
+export const printedSpine = (artist: string, album: string): PrintedSpine | null =>
+  PRINTED[`${norm(artist)}|${norm(album)}`] ?? null;
 
 export const findSpine = (
   id: string,

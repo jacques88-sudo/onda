@@ -3,7 +3,7 @@ import { useEffect, useState, type RefObject } from "react";
 import { useCoverUrl, useOnline } from "@/hooks/use-library";
 import { getSetting, setSetting } from "@/lib/db";
 import { UNKNOWN_ARTIST } from "@/lib/music";
-import type { Standing } from "@/lib/shelf";
+import { isFiledItalian, type Standing } from "@/lib/shelf";
 import {
   css,
   findLogo,
@@ -12,6 +12,7 @@ import {
   keptSpine,
   pickColors,
   plainInk,
+  recallLogo,
   type Logo,
   type SpineColors,
 } from "@/lib/spine";
@@ -138,6 +139,7 @@ export function useSpineArt(
   // Only an album has a spine of its own; the others carry the name of the artist.
   const id = record.kind === "album" ? record.album : null;
   const nobody = record.kind === "filter" || artist === UNKNOWN_ARTIST || artist === "Artisti vari";
+  const italian = isFiledItalian(record.tracks);
   const [, redraw] = useState(0);
   useEffect(() => {
     const node = ref.current;
@@ -146,8 +148,10 @@ export function useSpineArt(
     let started = false;
     const look = async () => {
       const wanted = () => seen && online && document.visibilityState === "visible";
-      const logo = await findLogo(artist, wanted);
-      if (logo) redraw((n) => n + 1);
+      const before = await recallLogo(artist);
+      if (before) redraw((n) => n + 1);
+      // One kept from before goes when it turns out to be of a namesake.
+      if ((await findLogo(artist, italian, wanted)) !== before) redraw((n) => n + 1);
       if (id && (await findSpine(id, artist, name, wanted))) redraw((n) => n + 1);
     };
     const stop = watch(node, (now) => {
@@ -162,7 +166,7 @@ export function useSpineArt(
       seen = false;
       stop();
     };
-  }, [ref, needed, nobody, online, id, artist, name]);
+  }, [ref, needed, nobody, online, id, artist, name, italian]);
   return needed
     ? { spine: id ? keptSpine(id) : null, logo: keptLogo(artist) }
     : { spine: null, logo: null };

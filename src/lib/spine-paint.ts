@@ -1,5 +1,11 @@
 import { dice } from "@/lib/record-art";
-import { cardFor, type Lettering, type Logo, type SpineColors } from "@/lib/spine";
+import {
+  cardFor,
+  type Lettering,
+  type Logo,
+  type PrintedSpine,
+  type SpineColors,
+} from "@/lib/spine";
 
 /**
  * The spine of a sleeve as it looks in a full, dim shelf: a thin flat strip of card with sharp
@@ -15,6 +21,8 @@ export interface SpineLook {
   name: string;
   /** On an artist or a filter: how many songs, written small at the foot. */
   count?: string | undefined;
+  /** How this very sleeve is printed. */
+  printed?: PrintedSpine | null | undefined;
   /** Lettering framed on the cover by the listener. */
   pieces?: readonly Lettering[] | undefined;
   logo?: Logo | null | undefined;
@@ -54,6 +62,8 @@ const TYPE = [
   ['700 # "Courier Prime"', 0.74, 0, false],
   ['700 # "Libre Baskerville"', 0.66, 0.03, true],
 ] as const;
+/** Of the sleeves known by sight. */
+const PRINTED_TYPE = ['800 # "Figtree Variable"', 0.78, 0.03, true] as const;
 /** Letters a face lacks come from the plain one. */
 const fontOf = (face: string, size: number) =>
   `${face.replace("#", `${size.toFixed(2)}px`)}, "Archivo Narrow Variable", sans-serif`;
@@ -109,7 +119,7 @@ export function paintSpine(
   let kind = kindOf(seed);
   let back = colors.back;
   let ink = colors.ink;
-  if (look.pieces) kind = "cover";
+  if (look.pieces || look.printed) kind = "cover";
   else if (logo && drawn) {
     // The logo stays as it is, so the card is one it reads on.
     if (kind === "cover" || kind === "art") {
@@ -121,7 +131,7 @@ export function paintSpine(
   if (kind === "dark") [back, ink] = [pick(DARK), pick(LIGHT)];
   if (kind === "paper") [back, ink] = [pick(PAPER), pick(INK)];
   const second = roll() < 0.35 ? pick(kind === "dark" ? LIGHT : INK) : ink;
-  const ink2 = kind === "dark" || kind === "paper" ? second : ink;
+  const ink2 = look.printed?.title ?? (kind === "dark" || kind === "paper" ? second : ink);
 
   const top = 3 + roll() * 1.6;
   const gap = lettered ? 1.4 : 1.3 + roll() * 2.3;
@@ -199,11 +209,11 @@ export function paintSpine(
   g.translate(b / 2, 0);
   g.rotate(Math.PI / 2);
   g.textBaseline = "middle";
-  const face = pick(TYPE);
-  const other = roll() < 0.75 ? face : pick(TYPE);
+  const face = look.printed ? PRINTED_TYPE : pick(TYPE);
+  const other = look.printed || roll() < 0.75 ? face : pick(TYPE);
   const word = (
     text: string,
-    [font, size, space, capitals]: (typeof TYPE)[number],
+    [font, size, space, capitals]: (typeof TYPE)[number] | typeof PRINTED_TYPE,
     most: number,
   ) => {
     let said = capitals ? text.toUpperCase() : text;

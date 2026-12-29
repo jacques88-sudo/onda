@@ -96,7 +96,7 @@ export function SpineCanvas({
   const [close, setClose] = useState(false);
   useEffect(() => (ref.current ? watch(ref.current, setClose) : undefined), []);
 
-  const { seed, artist, name, count, colors, pieces, logo, spine } = look;
+  const { seed, artist, name, count, colors, printed, pieces, logo, spine } = look;
   const { back, ink } = colors;
   const broken = useRef(onBroken);
   useEffect(() => {
@@ -127,6 +127,7 @@ export function SpineCanvas({
           name,
           count,
           colors: { back, ink },
+          printed,
           pieces,
           logo,
           spine,
@@ -172,6 +173,7 @@ export function SpineCanvas({
     count,
     back,
     ink,
+    printed,
     pieces,
     logo,
     spine,

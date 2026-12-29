@@ -119,6 +119,10 @@ function filedIn(track: Track): Side | null {
   return folders.includes("stranieri") ? "foreign" : null;
 }
 
+/** Whether an artist's songs are kept with the Italian ones. */
+export const isFiledItalian = (tracks: readonly Track[]) =>
+  tracks.some((track) => filedIn(track) === "italian");
+
 /**
  * The songs of each half, or null when the library is not divided this way. Those kept elsewhere,
  * such as the Christmas ones, go with the others of their artist; with none, they are in neither.

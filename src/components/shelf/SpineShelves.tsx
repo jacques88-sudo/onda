@@ -27,6 +27,7 @@ import { letterRows, sectionId, type SpineShelfOf, type Standing } from "@/lib/s
 import {
   normalizeCuts,
   SPINE_CUTS,
+  printedSpine,
   SPINE_SOURCE,
   type SpineCut,
   type SpineCuts,
@@ -71,11 +72,12 @@ const Spine = memo(function Spine({
 }) {
   const ref = useRef<HTMLButtonElement>(null);
   const plain = useSpineColors(record.coverId, record.key);
-  const art = useSpineArt(ref, record, !cut);
+  const printed = !cut && record.kind === "album" ? printedSpine(record.artist, record.name) : null;
+  const art = useSpineArt(ref, record, !cut && !printed);
   const [broken, setBroken] = useState<string | null>(null);
   const spine = art.spine !== broken ? art.spine : null;
   const logo = art.logo && art.logo.src !== broken ? art.logo : null;
-  const colors = cut ?? plain;
+  const colors = cut ?? printed ?? plain;
   const seed = hashOf(record.key);
   return (
     <button
@@ -105,6 +107,7 @@ const Spine = memo(function Spine({
           artist: record.artist,
           name: record.name,
           count: isGroup(record) ? countLabel(record.tracks.length) : undefined,
+          printed,
           pieces: cut?.pieces,
           logo,
           spine,
