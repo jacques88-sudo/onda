@@ -11,6 +11,13 @@
 @import "@fontsource-variable/bricolage-grotesque/opsz.css";
 @import "@fontsource-variable/figtree";
 @import "@fontsource-variable/archivo-narrow";
+@import "@fontsource/anton/latin-400.css";
+@import "@fontsource/bebas-neue/latin-400.css";
+@import "@fontsource/courier-prime/latin-700.css";
+@import "@fontsource/josefin-sans/latin-600.css";
+@import "@fontsource/libre-baskerville/latin-700.css";
+@import "@fontsource/oswald/latin-500.css";
+@import "@fontsource/syncopate/latin-700.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -376,44 +383,35 @@
   .beside-rail .letter-shelf { margin-right: 24px; }
 }
 /* The same shelves seen from the side: thin cards, with the black edge of the vinyl on top. */
-.spine-shelf { --niche: 232px; padding-bottom: 14px; scroll-margin-bottom: calc(var(--nav-h) + var(--player-h) + env(safe-area-inset-bottom) + 12px); contain-intrinsic-size: auto 284px; }
-.spine-shelf .letter-shelf-name { position: static; height: 38px; padding-left: 16px; align-items: center; }
-.spine-shelf::before { inset: 38px 0 auto; }
+.spine-shelf { --niche: 266px; padding-bottom: 14px; scroll-margin-bottom: calc(var(--nav-h) + var(--player-h) + env(safe-area-inset-bottom) + 12px); contain-intrinsic-size: auto 327px; }
+.spine-shelf .letter-shelf-name { position: static; height: 38px; padding-left: 16px; align-items: center; font-size: 24px; color: var(--foreground); }
+/* The dark of the case falls on the ends of the row; the record taken out has its own light. */
+.spine-shelf::before {
+  z-index: 1; inset: 38px 0 auto; pointer-events: none;
+  background: linear-gradient(#02030666, transparent 14%), radial-gradient(80% 130% at 46% 55%, transparent 62%, #02030666);
+}
+.spine-shelf[data-open="true"]::before { display: none; }
 /* As wide as the screen from the start, so nothing moves when a record needs the room of the letters. */
 .beside-rail .spine-shelf { margin-right: -16px; }
 .beside-rail:has(.spine-shelf) + .letter-rail { background: var(--background); }
-.spine-row { position: relative; display: flex; height: var(--niche); padding: 0 40px 0 10px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; border-bottom: 2px solid var(--shelf); }
+.spine-row {
+  position: relative; display: flex; box-sizing: content-box; height: var(--niche); padding: 0 40px 0 10px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none;
+  background: linear-gradient(90deg, #1d3a48, #0c151b 9px, #040507 30px) #040507;
+  border-bottom: 9px solid; border-image: linear-gradient(transparent calc(100% - 9px), #3a4146 calc(100% - 9px), #1b2024 calc(100% - 7px), #0d1013 calc(100% - 3px), #020303) 0 0 9;
+}
 .spine-row::-webkit-scrollbar { display: none; }
 .spine-slot { position: relative; flex: none; height: 100%; contain: layout style; }
-.spine {
-  position: absolute; left: 0; bottom: 0; height: calc(100% - 24px); cursor: pointer; color: var(--ink);
-  background:
-    var(--grain, linear-gradient(transparent, transparent)) var(--at, 0) 0,
-    linear-gradient(90deg, oklch(1 0 0 / 40%) 0 0.7px, transparent 1.2px calc(100% - 1.7px), oklch(0 0 0 / 65%) calc(100% - 1px)),
-    linear-gradient(oklch(1 0 0 / 32%) 0 1px, transparent 2px 86%, oklch(0 0 0 / 25%)),
-    var(--card);
-}
-.spine::before {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 13px;
-  background:
-    linear-gradient(oklch(0.1 0.01 300), oklch(0.1 0.01 300 / 69%) 45%, oklch(0.1 0.01 300 / 22%)),
-    linear-gradient(90deg, var(--card) 0 24%, black 26% 38%, oklch(0.44 0.015 300) 45% 53%, black 60% 74%, var(--card) 76% 95%, black 96%);
-}
-.spine[data-current="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 4px; background: var(--primary); }
+/* A flat strip of card, painted once on its canvas: see spine-paint.ts. */
+.spine { position: absolute; left: 0; bottom: 0; height: calc(100% - 10px); cursor: pointer; transform-origin: 0 100%; background: linear-gradient(transparent 5px, color-mix(in oklab, var(--card) 40%, #07090c) 5px); }
+.spine canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (hover: hover) { .spine:hover canvas { filter: brightness(1.35); } }
+.spine:active canvas { filter: brightness(1.5); }
+.spine[data-current="true"]::after { content: ""; position: absolute; inset: auto 1px 0 0; height: 4px; background: var(--primary); }
 .spine:focus-visible { z-index: 1; outline: 2px solid var(--ring); outline-offset: 1px; }
-.spine-text { position: absolute; inset: 9px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; font: 600 11px/1 "Archivo Narrow Variable", sans-serif; }
-.spine[data-face="1"] .spine-text { font-family: var(--font-sans); font-size: 10.5px; }
-.spine-text :is(b, i, em) { writing-mode: vertical-rl; white-space: nowrap; font-style: normal; font-weight: inherit; max-height: 100%; }
-.spine-text :is(b, i) { min-height: 0; overflow: hidden; text-overflow: ellipsis; }
-.spine-text b { flex: 0 1 auto; text-transform: uppercase; letter-spacing: 0.03em; }
-.spine-text i { flex: 0 2 auto; }
-.spine-text em { flex: none; margin-top: auto; font-family: "Archivo Narrow Variable", sans-serif; font-size: 10px; opacity: 0.85; }
-.spine-lying { position: relative; display: block; flex: none; }
-.spine-lying img { position: absolute; top: 50%; left: 50%; max-width: none; transform: translate(-50%, -50%) rotate(90deg); }
-.spine-real { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (max-height: 520px) { .spine-shelf { --niche: 216px; contain-intrinsic-size: auto 277px; } .spine-shelf .record-open { --s: 126px; } }
 /* The record taken out, in its own place: the light of a studio, by day and by night. */
 .record-open {
-  --s: 140px; --px: 7px; --light: color-mix(in oklab, var(--card) 42%, white);
+  --s: 150px; --px: 7px; --light: color-mix(in oklab, var(--card) 42%, white);
   position: absolute; z-index: 2; inset: 0 auto 0 0; overflow: hidden; container-type: inline-size; color: oklch(0.97 0.008 80);
   background:
     radial-gradient(60% 75% at 36% 62%, color-mix(in oklab, color-mix(in oklab, var(--card) 72%, oklch(0.7 0.12 45)) 46%, transparent), transparent),
@@ -485,7 +483,7 @@
 .cutter-cover img { display: block; width: 100%; border-radius: 6px; pointer-events: none; }
 .cutter-frame { position: absolute; border: 2px solid white; box-shadow: 0 0 0 1.5px black, 0 0 0 999px oklch(0 0 0 / 40%); clip-path: none; pointer-events: none; }
 .cutter-cover { overflow: hidden; border-radius: 6px; }
-.spine.cutter-spine { position: relative; flex: none; width: 24px; height: 212px; margin-top: 14px; cursor: default; }
+.spine.cutter-spine { position: relative; flex: none; width: 14px; height: 256px; cursor: default; }
 /* Everything of a genre: one folder a shelf, with a few of its sleeves sticking out. */
 .folder-row { position: relative; display: flex; align-items: flex-end; height: var(--niche); padding-left: 20px; }
 .shelf-folder { position: relative; display: block; width: 190px; height: 122px; text-align: left; }

@@ -15,32 +15,24 @@ import {
 import { Cover } from "@/components/Cover";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import { LetterRail } from "@/components/shelf/LetterShelves";
-import { CutLettering, Lying } from "@/components/shelf/Lettering";
+import { SpineCanvas } from "@/components/shelf/SpineCanvas";
 import { SpineCutter } from "@/components/shelf/SpineCutter";
 import { useNear } from "@/hooks/use-near";
 import { useSetting } from "@/hooks/use-settings";
 import { hashOf, useSpineArt, useSpineColors } from "@/hooks/use-spine";
-import { factsLabel } from "@/lib/music";
+import { countLabel, factsLabel } from "@/lib/music";
 import { formatDuration } from "@/lib/queue";
-import { cardPicture, vinylPicture } from "@/lib/record-art";
+import { vinylPicture } from "@/lib/record-art";
 import { letterRows, sectionId, type SpineShelfOf, type Standing } from "@/lib/shelf";
 import {
-  cardFor,
   normalizeCuts,
   SPINE_CUTS,
   SPINE_SOURCE,
   type SpineCut,
   type SpineCuts,
 } from "@/lib/spine";
+import { spineTilt, spineWidth } from "@/lib/spine-paint";
 
-/** How wide a spine is: with a drawn name on it, or thin with plain lettering. */
-const WIDE = 24;
-const widthOf = ({ kind, key, tracks }: Standing) =>
-  kind === "artist" || kind === "filter"
-    ? 19
-    : kind === "album" && tracks.length > 14
-      ? 19
-      : 15 + (hashOf(key) % 3);
 /** Songs listed beside an open record: enough to go on, whatever the filter found. */
 const LISTED = 60;
 /** Spines on one shelf: the rest are behind "Vedi tutti". */
@@ -80,59 +72,35 @@ const Spine = memo(function Spine({
   const [broken, setBroken] = useState<string | null>(null);
   const spine = art.spine !== broken ? art.spine : null;
   const logo = art.logo && art.logo.src !== broken ? art.logo : null;
-  const colors = cut ?? (logo && !spine ? cardFor(plain, logo.dark) : plain);
+  const colors = cut ?? plain;
   const seed = hashOf(record.key);
-  const year = record.year && <em>{record.year}</em>;
   return (
     <button
       ref={ref}
       type="button"
       className="spine"
       data-current={playing}
-      data-face={seed % 2}
       tabIndex={hidden ? -1 : 0}
       aria-hidden={hidden}
       aria-label={`Apri ${label(record)}`}
       onClick={() => onOpen(record.key)}
-      style={
-        {
-          "--card": colors.back,
-          "--ink": colors.ink,
-          "--at": `${-(seed % 170)}px`,
-          width,
-        } as CSSProperties
-      }
+      style={{ "--card": colors.back, width, rotate: `${spineTilt(seed)}deg` } as CSSProperties}
     >
-      {spine && !cut ? (
-        <img
-          src={spine}
-          alt=""
-          referrerPolicy="no-referrer"
-          className="spine-real"
-          onError={() => setBroken(spine)}
-        />
-      ) : (
-        <span className="spine-text">
-          {cut ? (
-            <CutLettering pieces={cut.pieces} />
-          ) : logo ? (
-            <>
-              <Lying
-                piece={logo}
-                thick={Math.min(width - 3, 100 / logo.ratio)}
-                onBroken={() => setBroken(logo.src)}
-              />
-              <i>{record.name}</i>
-            </>
-          ) : (
-            <>
-              <b>{record.artist}</b>
-              <i>{record.name}</i>
-            </>
-          )}
-          {year}
-        </span>
-      )}
+      <SpineCanvas
+        width={width}
+        coverId={record.coverId}
+        look={{
+          seed,
+          colors,
+          artist: record.artist,
+          name: record.name,
+          count: isGroup(record) ? countLabel(record.tracks.length) : undefined,
+          pieces: cut?.pieces,
+          logo,
+          spine,
+        }}
+        onBroken={setBroken}
+      />
     </button>
   );
 });
@@ -354,7 +322,14 @@ const SpineShelf = memo(function SpineShelf({
     setLast(open);
   }
   const widths = useMemo(
-    () => records.map((record) => (cutOf(record, cuts) ? WIDE : widthOf(record))),
+    () =>
+      records.map((record) =>
+        spineWidth(
+          hashOf(record.key),
+          record.kind === "track" ? 1 : record.tracks.length,
+          isGroup(record) || Boolean(cutOf(record, cuts)),
+        ),
+      ),
     [records, cuts],
   );
   const before = useRef<string | null>(null);
@@ -548,9 +523,7 @@ export function SpineRows({
     if (from) document.getElementById(sectionId(from.id))?.scrollIntoView({ block: "center" });
   }, [shown, open]);
 
-  const [pictures] = useState(
-    () => ({ "--grain": cardPicture(), "--vinyl-disc": vinylPicture() }) as CSSProperties,
-  );
+  const [pictures] = useState(() => ({ "--vinyl-disc": vinylPicture() }) as CSSProperties);
   const cutId = cutting?.album;
   return (
     <div className={onSeen && "beside-rail"} style={pictures}>

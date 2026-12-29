@@ -1,7 +1,7 @@
-/** Pictures drawn once for the shelf of spines: the vinyl and the worn card of the sleeves. */
+/** The vinyl of the open record, drawn once. */
 
 /** Always the same scratches: a sleeve does not age between two visits. */
-function dice(seed: number) {
+export function dice(seed: number) {
   let h = seed;
   return () => {
     h = (h + 0x6d2b79f5) | 0;
@@ -66,26 +66,4 @@ export const vinylPicture = () =>
     g.fill("evenodd");
     g.globalCompositeOperation = "source-over";
     ring(316, "#ffffff38", 1.5);
-  }));
-
-let card: string | undefined;
-/** The grain of the card and the small marks of use. */
-export const cardPicture = () =>
-  (card ??= draw(192, 512, (g) => {
-    const roll = dice(9);
-    const grain = g.createImageData(192, 512);
-    for (let i = 0; i < grain.data.length; i += 4) {
-      grain.data.fill(roll() > 0.5 ? 255 : 0, i, i + 3);
-      grain.data[i + 3] = roll() * 20;
-    }
-    g.putImageData(grain, 0, 0);
-    for (let i = 0; i < 150; i++) {
-      g.strokeStyle = `rgba(255,255,255,${0.05 + roll() * 0.2})`;
-      g.lineWidth = 0.4 + roll() * 0.7;
-      const [x, y] = [roll() * 192, roll() * 512];
-      g.beginPath();
-      g.moveTo(x, y);
-      g.lineTo(x + roll() * 3 - 1.5, y + 4 + roll() * 34);
-      g.stroke();
-    }
   }));

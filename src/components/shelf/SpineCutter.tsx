@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
-import { useId, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 
-import { CutLettering } from "@/components/shelf/Lettering";
+import { SpineCanvas } from "@/components/shelf/SpineCanvas";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { useCoverUrl } from "@/hooks/use-library";
+import { hashOf } from "@/hooks/use-spine";
 import type { Standing } from "@/lib/shelf";
 import {
   clearBackground,
@@ -111,7 +112,8 @@ export function SpineCutter({
     take(frame, null);
   }
 
-  const pieces = piece ? [...done, piece] : done;
+  const pieces = useMemo(() => (piece ? [...done, piece] : done), [piece, done]);
+  const shown = pieces.length > 0 ? pieces : cut?.pieces;
   const back = pieces[0]?.back;
   const colors = back
     ? { back: css(back), ink: css(plainInk(back)) }
@@ -159,12 +161,19 @@ export function SpineCutter({
             className="spine cutter-spine"
             role="img"
             aria-label="Come viene il dorso"
-            style={{ "--card": colors.back, "--ink": colors.ink } as CSSProperties}
+            style={{ "--card": colors.back } as CSSProperties}
           >
-            <span className="spine-text">
-              <CutLettering pieces={pieces.length > 0 ? pieces : (cut?.pieces ?? [])} />
-              {album.year && <em>{album.year}</em>}
-            </span>
+            <SpineCanvas
+              width={14}
+              height={256}
+              look={{
+                seed: hashOf(album.key),
+                colors,
+                artist: album.artist,
+                name: album.name,
+                pieces: shown,
+              }}
+            />
           </span>
         </div>
         {piece && (
