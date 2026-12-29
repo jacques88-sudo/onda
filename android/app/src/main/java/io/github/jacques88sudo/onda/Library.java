@@ -40,13 +40,15 @@ final class Library {
     private final Handler later = new Handler(Looper.getMainLooper());
     private final Runnable changed;
     private final ContentObserver observer;
+    private final Mac mac;
     private long scannedAt = -SCANS;
     private final File music =
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC);
 
     /** Hears of songs that come, go or change, once they have stopped doing it. */
-    Library(Context context, Runnable changed) {
+    Library(Context context, Mac mac, Runnable changed) {
         this.context = context;
+        this.mac = mac;
         this.changed = changed;
         observer =
                 new ContentObserver(later) {
@@ -97,6 +99,10 @@ final class Library {
         String asked = path.substring(PLACE.length());
         try {
             if (asked.equals("page")) return SongPage.read(url.getQueryParameter("url"));
+            if (asked.startsWith("mac/")) {
+                WebResourceResponse answer = mac.answer(asked.substring(4), url);
+                return answer == null ? problem(404, "Not Found") : answer;
+            }
             if (!allowed()) return problem(403, "Forbidden");
             if (asked.equals("music")) return list();
             if (asked.startsWith("file/")) return file(asked.substring(5), url, request);
@@ -203,7 +209,7 @@ final class Library {
                 new ByteArrayInputStream(new byte[0]));
     }
 
-    private static String type(String name) {
+    static String type(String name) {
         switch (name.substring(name.lastIndexOf('.') + 1).toLowerCase()) {
             case "flac":
                 return "audio/flac";

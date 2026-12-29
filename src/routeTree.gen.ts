@@ -14,6 +14,7 @@ import { Route as CleanupRouteImport } from './routes/cleanup'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as LocalRouteImport } from './routes/local'
+import { Route as MacRouteImport } from './routes/mac'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StatsRouteImport } from './routes/stats'
@@ -50,6 +51,11 @@ const FavoritesRoute = FavoritesRouteImport.update({
 const LocalRoute = LocalRouteImport.update({
   id: '/local',
   path: '/local',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MacRoute = MacRouteImport.update({
+  id: '/mac',
+  path: '/mac',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SearchRoute = SearchRouteImport.update({
@@ -119,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/discover': typeof DiscoverRoute
   '/favorites': typeof FavoritesRoute
   '/local': typeof LocalRoute
+  '/mac': typeof MacRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/stats': typeof StatsRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByTo {
   '/discover': typeof DiscoverRoute
   '/favorites': typeof FavoritesRoute
   '/local': typeof LocalRoute
+  '/mac': typeof MacRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/stats': typeof StatsRoute
@@ -158,6 +166,7 @@ export interface FileRoutesById {
   '/discover': typeof DiscoverRoute
   '/favorites': typeof FavoritesRoute
   '/local': typeof LocalRoute
+  '/mac': typeof MacRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/stats': typeof StatsRoute
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/discover'
     | '/favorites'
     | '/local'
+    | '/mac'
     | '/search'
     | '/settings'
     | '/stats'
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/discover'
     | '/favorites'
     | '/local'
+    | '/mac'
     | '/search'
     | '/settings'
     | '/stats'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/discover'
     | '/favorites'
     | '/local'
+    | '/mac'
     | '/search'
     | '/settings'
     | '/stats'
@@ -237,6 +249,7 @@ export interface RootRouteChildren {
   DiscoverRoute: typeof DiscoverRoute
   FavoritesRoute: typeof FavoritesRoute
   LocalRoute: typeof LocalRoute
+  MacRoute: typeof MacRoute
   SearchRoute: typeof SearchRoute
   SettingsRoute: typeof SettingsRoute
   StatsRoute: typeof StatsRoute
@@ -286,6 +299,13 @@ declare module '@tanstack/react-router' {
       path: '/local'
       fullPath: '/local'
       preLoaderRoute: typeof LocalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mac': {
+      id: '/mac'
+      path: '/mac'
+      fullPath: '/mac'
+      preLoaderRoute: typeof MacRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/search': {
@@ -381,6 +401,7 @@ const rootRouteChildren: RootRouteChildren = {
   DiscoverRoute: DiscoverRoute,
   FavoritesRoute: FavoritesRoute,
   LocalRoute: LocalRoute,
+  MacRoute: MacRoute,
   SearchRoute: SearchRoute,
   SettingsRoute: SettingsRoute,
   StatsRoute: StatsRoute,

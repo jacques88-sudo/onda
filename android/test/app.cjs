@@ -44,7 +44,54 @@ const TYPES = {
   ".png": "image/png",
   ".webmanifest": "application/manifest+json",
 };
+/** A computer with two songs that the phone lacks and one it has, as Navidrome tells them. */
+const NEW = [
+  "Stranieri/N/Nina/Disco: uno/01 Nuova #1 & più.mp3",
+  "Italiani/M/Mia/Due/02 Altra.flac",
+];
+let refusing = false;
+let broken = false;
+function mac(url, answer) {
+  const say = (what) => {
+    answer.writeHead(200, { "content-type": "application/json" });
+    answer.end(JSON.stringify({ "subsonic-response": { status: "ok", ...what } }));
+  };
+  const known = url.searchParams.get("u") === "jack" && /^\w{32}$/.test(url.searchParams.get("t"));
+  if (!known || refusing) return say({ status: "failed", error: { code: 40 } });
+  const files = fs
+    .readdirSync(music, { recursive: true, withFileTypes: true })
+    .filter((f) => f.isFile())
+    .map((f) => path.join(f.parentPath ?? f.path, f.name))
+    .sort();
+  const songs = [
+    ...NEW.map((to, i) => ({ to, from: files[i === 0 ? 0 : 4], title: `Nuova ${i + 1}` })),
+    { to: path.relative(music, files[1]), from: files[1], title: "Già qui" },
+  ];
+  if (url.pathname.endsWith("/search3"))
+    return say({
+      searchResult3: {
+        song: songs.map(({ to, from, title }, i) => ({
+          id: `s${i}`,
+          title,
+          artist: "Nina",
+          album: "Uno",
+          duration: 500 + i,
+          size: fs.statSync(from).size,
+          path: `/Volumes/TOSHIBA EXT/Music/${to}`,
+          created: "2026-12-29T10:00:00Z",
+        })),
+      },
+    });
+  const song = songs[Number(url.searchParams.get("id")?.slice(1))];
+  if (!url.pathname.endsWith("/download") || !song) return say({ status: "failed" });
+  const bytes = fs.readFileSync(song.from);
+  answer.writeHead(200, { "content-type": "audio/mpeg", "content-length": bytes.length });
+  if (!broken) return answer.end(bytes);
+  // The road is lost half way.
+  answer.write(bytes.subarray(0, bytes.length >> 1), () => answer.destroy());
+}
 const server = http.createServer((request, answer) => {
+  if (request.url.startsWith("/rest/")) return mac(new URL(request.url, "http://mac"), answer);
   const url = decodeURIComponent(request.url.split("?")[0]);
   if (url.includes("__onda")) log("LEAK", url);
   let file = path.join(site, url.replace(/^\/onda/, "") || "/");
@@ -739,6 +786,66 @@ async function starts() {
   check("opens many times", times.length > 5, times.join(" "));
 }
 
+/** Songs taken from the listener's computer end up in Music/Onda, whole or not at all. */
+async function fromMac(page, tracks) {
+  await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
+  for (let i = 0; i < 90 && (await tracks(page)).length < 40; i++) await wait(1000);
+  const go = (to) =>
+    page.evaluate((where) => {
+      history.pushState({}, "", where);
+      dispatchEvent(new PopStateEvent("popstate"));
+    }, to);
+  const seen = (what, timeout = 15000) =>
+    what.waitFor({ timeout }).then(
+      () => true,
+      () => false,
+    );
+  const found = () => sh("find /sdcard/Music/Onda -type f 2>/dev/null | sort || true").trim();
+  const enter = async () => {
+    await page.getByLabel("Indirizzo del Mac").fill("http://localhost:8123/");
+    await page.getByLabel("Nome di Navidrome").fill("jack");
+    await page.getByLabel("Password di Navidrome").fill("segreta");
+    await page.getByRole("button", { name: "Collega", exact: true }).click();
+  };
+  await go("/onda/settings");
+  refusing = true;
+  await enter();
+  check("says when the password is wrong", await seen(page.getByText(/password non sono giusti/)));
+  refusing = false;
+  await enter();
+  const link = page.getByRole("link", { name: "Vedi i brani" });
+  check("joins the computer", await seen(link));
+  shot("60-joined");
+  await link.click();
+  check("knows what is missing", await seen(page.getByText("Da scaricare (2)")));
+  shot("61-list");
+
+  const take = (title) => page.getByRole("button", { name: `Scarica ${title}` });
+  broken = true;
+  await take("Nuova 1").click();
+  check("says when a song does not arrive", await seen(page.getByText(/Non è arrivato/)));
+  check("leaves nothing half done", found() === "", found());
+  broken = false;
+  await page.getByRole("button", { name: /^Scarica 2 brani/ }).click();
+  check("has them all", await seen(page.getByText("Da scaricare (0)"), 40000));
+  shot("62-taken");
+  const files = found().split("\n");
+  check(
+    "keeps the folders of the computer",
+    files.length === 2 &&
+      /Onda\/Italiani\/M\/Mia\/Due\/02 Altra\.flac$/.test(files[0]) &&
+      /Onda\/Stranieri\/N\/Nina\/Disco_ uno\/01 Nuova #1 & più\.mp3$/.test(files[1]),
+    files.join(" | "),
+  );
+  const all = await tracks(page);
+  const mine = all.filter((t) => t.path.startsWith("Onda/"));
+  check("puts them in the library", all.length === 42 && mine.length === 2, String(all.length));
+  await go("/onda/settings");
+  await page.getByRole("button", { name: "Scollega" }).click();
+  check("forgets the computer", await seen(page.getByLabel("Indirizzo del Mac")));
+  check("and keeps the songs", found().split("\n").length === 2);
+}
+
 /** Copies the music on the phone, as from a computer. */
 async function fill() {
   // Just after starting, the phone is not always ready to take files.
@@ -816,6 +923,7 @@ async function published() {
   if (part === "long") return long(page, tracks);
   if (part === "car") return car(page, tracks);
   if (part === "widget") return widget(page, tracks);
+  if (part === "mac") return fromMac(page, tracks);
   if (part === "icon") return icon(page, tracks);
   if (part === "speaker") return speaker(page, tracks, reopen);
   if (part === "restricted" || part === "saver") return speaker(page, tracks, reopen, part);

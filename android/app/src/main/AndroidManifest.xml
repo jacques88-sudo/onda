@@ -18,8 +18,8 @@
         android:enableOnBackInvokedCallback="false"
         android:icon="@mipmap/ic_launcher"
         android:label="Onda"
-        android:theme="@style/Onda"
-        android:usesCleartextTraffic="${cleartext}">
+        android:networkSecurityConfig="@xml/network"
+        android:theme="@style/Onda">
 
         <activity
             android:name=".MainActivity"

@@ -192,7 +192,8 @@ export function genresOf(track: Track): string[] {
 }
 /** The first folder, such as "Italiani" or "Stranieri": it says how the listener divides music. */
 export function shelfOf(track: Track): string {
-  const parts = track.path?.split("/") ?? [];
+  // What comes from the Mac has the same folders, inside one of its own.
+  const parts = track.path?.replace(/^Onda\//, "").split("/") ?? [];
   return parts.length > 2 ? (parts[0] ?? "") : "";
 }
 export function listGenres(tracks: Track[]): string[] {
