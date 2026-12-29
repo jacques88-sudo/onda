@@ -23,9 +23,9 @@ import {
   type DiscoverState,
   type Suggestion,
 } from "@/lib/discover";
-import { norm } from "@/lib/lookup";
 import { cn } from "@/lib/utils";
-import { fetchWeekly, receiveWeekly } from "@/lib/weekly";
+import { addTies, fetchWeekly, receiveWeekly } from "@/lib/weekly";
+import { knownArtists, whyHere } from "@/lib/why";
 
 export const Route = createFileRoute("/discover")({
   validateSearch: (search: Record<string, unknown>): { tab?: "news" | "wanted" } =>
@@ -100,6 +100,7 @@ function SongsForYou({ preview }: { preview: Preview }) {
 
   const week = weekOf(new Date());
   const owned = useMemo(() => ownedKeys(tracks), [tracks]);
+  const known = useMemo(() => knownArtists(tracks), [tracks]);
   const history = useHistory();
   const listens = useMemo(() => listensByArtist(tracks, history), [tracks, history]);
   // Kept aside, so that a new listen does not start anything again.
@@ -157,6 +158,22 @@ function SongsForYou({ preview }: { preview: Preview }) {
       live = false;
     };
   }, [missing, online, week, make]);
+
+  // A list received before its reasons were published gets them now.
+  const untold =
+    ready && discover.received === week && songs.length > 0 && !songs.some((song) => song.ties);
+  useEffect(() => {
+    if (!untold || !online) return;
+    let live = true;
+    void fetchWeekly().then((list) => {
+      if (!live || making || list?.week !== week) return;
+      const next = addTies(latest.current.songs, list);
+      if (next !== latest.current.songs) void save({ ...latest.current, songs: next });
+    });
+    return () => {
+      live = false;
+    };
+  }, [untold, online, week, save]);
 
   const change = (patch: Partial<DiscoverState>) => void save({ ...latest.current, ...patch });
   const toggleSaved = (song: Suggestion) =>
@@ -222,13 +239,7 @@ function SongsForYou({ preview }: { preview: Preview }) {
               <SongRow
                 key={song.id}
                 song={song}
-                note={
-                  !song.fresh
-                    ? "Di un artista che hai già"
-                    : song.because
-                      ? `Perché ${listens.has(norm(song.because)) ? "ascolti" : "hai"} ${song.because}`
-                      : "Di un artista nuovo per te"
-                }
+                note={whyHere(song, known, listens)}
                 saved={discover.saved.some((s) => s.id === song.id)}
                 preview={preview}
                 onToggle={() => toggleSaved(song)}

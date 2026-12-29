@@ -3,15 +3,38 @@
   "songs": [
     {
       "artist": "Orishas",
-      "title": "A lo cubano"
+      "title": "A lo cubano",
+      "ties": [
+        {
+          "artist": "Buena Vista Social Club",
+          "text": "Cubani come i Buena Vista Social Club, ma con il rap"
+        },
+        {
+          "artist": "Jarabe de Palo"
+        }
+      ]
     },
     {
       "artist": "Matia Bazar",
-      "title": "Vacanze romane"
+      "title": "Vacanze romane",
+      "ties": [
+        {
+          "artist": "Antonella Ruggiero",
+          "text": "La voce è di Antonella Ruggiero"
+        }
+      ]
     },
     {
       "artist": "Pulp",
-      "title": "Common People"
+      "title": "Common People",
+      "ties": [
+        {
+          "artist": "Blur"
+        },
+        {
+          "artist": "Oasis"
+        }
+      ]
     },
     {
       "artist": "Talk Talk",
@@ -19,23 +42,62 @@
     },
     {
       "artist": "Suede",
-      "title": "Beautiful Ones"
+      "title": "Beautiful Ones",
+      "ties": [
+        {
+          "artist": "Oasis"
+        },
+        {
+          "artist": "Blur"
+        }
+      ]
     },
     {
       "artist": "Placebo",
-      "title": "Every You Every Me"
+      "title": "Every You Every Me",
+      "ties": [
+        {
+          "artist": "Muse"
+        },
+        {
+          "artist": "The Cure"
+        }
+      ]
     },
     {
       "artist": "Diaframma",
-      "title": "Siberia"
+      "title": "Siberia",
+      "ties": [
+        {
+          "artist": "Litfiba",
+          "text": "Nel 1985 hanno inciso “Amsterdam” con i Litfiba"
+        }
+      ]
     },
     {
       "artist": "Massive Attack",
-      "title": "Teardrop"
+      "title": "Teardrop",
+      "ties": [
+        {
+          "artist": "Madonna",
+          "text": "Nel 1995 hanno inciso “I Want You” con Madonna"
+        },
+        {
+          "artist": "Björk"
+        }
+      ]
     },
     {
       "artist": "Röyksopp",
-      "title": "What Else Is There?"
+      "title": "What Else Is There?",
+      "ties": [
+        {
+          "artist": "Moby"
+        },
+        {
+          "artist": "Daft Punk"
+        }
+      ]
     },
     {
       "artist": "Black Sabbath",
@@ -43,23 +105,64 @@
     },
     {
       "artist": "Goldfrapp",
-      "title": "Strict Machine"
+      "title": "Strict Machine",
+      "ties": [
+        {
+          "artist": "Depeche Mode",
+          "text": "Hanno fatto un remix di “Halo” dei Depeche Mode"
+        },
+        {
+          "artist": "Kylie Minogue"
+        }
+      ]
     },
     {
       "artist": "Ivan Graziani",
-      "title": "Lugano addio"
+      "title": "Lugano addio",
+      "ties": [
+        {
+          "artist": "Lucio Battisti",
+          "text": "Ha suonato in un disco di Lucio Battisti del 1976"
+        },
+        {
+          "artist": "Rino Gaetano"
+        }
+      ]
     },
     {
       "artist": "The Knife",
-      "title": "Heartbeats"
+      "title": "Heartbeats",
+      "ties": [
+        {
+          "artist": "Björk"
+        },
+        {
+          "artist": "Depeche Mode"
+        }
+      ]
     },
     {
       "artist": "Erasure",
-      "title": "A Little Respect"
+      "title": "A Little Respect",
+      "ties": [
+        {
+          "artist": "Depeche Mode",
+          "text": "Il fondatore, Vince Clarke, era nei Depeche Mode"
+        }
+      ]
     },
     {
       "artist": "Curtis Mayfield",
-      "title": "Move On Up"
+      "title": "Move On Up",
+      "ties": [
+        {
+          "artist": "Aretha Franklin",
+          "text": "Ha scritto e prodotto “Sparkle” di Aretha Franklin"
+        },
+        {
+          "artist": "Bill Withers"
+        }
+      ]
     },
     {
       "artist": "Lucio Corsi",
@@ -67,23 +170,62 @@
     },
     {
       "artist": "Orchestral Manoeuvres in the Dark",
-      "title": "Enola Gay"
+      "title": "Enola Gay",
+      "ties": [
+        {
+          "artist": "Depeche Mode"
+        },
+        {
+          "artist": "The Human League"
+        }
+      ]
     },
     {
       "artist": "Marlene Kuntz",
-      "title": "Nuotando nell'aria"
+      "title": "Nuotando nell'aria",
+      "ties": [
+        {
+          "artist": "Litfiba"
+        },
+        {
+          "artist": "Subsonica"
+        }
+      ]
     },
     {
       "artist": "Judas Priest",
-      "title": "Breaking the Law"
+      "title": "Breaking the Law",
+      "ties": [
+        {
+          "artist": "Black Sabbath"
+        },
+        {
+          "artist": "AC/DC"
+        }
+      ]
     },
     {
       "artist": "Pino Daniele",
-      "title": "Quanno chiove"
+      "title": "Quanno chiove",
+      "ties": [
+        {
+          "artist": "Jovanotti",
+          "text": "Nel 1994 era in tour con Jovanotti e Ramazzotti"
+        }
+      ]
     },
     {
       "artist": "Ultravox",
-      "title": "Vienna"
+      "title": "Vienna",
+      "ties": [
+        {
+          "artist": "Visage",
+          "text": "Midge Ure e Billy Currie suonavano anche nei Visage"
+        },
+        {
+          "artist": "Depeche Mode"
+        }
+      ]
     },
     {
       "artist": "Carmen Consoli",
@@ -91,27 +233,65 @@
     },
     {
       "artist": "Thievery Corporation",
-      "title": "Lebanese Blonde"
+      "title": "Lebanese Blonde",
+      "ties": [
+        {
+          "artist": "Nightmares on Wax"
+        }
+      ]
     },
     {
       "artist": "Nada",
-      "title": "Amore disperato"
+      "title": "Amore disperato",
+      "ties": [
+        {
+          "artist": "Donatella Rettore"
+        },
+        {
+          "artist": "Giuni Russo"
+        }
+      ]
     },
     {
       "artist": "Dio",
-      "title": "Holy Diver"
+      "title": "Holy Diver",
+      "ties": [
+        {
+          "artist": "Black Sabbath",
+          "text": "Ronnie James Dio è stato il cantante dei Black Sabbath"
+        }
+      ]
     },
     {
       "artist": "Moloko",
-      "title": "Sing It Back"
+      "title": "Sing It Back",
+      "ties": [
+        {
+          "artist": "Jamiroquai"
+        },
+        {
+          "artist": "Basement Jaxx"
+        }
+      ]
     },
     {
       "artist": "Almamegretta",
-      "title": "Nun te scurdà"
+      "title": "Nun te scurdà",
+      "ties": [
+        {
+          "artist": "99 Posse",
+          "text": "Vengono da Napoli negli anni ’90, come i 99 Posse"
+        }
+      ]
     },
     {
       "artist": "Gil Scott-Heron",
-      "title": "The Bottle"
+      "title": "The Bottle",
+      "ties": [
+        {
+          "artist": "Bill Withers"
+        }
+      ]
     },
     {
       "artist": "Litfiba",
@@ -119,7 +299,13 @@
     },
     {
       "artist": "Skunk Anansie",
-      "title": "Hedonism (Just Because You Feel Good)"
+      "title": "Hedonism (Just Because You Feel Good)",
+      "ties": [
+        {
+          "artist": "Björk",
+          "text": "Hanno inciso una versione di “Army of Me” con Björk"
+        }
+      ]
     }
   ]
 }

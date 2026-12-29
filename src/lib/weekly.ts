@@ -1,4 +1,11 @@
-import { ownedKeys, songKey, type DiscoverState, type Suggestion } from "@/lib/discover";
+import {
+  ownedKeys,
+  readTies,
+  songKey,
+  type DiscoverState,
+  type Suggestion,
+  type Tie,
+} from "@/lib/discover";
 import { norm, rows, str } from "@/lib/lookup";
 import type { Track } from "@/lib/music";
 import { isNative } from "@/lib/native";
@@ -10,7 +17,7 @@ import { lookUpWanted } from "@/lib/wanted";
  */
 export interface WeeklyList {
   week: string;
-  songs: { artist: string; title: string }[];
+  songs: { artist: string; title: string; ties?: Tie[] }[];
 }
 
 export function readWeekly(value: unknown): WeeklyList | null {
@@ -19,7 +26,8 @@ export function readWeekly(value: unknown): WeeklyList | null {
   const songs = rows(value, "songs").flatMap((s) => {
     const artist = str(s?.["artist"]).trim();
     const title = str(s?.["title"]).trim();
-    return artist && title ? [{ artist, title }] : [];
+    const ties = readTies(s?.["ties"]);
+    return artist && title ? [{ artist, title, ...(ties.length > 0 && { ties }) }] : [];
   });
   return /^\d{4}-\d{2}-\d{2}$/.test(week) && songs.length > 0 ? { week, songs } : null;
 }
@@ -38,6 +46,16 @@ export async function fetchWeekly(): Promise<WeeklyList | null> {
   }
 }
 
+/** Gives a list received earlier the ties published since; the same list when there are none. */
+export function addTies(songs: Suggestion[], list: WeeklyList): Suggestion[] {
+  const ties = new Map(list.songs.map((song) => [norm(song.artist), song.ties]));
+  const next = songs.map((song) => {
+    const found = song.ties ? undefined : ties.get(norm(song.artist));
+    return found ? { ...song, ties: found } : song;
+  });
+  return next.some((song, i) => song !== songs[i]) ? next : songs;
+}
+
 /** The songs of the list as "Scopri" shows them, without those the listener already has. */
 export async function receiveWeekly(
   list: WeeklyList,
@@ -51,7 +69,7 @@ export async function receiveWeekly(
   const songs: Suggestion[] = [];
   // Songs without a catalogue id have one below zero: not one of those kept by the listener.
   let free = Math.min(0, ...previous.saved.map((s) => s.id));
-  for (const { artist, title } of list.songs) {
+  for (const { artist, title, ties } of list.songs) {
     if (taken.has(songKey(artist, title))) continue;
     const plain: Suggestion = {
       id: --free,
@@ -62,6 +80,7 @@ export async function receiveWeekly(
       seconds: 0,
       because: "",
       fresh: !artists.has(norm(artist)),
+      ...(ties && { ties }),
     };
     const song = await lookUp(plain).catch(() => plain);
     const key = songKey(song.artist, song.title);

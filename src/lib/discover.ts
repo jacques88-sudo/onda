@@ -10,6 +10,21 @@ import { genresOf, matchesGenre, shelfOf, UNKNOWN_GENRE, type Track } from "@/li
 /** Where a song kept by the listener was met. */
 export type WantedSource = "shazam" | "spotify" | "list";
 
+/** What joins the artist of a song to another: words of its own, or else they sound alike. */
+export interface Tie {
+  artist: string;
+  text?: string;
+}
+
+export function readTies(value: unknown): Tie[] {
+  if (!Array.isArray(value)) return [];
+  return (value as unknown[]).flatMap((tie): Tie[] => {
+    if (!isRecord(tie) || !str(tie["artist"]).trim()) return [];
+    const text = str(tie["text"]).trim();
+    return [{ artist: str(tie["artist"]).trim(), ...(text ? { text } : {}) }];
+  });
+}
+
 export interface Suggestion {
   /** Deezer id of the song; below zero while the catalogue has not recognised it. */
   id: number;
@@ -20,6 +35,8 @@ export interface Suggestion {
   seconds: number;
   /** Artist of the library this song comes from. */
   because: string;
+  /** Known to bring here from one artist or another; said only of one in the library. */
+  ties?: Tie[];
   /** False when it is another song by an artist already in the library. */
   fresh: boolean;
   /** Missing for the songs that come from "Scopri". */
@@ -86,6 +103,7 @@ function readSuggestions(value: unknown): Suggestion[] {
         because: str(v["because"]),
         fresh: v["fresh"] !== false,
         ...(SOURCES.has(str(v["from"])) ? { from: str(v["from"]) as WantedSource } : {}),
+        ...(readTies(v["ties"]).length > 0 ? { ties: readTies(v["ties"]) } : {}),
         ...(v["looked"] === true ? { looked: true } : {}),
         ...(v["placed"] === true ? { placed: true } : {}),
         ...(isRecord(v["despite"])

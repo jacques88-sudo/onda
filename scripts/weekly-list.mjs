@@ -6,7 +6,9 @@
  *     folders, such as "Rock,Italiani"; listened is what the listener plays these days, such
  *     as "Litfiba (12), Björk (3)", and weighs as much as the library
  *   node scripts/weekly-list.mjs write <library.csv> <proposed.txt> <songs.json> <monday>
- *     checks the songs, [{ "artist", "title" }], and writes the list
+ *     checks the songs, [{ "artist", "title", "ties" }], and writes the list; ties say why a song
+ *     is there: [{ "artist": of the library, "text": "Canta con ..." }], without text for
+ *     artists that sound alike. Not needed for artists already in the library.
  *
  * The library and the songs already proposed stay outside this repository, which is public.
  */
@@ -88,7 +90,7 @@ if (what === "artists") {
   const proposed = new Set(existsSync(history) ? readFileSync(history, "utf8").split("\n") : []);
   const seen = new Set();
   const wrong = [];
-  for (const { artist, title, sure } of songs) {
+  for (const { artist, title, sure, ties } of songs) {
     const key = keyOf(artist ?? "", title ?? "");
     const say = (why) => wrong.push(`${artist} - ${title}: ${why}`);
     if (!artist || !title) say("without a name");
@@ -99,6 +101,8 @@ if (what === "artists") {
     else if (proposed.has(key)) say("already proposed");
     else if (OTHER.test(title)) say("another version");
     else if (seen.has(norm(artist))) say("artist already in the list");
+    else if (!had.has(norm(artist)) && !(ties ?? []).some((tie) => had.has(norm(tie.artist ?? ""))))
+      say("without a reason: no tie to an artist of the library");
     seen.add(norm(artist ?? ""));
   }
   const familiar = songs.filter((s) => had.has(norm(s.artist ?? ""))).length;
@@ -108,7 +112,10 @@ if (what === "artists") {
     console.error(wrong.join("\n"));
     process.exit(1);
   }
-  const list = { week: monday, songs: songs.map(({ artist, title }) => ({ artist, title })) };
+  const list = {
+    week: monday,
+    songs: songs.map(({ artist, title, ties }) => ({ artist, title, ties })),
+  };
   writeFileSync(
     new URL("../public/scopri.json", import.meta.url),
     `${JSON.stringify(list, null, 2)}\n`,

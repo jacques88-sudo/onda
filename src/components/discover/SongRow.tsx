@@ -84,7 +84,7 @@ export const SongRow = memo(function SongRow({
             <span className="truncate">{song.album}</span>
           </p>
         )}
-        <p className="truncate text-xs text-primary">{note}</p>
+        <p className="line-clamp-2 text-xs text-primary">{note}</p>
       </div>
       <div className="flex">
         <Button
