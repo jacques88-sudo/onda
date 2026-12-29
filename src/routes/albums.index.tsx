@@ -132,7 +132,7 @@ function ShelfPage() {
     : `${discs.length} album`;
 
   return (
-    <Page>
+    <Page wide={onSide && browse !== "menu" && search.folder !== "tracks"}>
       <div className="mb-2 flex min-h-12 items-center justify-between gap-3 pr-3">
         <div>
           <h1 className="text-3xl font-bold">Scaffale</h1>

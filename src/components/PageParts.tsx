@@ -9,9 +9,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCoverUrl } from "@/hooks/use-library";
 import { factsLabel, type Track } from "@/lib/music";
 
-export function Page({ children }: { children: ReactNode }) {
+/** `wide` lets it take the whole window of a computer. */
+export function Page({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
-    <div className="library-page mx-auto w-full max-w-5xl px-4 pt-5 sm:px-8 sm:pt-8">
+    <div
+      data-wide={wide}
+      className="library-page mx-auto w-full max-w-5xl px-4 pt-5 sm:px-8 sm:pt-8"
+    >
       {children}
     </div>
   );

@@ -67,25 +67,35 @@ async function strip(id: string, url: string) {
   strips.set(id, canvas);
 }
 
-const LOW = "(max-height: 520px)";
-const turned = (tell: () => void) => {
-  const query = matchMedia(LOW);
-  query.addEventListener("change", tell);
-  return () => query.removeEventListener("change", tell);
-};
-/** As tall as the styles make them: lower on a phone lying on its side. */
-const tall = () => (matchMedia(LOW).matches ? 206 : 256);
+const media = (query: string) =>
+  [
+    (tell: () => void) => {
+      const list = matchMedia(query);
+      list.addEventListener("change", tell);
+      return () => list.removeEventListener("change", tell);
+    },
+    () => matchMedia(query).matches,
+    () => false,
+  ] as const;
+/** The same two as in the styles: a phone lying on its side, and the screen of a computer. */
+const LOW = media("(max-height: 520px)");
+const LARGE = media("(min-width: 1100px) and (min-height: 640px)");
+/** How much larger the whole shelf is, seen from a desk and not from the hand. */
+export const useShelfScale = () => (useSyncExternalStore(...LARGE) ? 1.4 : 1);
 
 /** The picture of a spine: painted when it comes near the screen, let go when it is far. */
 export function SpineCanvas({
   width,
   height,
+  scale: larger = 1,
   coverId = null,
   look,
   onBroken,
 }: {
   width: number;
   height?: number;
+  /** Everything on it grows by this. */
+  scale?: number;
   coverId?: string | null;
   look: Omit<SpineLook, "strip">;
   /** A picture that cannot be had. */
@@ -93,8 +103,8 @@ export function SpineCanvas({
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const url = useCoverUrl(coverId);
-  const room = useSyncExternalStore(turned, tall, () => 256);
-  const h = height ?? room;
+  const low = useSyncExternalStore(...LOW);
+  const h = height ?? (low ? 206 : 256);
   const [close, setClose] = useState(false);
   useEffect(() => (ref.current ? watch(ref.current, setClose) : undefined), []);
 
@@ -113,9 +123,9 @@ export function SpineCanvas({
     }
     let live = true;
     const paint = () => {
-      const scale = Math.min(3, Math.max(2, devicePixelRatio));
+      const scale = Math.min(3, Math.max(2, devicePixelRatio)) * larger;
       canvas.width = Math.round(width * scale);
-      canvas.height = h * scale;
+      canvas.height = Math.round(h * scale);
       const g = canvas.getContext("2d");
       if (!g) return;
       g.scale(canvas.width / width, scale);
@@ -163,6 +173,22 @@ export function SpineCanvas({
       live = false;
       cancel?.();
     };
-  }, [close, width, h, seed, artist, name, count, back, ink, pieces, logo, spine, coverId, url]);
+  }, [
+    close,
+    width,
+    h,
+    larger,
+    seed,
+    artist,
+    name,
+    count,
+    back,
+    ink,
+    pieces,
+    logo,
+    spine,
+    coverId,
+    url,
+  ]);
   return <canvas ref={ref} width={0} height={0} aria-hidden />;
 }

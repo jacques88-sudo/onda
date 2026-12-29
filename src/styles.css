@@ -409,6 +409,17 @@
 .spine[data-current="true"]::after { content: ""; position: absolute; inset: auto 1px 0 0; height: 4px; background: var(--primary); }
 .spine:focus-visible { z-index: 1; outline: 2px solid var(--ring); outline-offset: 1px; }
 @media (max-height: 520px) { .spine-shelf { --niche: 216px; contain-intrinsic-size: auto 277px; } .spine-shelf .record-open { --s: 126px; } }
+/* From a desk everything is larger; the same measure is in SpineCanvas.tsx. */
+@media (min-width: 1100px) and (min-height: 640px) {
+  .spine-shelf { --niche: 372px; padding-bottom: 20px; contain-intrinsic-size: auto 451px; }
+  .spine-shelf .letter-shelf-name { height: 50px; font-size: 32px; }
+  .spine-shelf .letter-shelf-name small { font-size: 15px; }
+  .spine-shelf::before { inset: 50px 0 auto; }
+  .spine-shelf .record-open { zoom: 1.4; }
+  /* The spines take the whole window; what is left empty has some light on the back of the case. */
+  .library-page[data-wide="true"] { max-width: 2000px; padding-inline: 40px 32px; }
+  .spine-row { background: linear-gradient(90deg, #1d3a48, #0c151b 9px, #04050700 30px), radial-gradient(70% 110% at 60% 100%, #1a232a, #040507) #040507; }
+}
 /* The record taken out, in its own place: the light of a studio, by day and by night. */
 .record-open {
   --s: 150px; --px: 7px; --light: color-mix(in oklab, var(--card) 42%, white);

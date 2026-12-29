@@ -15,7 +15,7 @@ import {
 import { Cover } from "@/components/Cover";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import { LetterRail } from "@/components/shelf/LetterShelves";
-import { SpineCanvas } from "@/components/shelf/SpineCanvas";
+import { SpineCanvas, useShelfScale } from "@/components/shelf/SpineCanvas";
 import { SpineCutter } from "@/components/shelf/SpineCutter";
 import { useNear } from "@/hooks/use-near";
 import { useSetting } from "@/hooks/use-settings";
@@ -53,13 +53,16 @@ const label = (record: Standing) => {
 const Spine = memo(function Spine({
   record,
   width,
+  scale,
   cut,
   playing,
   hidden,
   onOpen,
 }: {
   record: Standing;
+  /** On a phone; `scale` makes it what is seen. */
   width: number;
+  scale: number;
   cut: SpineCut | undefined;
   playing: boolean;
   /** Behind the open record. */
@@ -84,10 +87,17 @@ const Spine = memo(function Spine({
       aria-hidden={hidden}
       aria-label={`Apri ${label(record)}`}
       onClick={() => onOpen(record.key)}
-      style={{ "--card": colors.back, width, rotate: `${spineTilt(seed)}deg` } as CSSProperties}
+      style={
+        {
+          "--card": colors.back,
+          width: width * scale,
+          rotate: `${spineTilt(seed)}deg`,
+        } as CSSProperties
+      }
     >
       <SpineCanvas
         width={width}
+        scale={scale}
         coverId={record.coverId}
         look={{
           seed,
@@ -312,7 +322,8 @@ const SpineShelf = memo(function SpineShelf({
     return () => observer.disconnect();
   }, []);
   // A spine at each side stays in sight, so the record is still in its place.
-  const panel = Math.min(room - 34, 640);
+  const scale = useShelfScale();
+  const panel = Math.min(room - 34, 640 * scale);
 
   // The record going back stays drawn until its place has closed.
   const [last, setLast] = useState(open);
@@ -323,14 +334,16 @@ const SpineShelf = memo(function SpineShelf({
   }
   const widths = useMemo(
     () =>
-      records.map((record) =>
-        spineWidth(
-          hashOf(record.key),
-          record.kind === "track" ? 1 : record.tracks.length,
-          isGroup(record) || Boolean(cutOf(record, cuts)),
-        ),
+      records.map(
+        (record) =>
+          scale *
+          spineWidth(
+            hashOf(record.key),
+            record.kind === "track" ? 1 : record.tracks.length,
+            isGroup(record) || Boolean(cutOf(record, cuts)),
+          ),
       ),
-    [records, cuts],
+    [records, cuts, scale],
   );
   const before = useRef<string | null>(null);
   const settled = useRef("");
@@ -439,7 +452,8 @@ const SpineShelf = memo(function SpineShelf({
               >
                 <Spine
                   record={record}
-                  width={widths[i]!}
+                  width={widths[i]! / scale}
+                  scale={scale}
                   cut={cutOf(record, cuts)}
                   playing={record.key === playing}
                   hidden={record.key === open}
@@ -448,7 +462,7 @@ const SpineShelf = memo(function SpineShelf({
                 {shown && panel > 0 && (
                   <OpenRecord
                     record={record}
-                    width={panel}
+                    width={panel / scale}
                     leaving={record.key !== open}
                     onClose={() => onOpen(null)}
                     onCut={() => onCut(record)}
