@@ -61,6 +61,7 @@ const PAGES = [
   ["statistiche", "/stats"],
   ["pulizia", "/cleanup"],
   ["impostazioni", "/settings"],
+  ["mac", "/mac"],
   ["inesistente", "/non-esiste"],
   ["lettore", "/local", openPlayer],
   ["lettore-coda", "/local", openPlayer, tap(/mostra la coda/i)],

@@ -34,6 +34,11 @@ interface NativeBridge {
   addIcon?(list: string, name: string, base64: string): void;
   /** The playlist whose icon was touched, once; an "onda:open" event tells there is one. */
   opened?(): string;
+  /** The computer with the music, as JSON, and songs taken from it. Missing in the first versions. */
+  mac?(): string;
+  macJoin?(address: string, user: string, password: string): boolean;
+  macTake?(id: string, path: string, size: number): void;
+  macStop?(): void;
   /** What the lock screen and the car show. */
   track(json: string): void;
   artwork(base64: string): void;
@@ -255,6 +260,18 @@ export class NativeDir {
     return bridge?.canRead() || (await ask()) ? "granted" : "denied";
   }
 }
+
+/* ---------- the music on the listener's computer ---------- */
+
+/** Whether this app can take songs from a computer. */
+export const takesFromMac = bridge?.mac !== undefined;
+export const macAbout = () => bridge?.mac?.() ?? "";
+export const macJoin = (address: string, user: string, password: string) =>
+  bridge?.macJoin?.(address, user, password) ?? false;
+export const macTake = (id: string, path: string, size: number) =>
+  bridge?.macTake?.(id, path, size);
+export const macStop = () => bridge?.macStop?.();
+export const macUrl = (what: string) => `${base}mac/${what}`;
 
 /* ---------- songs shared from other apps ---------- */
 

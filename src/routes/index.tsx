@@ -5,6 +5,7 @@ import { useMemo, type ReactNode } from "react";
 import { BatteryNotice } from "@/components/BatteryNotice";
 import { Cover } from "@/components/Cover";
 import { ImportButton } from "@/components/ImportButton";
+import { MacLink } from "@/components/MacCard";
 import { InstallNotice } from "@/components/InstallNotice";
 import { ListSkeleton, Page } from "@/components/PageParts";
 import { Moods } from "@/components/Moods";
@@ -91,6 +92,7 @@ function Home() {
       </header>
       <BatteryNotice />
       <InstallNotice />
+      <MacLink />
       <nav aria-label="Accessi rapidi" className="home-quick-grid">
         <Link to="/local" className="home-quick-card"><span className="quick-art"><Headphones /></span><span>I tuoi brani</span></Link>
         <Link to="/favorites" className="home-quick-card"><span className="quick-art quick-favorites"><Heart /></span><span>Preferiti</span></Link>

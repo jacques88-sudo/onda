@@ -22,12 +22,10 @@ android {
         // Signed afterwards, away from the repository: the key is not public.
         release {
             buildConfigField 'String', 'SITE', '"https://jacques88-sudo.github.io/onda/"'
-            manifestPlaceholders = [cleartext: 'false']
         }
         // For the tests: opens the copy of the site served by the computer.
         debug {
             buildConfigField 'String', 'SITE', '"http://localhost:8123/onda/"'
-            manifestPlaceholders = [cleartext: 'true']
         }
     }
 

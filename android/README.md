@@ -5,7 +5,9 @@ L'app apre il sito pubblicato di Onda e gli presta quello che un browser non pu√
 - legge la cartella Music con un permesso dato una volta sola (`Library.java`);
 - continua a suonare a schermo spento e risponde a blocco schermo, cuffie e auto (`Playback.java`, `PlaybackService.java`);
 - mette sulla schermata iniziale il widget e le icone delle playlist (`Widget.java`, `Shortcuts.java`);
-- salva i backup tra i download (`Downloads.java`).
+- salva i backup tra i download (`Downloads.java`);
+- scarica in Music/Onda i brani che Navidrome offre dal computer di chi ascolta (`Mac.java`). Indirizzo e
+  accesso si scrivono nelle Impostazioni e restano sul telefono: mai qui.
 
 Dal lato del sito tutto passa da `src/lib/native.ts`. Le novit√† del sito arrivano nell'app da sole:
 un nuovo file da installare serve solo quando cambia qualcosa in questa cartella.

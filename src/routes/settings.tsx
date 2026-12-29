@@ -6,6 +6,7 @@ import {
   isNative,
   meetsCar,
   phoneName,
+  takesFromMac,
 } from "@/lib/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -30,6 +31,7 @@ import { toast } from "sonner";
 import { AccountPanel } from "@/components/AccountCard";
 import { BatteryNotice } from "@/components/BatteryNotice";
 import { ImportButton } from "@/components/ImportButton";
+import { MacPanel } from "@/components/MacCard";
 import { Page, PageTitle } from "@/components/PageParts";
 import { SoundControls } from "@/components/SoundControls";
 import { Button } from "@/components/ui/button";
@@ -543,6 +545,14 @@ function SettingsPage() {
         <AccountPanel />
       </Card>
       <FolderCard />
+      {takesFromMac && (
+        <Card
+          title="Il tuo Mac"
+          text="Onda mostra i brani che stanno sul tuo computer e scarica quelli che scegli nella cartella Music/Onda del telefono. Sul computer serve Navidrome acceso; sul telefono, Tailscale."
+        >
+          <MacPanel />
+        </Card>
+      )}
       <BackupCard />
       <Card title="Libreria" text="Metti in ordine i dati dei brani e guarda cosa ascolti di più.">
         <div className="grid gap-2">

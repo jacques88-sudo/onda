@@ -51,6 +51,7 @@ final class Player {
     static Player current;
 
     final Library library;
+    private final Mac mac;
     final Playback playback;
     private final Outputs outputs;
     private final Context app;
@@ -92,8 +93,16 @@ final class Player {
         this.app = app;
         plain = new ContextThemeWrapper(app, R.style.Onda);
         around = new MutableContextWrapper(plain);
+        mac =
+                new Mac(
+                        app,
+                        about ->
+                                run(
+                                        "window.dispatchEvent(new CustomEvent('onda:mac', {detail: "
+                                                + about
+                                                + "}))"));
         library =
-                new Library(app, () -> run("window.dispatchEvent(new Event('onda:music'))"));
+                new Library(app, mac, () -> run("window.dispatchEvent(new Event('onda:music'))"));
         downloads = new Downloads(app.getContentResolver());
         playback =
                 new Playback(
@@ -253,6 +262,7 @@ final class Player {
         playback.release();
         outputs.release();
         library.close();
+        mac.close();
         if (web != null) web.destroy();
         web = null;
         if (current == this) current = null;
@@ -584,6 +594,28 @@ final class Player {
                         // Chosen by hand before there was anything to go on with.
                         if (playback.playing) arrived();
                     });
+        }
+
+        /** Where the listener's computer is, or nothing. */
+        @JavascriptInterface
+        public String mac() {
+            return mac.about();
+        }
+
+        @JavascriptInterface
+        public boolean macJoin(String address, String user, String password) {
+            return mac.join(address, user, password);
+        }
+
+        /** Puts a song of the computer in Music/Onda; "onda:mac" events tell how it goes. */
+        @JavascriptInterface
+        public void macTake(String id, String path, double size) {
+            mac.take(id, path, (long) size);
+        }
+
+        @JavascriptInterface
+        public void macStop() {
+            mac.stop();
         }
 
         @JavascriptInterface
