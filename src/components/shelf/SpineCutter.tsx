@@ -26,6 +26,7 @@ import {
   type Rgb,
   type SpineCut,
 } from "@/lib/spine";
+import { LETTERED } from "@/lib/spine-paint";
 
 /** A frame on the cover, in parts of its side. */
 interface Frame {
@@ -164,7 +165,7 @@ export function SpineCutter({
             style={{ "--card": colors.back } as CSSProperties}
           >
             <SpineCanvas
-              width={14}
+              width={LETTERED}
               height={256}
               look={{
                 seed: hashOf(album.key),

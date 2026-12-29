@@ -14,10 +14,10 @@ describe("spines of a full shelf", () => {
   });
   it("makes them thin, a little more with many songs", () => {
     const widths = seeds.map((seed) => spineWidth(seed, 1, false));
-    expect(Math.min(...widths)).toBeGreaterThanOrEqual(9);
-    expect(Math.max(...widths)).toBeLessThan(12);
-    expect(spineWidth(seeds[0]!, 20, false)).toBeLessThanOrEqual(14);
-    expect(spineWidth(seeds[0]!, 1, true)).toBe(14);
+    expect(Math.min(...widths)).toBeGreaterThanOrEqual(11.5);
+    expect(Math.max(...widths)).toBeLessThan(14.5);
+    expect(spineWidth(seeds[0]!, 20, false)).toBeLessThanOrEqual(17);
+    expect(spineWidth(seeds[0]!, 1, true)).toBe(17.5);
   });
   it("leaves about half of them nearly black and all of them almost straight", () => {
     const dark = seeds.filter((seed) => kindOf(seed) === "dark").length / seeds.length;

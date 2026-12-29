@@ -74,11 +74,13 @@ export function kindOf(seed: number): SpineKind {
   return k < 0.5 ? "dark" : k < 0.66 ? "paper" : k < 0.8 ? "cover" : "art";
 }
 
+/** With a drawn name on it. */
+export const LETTERED = 17.5;
 /** Millimetres of card: more songs, a thicker sleeve. */
 export function spineWidth(seed: number, songs: number, lettered: boolean): number {
-  if (lettered) return 14;
+  if (lettered) return LETTERED;
   const roll = dice(seed ^ 0x51)();
-  const width = songs > 9 ? 11 + roll * 3 : songs > 3 ? 10 + roll * 2.6 : 9.2 + roll * 2.4;
+  const width = songs > 9 ? 14 + roll * 3 : songs > 3 ? 12.8 + roll * 2.8 : 11.6 + roll * 2.8;
   return Math.round(width * 10) / 10;
 }
 /** Records never stand perfectly straight. */
@@ -205,7 +207,7 @@ export function paintSpine(
     most: number,
   ) => {
     let said = capitals ? text.toUpperCase() : text;
-    let px = Math.min(7.8, Math.max(5.6, b * size * 0.86));
+    let px = Math.min(9.4, Math.max(5.8, b * size * 0.82));
     const set = () => {
       g.font = fontOf(font, px);
       g.letterSpacing = `${(space * px).toFixed(2)}px`;
