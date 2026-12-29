@@ -1,5 +1,5 @@
 import { Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 
 import { Cover } from "@/components/Cover";
 import { usePlayer, useProgress } from "@/components/player/PlayerProvider";
@@ -8,11 +8,8 @@ import { albumOf } from "@/lib/music";
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** The body is as many sheets one above the other: this way its corners are round in depth too. */
-const sheets = (count: number, from: number, to: number) =>
-  Array.from({ length: count }, (_, i) => from + ((to - from) * i) / (count - 1));
-/** Fewer on a phone, where it is small and every sheet weighs on opening the player. */
-const DESK = { body: sheets(12, -37.4, 0), platter: sheets(5, 3, 19) };
-const HAND = { body: sheets(7, -37.4, 0), platter: sheets(3, 6, 18) };
+const BODY = Array.from({ length: 12 }, (_, i) => i);
+const PLATTER = [3, 7, 11, 15, 19];
 const TURN_MS = 6500;
 
 /** The grooves, drawn once. */
@@ -136,8 +133,6 @@ function Arm({ still, onScrub }: { still: boolean; onScrub: (seconds: number | n
   function onPointerDown(event: PointerEvent<SVGPathElement>) {
     if (!state.current || duration <= 0 || event.button !== 0) return;
     event.preventDefault();
-    // The arm is taken, not the record under it.
-    event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
     const width = event.currentTarget.ownerSVGElement?.clientWidth ?? 1000;
     held.current = { x: event.clientX, angle: state.current.angle, width };
@@ -208,7 +203,7 @@ function Arm({ still, onScrub }: { still: boolean; onScrub: (seconds: number | n
         />
         <path
           className="tt-hand"
-          d="M250 -50H505V75H250Z"
+          d="M250 -30H500V60H250Z"
           fill="transparent"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -224,15 +219,13 @@ function Arm({ still, onScrub }: { still: boolean; onScrub: (seconds: number | n
 }
 
 /**
- * The record being heard: a turntable on its table with the sleeve standing behind.
+ * The player of a large screen: a turntable on its table with the sleeve standing behind.
  * Everything it does is also in the controls beside it, so it stays out of the keyboard's way.
  */
 export function Turntable({
-  small = false,
   shown,
   onScrub,
 }: {
-  small?: boolean;
   shown: boolean;
   /** The second under the needle while the arm is held, null once it is let go. */
   onScrub: (seconds: number | null) => void;
@@ -246,36 +239,24 @@ export function Turntable({
   }, [shown]);
   const record = useMotor(playing && shown && settled);
   if (!current) return null;
-  const { body, platter } = small ? HAND : DESK;
   const picture = { coverId: current.cover_id, seed: albumOf(current), priority: true };
   return (
-    <div
-      aria-hidden
-      className="tt-stage"
-      data-small={small}
-      data-playing={playing && settled}
-      data-testid="turntable"
-    >
+    <div aria-hidden className="tt-stage" data-playing={playing && settled} data-testid="turntable">
       <div key={`s${current.cover_id}`} className="tt-sleeve">
         <Cover {...picture} className="size-full rounded-none" />
       </div>
       <div className="tt-deck">
         <div className="tt-shadow" />
         <div className="tt-glow" />
-        {body.map((z, i) => (
+        {BODY.map((i) => (
           <i
             key={i}
             className="tt-body"
-            style={
-              {
-                "--deep": `${Math.round((z / -37.4) * 100)}%`,
-                transform: `translateZ(calc(${z.toFixed(1)} * var(--u)))`,
-              } as CSSProperties
-            }
+            style={{ transform: `translateZ(calc(${((i - 11) * 3.4).toFixed(1)} * var(--u)))` }}
           />
         ))}
         <div className="tt-plate tt-well" />
-        {platter.map((z) => (
+        {PLATTER.map((z) => (
           <div
             key={z}
             className="tt-plate tt-platter"
