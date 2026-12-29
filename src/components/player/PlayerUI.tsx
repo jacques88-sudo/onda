@@ -42,6 +42,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 import { toast } from "sonner";
@@ -51,6 +52,7 @@ import { DiscStrip } from "@/components/player/DiscStrip";
 import { LyricsPanel } from "@/components/player/LyricsPanel";
 import { usePlayer, useProgress } from "@/components/player/PlayerProvider";
 import type { PlayerSheet } from "@/components/player/sheet";
+import { Turntable } from "@/components/player/Turntable";
 import { SoundControls } from "@/components/SoundControls";
 import { TrackPlaces } from "@/components/TrackPlaces";
 import { Button } from "@/components/ui/button";
@@ -70,17 +72,25 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useCoverColor } from "@/hooks/use-cover-color";
 import { useLibraryActions } from "@/hooks/use-library";
+import { useLargeScreen } from "@/hooks/use-media";
 import { usePlayback } from "@/hooks/use-settings";
 import { usePan } from "@/hooks/use-pan";
 import { albumIdOf, albumOf, artistOf, type Track } from "@/lib/music";
 import { formatDuration } from "@/lib/queue";
 import { cn } from "@/lib/utils";
 
-function SeekBar({ className }: { className?: string }) {
+function SeekBar({
+  className,
+  scrub = null,
+}: {
+  className?: string;
+  /** The second chosen by other means, such as the arm of the turntable. */
+  scrub?: number | null;
+}) {
   const { seek, current } = usePlayer();
   const { time, duration } = useProgress();
   const [dragging, setDragging] = useState<number | null>(null);
-  const value = dragging ?? Math.min(time, duration || time);
+  const value = dragging ?? scrub ?? Math.min(time, duration || time);
 
   return (
     <div className={cn("grid gap-1.5", className)}>
@@ -565,7 +575,10 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
   const actions = useLibraryActions();
   /** What stands in the middle of the player. */
   const [view, setView] = useState<"disc" | "queue" | "lyrics">("disc");
-  const showQueue = view === "queue";
+  /** On the screen of a computer: a turntable, with the queue always beside it. */
+  const large = useLargeScreen();
+  const [scrub, setScrub] = useState<number | null>(null);
+  const showQueue = view === "queue" && !large;
   const [soundOpen, setSoundOpen] = useState(false);
   const { current } = player;
   const tint = useCoverColor(current?.cover_id);
@@ -607,6 +620,75 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
 
   if (!current) return null;
 
+  const controls = (
+    <div className="grid gap-4 pt-4 pb-6">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <div className="min-w-0">
+          <h2 className={large ? "player-room-title" : "truncate text-2xl font-bold"}>
+            {current.title}
+          </h2>
+          <TrackPlaces track={current} onLeave={onClose} className="mt-1.5" />
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-lg"
+          aria-label={current.liked ? "Togli dai preferiti" : "Aggiungi ai preferiti"}
+          aria-pressed={current.liked}
+          onClick={() => void actions.toggleLike(current)}
+          className={cn("rounded-full", current.liked ? "text-primary" : "text-muted-foreground")}
+        >
+          <Heart className={cn("size-6!", current.liked && "fill-current")} />
+        </Button>
+      </div>
+
+      {shown ? <SeekBar scrub={scrub} /> : <div className="h-[42px]" />}
+
+      <div className="mx-auto flex w-full max-w-md items-center justify-between">
+        {modes.shuffle}
+        <Button
+          type="button"
+          variant="ghost"
+          aria-label="Brano precedente"
+          onClick={() => player.prev()}
+          className="size-14 rounded-full"
+        >
+          <SkipBack className="size-7! fill-current" />
+        </Button>
+        <PlayPause size="lg" />
+        <Button
+          type="button"
+          variant="ghost"
+          aria-label="Brano successivo"
+          onClick={player.next}
+          className="size-14 rounded-full"
+        >
+          <SkipForward className="size-7! fill-current" />
+        </Button>
+        {modes.repeat}
+      </div>
+
+      <div className="-mx-3 grid grid-cols-5">
+        <ToolButton
+          icon={<MicVocal />}
+          label="Testo"
+          on={view === "lyrics"}
+          aria-pressed={view === "lyrics"}
+          onClick={() => setView(view === "lyrics" ? "disc" : "lyrics")}
+        />
+        <ToolButton
+          icon={<Radio />}
+          label="Radio"
+          aria-label="Radio da questo brano"
+          onClick={() => player.startRadio(current)}
+        />
+        <OverlapButton />
+        <SleepTimerButton />
+        <ToolButton icon={<SlidersHorizontal />} label="Suono" onClick={() => setSoundOpen(true)} />
+      </div>
+    </div>
+  );
+
   return (
     <div
       ref={sheet.ref}
@@ -615,18 +697,26 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
       aria-modal="true"
       aria-label="In riproduzione"
       className="player-sheet fixed inset-0 z-50 flex flex-col overflow-hidden bg-background"
+      style={{ "--cover": tint?.accent ?? "var(--primary)" } as CSSProperties}
     >
       {tint && (
         <div
           aria-hidden
           data-testid="player-tint"
           className="player-tint"
+          data-room={large}
           style={{ backgroundImage: `url(${tint.blurred})` }}
         />
       )}
-      <div aria-hidden className="player-veil" />
+      <div aria-hidden className="player-veil" data-room={large} />
+      {large && <div aria-hidden className="player-table" />}
 
-      <div className="pt-safe pb-safe relative mx-auto flex size-full max-w-md flex-col px-6">
+      <div
+        className={cn(
+          "pt-safe pb-safe relative mx-auto flex size-full flex-col px-6",
+          !large && "max-w-md",
+        )}
+      >
         <div
           className="grid touch-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 py-3"
           {...headerPan}
@@ -645,20 +735,24 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
           <p className="truncate text-center text-sm font-medium text-foreground/85">
             {showQueue ? "Coda" : "In riproduzione"}
           </p>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-lg"
-            aria-label={showQueue ? "Nascondi la coda" : "Mostra la coda"}
-            aria-pressed={showQueue}
-            onClick={() => setView(showQueue ? "disc" : "queue")}
-            className={cn("-mr-2 rounded-full", showQueue && "text-primary")}
-          >
-            <ListMusic className="size-5!" />
-          </Button>
+          {large ? (
+            <span className="size-10" />
+          ) : (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-lg"
+              aria-label={showQueue ? "Nascondi la coda" : "Mostra la coda"}
+              aria-pressed={showQueue}
+              onClick={() => setView(showQueue ? "disc" : "queue")}
+              className={cn("-mr-2 rounded-full", showQueue && "text-primary")}
+            >
+              <ListMusic className="size-5!" />
+            </Button>
+          )}
         </div>
 
-        {showQueue && shown ? (
+        {large ? null : showQueue && shown ? (
           <QueueList />
         ) : view === "lyrics" && shown ? (
           <LyricsPanel />
@@ -666,77 +760,20 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
           <DiscStrip sheet={sheet} />
         )}
 
-        <div className="grid gap-4 pt-4 pb-6">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-            <div className="min-w-0">
-              <h2 className="truncate text-2xl font-bold">{current.title}</h2>
-              <TrackPlaces track={current} onLeave={onClose} className="mt-1.5" />
+        {large ? (
+          <div className="player-room">
+            <Turntable shown={shown} onScrub={setScrub} />
+            <div className="flex h-full min-h-0 flex-col">
+              {controls}
+              <div className="player-room-list">
+                <h3 className="text-lg font-bold">{view === "lyrics" ? "Testo" : "Coda"}</h3>
+                {shown && (view === "lyrics" ? <LyricsPanel /> : <QueueList />)}
+              </div>
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-lg"
-              aria-label={current.liked ? "Togli dai preferiti" : "Aggiungi ai preferiti"}
-              aria-pressed={current.liked}
-              onClick={() => void actions.toggleLike(current)}
-              className={cn(
-                "rounded-full",
-                current.liked ? "text-primary" : "text-muted-foreground",
-              )}
-            >
-              <Heart className={cn("size-6!", current.liked && "fill-current")} />
-            </Button>
           </div>
-
-          {shown ? <SeekBar /> : <div className="h-[42px]" />}
-
-          <div className="flex items-center justify-between">
-            {modes.shuffle}
-            <Button
-              type="button"
-              variant="ghost"
-              aria-label="Brano precedente"
-              onClick={() => player.prev()}
-              className="size-14 rounded-full"
-            >
-              <SkipBack className="size-7! fill-current" />
-            </Button>
-            <PlayPause size="lg" />
-            <Button
-              type="button"
-              variant="ghost"
-              aria-label="Brano successivo"
-              onClick={player.next}
-              className="size-14 rounded-full"
-            >
-              <SkipForward className="size-7! fill-current" />
-            </Button>
-            {modes.repeat}
-          </div>
-
-          <div className="-mx-3 grid grid-cols-5">
-            <ToolButton
-              icon={<MicVocal />}
-              label="Testo"
-              on={view === "lyrics"}
-              aria-pressed={view === "lyrics"}
-              onClick={() => setView(view === "lyrics" ? "disc" : "lyrics")}
-            />
-            <ToolButton
-              icon={<Radio />}
-              label="Radio"
-              aria-label="Radio da questo brano"
-              onClick={() => player.startRadio(current)}
-            />
-            <OverlapButton />
-            <SleepTimerButton />
-            <ToolButton
-              icon={<SlidersHorizontal />}
-              label="Suono"
-              onClick={() => setSoundOpen(true)}
-            />
-          </div>
-        </div>
+        ) : (
+          controls
+        )}
       </div>
 
       <Dialog open={soundOpen} onOpenChange={setSoundOpen}>

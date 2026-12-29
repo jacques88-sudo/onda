@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useCoverUrl } from "@/hooks/use-library";
+import { useLargeScreen, useLowScreen } from "@/hooks/use-media";
 import { kindOf, paintSpine, spineFonts, type SpineLook } from "@/lib/spine-paint";
 
 /** Painting shares each frame with scrolling: a few spines at a time, in order. */
@@ -67,21 +68,8 @@ async function strip(id: string, url: string) {
   strips.set(id, canvas);
 }
 
-const media = (query: string) =>
-  [
-    (tell: () => void) => {
-      const list = matchMedia(query);
-      list.addEventListener("change", tell);
-      return () => list.removeEventListener("change", tell);
-    },
-    () => matchMedia(query).matches,
-    () => false,
-  ] as const;
-/** The same two as in the styles: a phone lying on its side, and the screen of a computer. */
-const LOW = media("(max-height: 520px)");
-const LARGE = media("(min-width: 1100px) and (min-height: 640px)");
 /** How much larger the whole shelf is, seen from a desk and not from the hand. */
-export const useShelfScale = () => (useSyncExternalStore(...LARGE) ? 1.4 : 1);
+export const useShelfScale = () => (useLargeScreen() ? 1.4 : 1);
 
 /** The picture of a spine: painted when it comes near the screen, let go when it is far. */
 export function SpineCanvas({
@@ -103,7 +91,7 @@ export function SpineCanvas({
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const url = useCoverUrl(coverId);
-  const low = useSyncExternalStore(...LOW);
+  const low = useLowScreen();
   const h = height ?? (low ? 206 : 256);
   const [close, setClose] = useState(false);
   useEffect(() => (ref.current ? watch(ref.current, setClose) : undefined), []);

@@ -602,6 +602,58 @@ li:nth-child(4n) > * > .hue-tile { --hue-tile: var(--violet); }
 @media (prefers-color-scheme: dark) {
   .player-veil { background: linear-gradient(color-mix(in oklab, var(--background) 12%, transparent), color-mix(in oklab, var(--background) 45%, transparent) 65%, color-mix(in oklab, var(--background) 88%, transparent)); }
 }
+/* The player on a large screen: a turntable on its table, lit by the colour of the cover. */
+.player-veil[data-room="true"] { background: radial-gradient(46% 52% at 32% 38%, color-mix(in oklab, var(--cover) 34%, transparent), transparent), linear-gradient(color-mix(in oklab, var(--background) 66%, transparent), color-mix(in oklab, var(--background) 74%, transparent) 55%, color-mix(in oklab, var(--background) 90%, transparent)); }
+@media (prefers-color-scheme: light) { .player-tint[data-room="true"] { filter: brightness(1.6) saturate(1.25); } }
+.player-room-list { display: flex; flex: 1; flex-direction: column; min-height: 0; margin-inline: -8px; padding: 12px 8px 0; border-top: 1px solid color-mix(in oklab, var(--foreground) 15%, transparent); mask: linear-gradient(black calc(100% - 28px), transparent); }
+.player-table { position: absolute; inset: auto 0 0; height: 36%; background: radial-gradient(44% 75% at 32% 46%, color-mix(in oklab, var(--cover) 32%, transparent), transparent), linear-gradient(color-mix(in oklab, var(--tt-table) 79%, var(--cover)), var(--tt-table-low) 85%); mask: linear-gradient(transparent, black 9%); }
+.player-sheet {
+  --tt-top: #fbf9f6; --tt-top-low: #e6e1db; --tt-side: #cfc8c0; --tt-side-low: #a9a29b; --tt-light: #fff; --tt-line: #fff; --tt-ink: #4b4540;
+  --tt-tube: #2b2930; --tt-tube-mid: #615d69; --tt-tube-light: #a9a5b0; --tt-knob: #f7f5f2; --tt-knob-low: #cdc7c0;
+  --tt-platter: #d9d5d2; --tt-rim: linear-gradient(150deg, #fff, #dcd7d3 55%, #fff); --tt-well: #0000000d;
+  --tt-shade: #3a2f2a4d; --tt-glow: white; --tt-sleeve-shade: #2b201a66; --tt-table: #e6e1db; --tt-table-low: var(--background);
+}
+@media (prefers-color-scheme: dark) {
+  .player-sheet {
+    --tt-top: #37323d; --tt-top-low: #221e27; --tt-side: #1b1820; --tt-side-low: #0c0a0e; --tt-light: #ffffff1f; --tt-line: #ffffff2b; --tt-ink: #e9e3ec;
+    --tt-tube: #8f8c97; --tt-tube-mid: #d6d4da; --tt-tube-light: #fff; --tt-knob: #4a4451; --tt-knob-low: #1d1a21;
+    --tt-platter: #4a4552; --tt-rim: linear-gradient(150deg, #8f8997, #4c4654 55%, #7b7584); --tt-well: #0004;
+    --tt-shade: #000c; --tt-glow: color-mix(in oklab, var(--cover), white 55%); --tt-sleeve-shade: #000a; --tt-table: #2a2530; --tt-table-low: #121015;
+  }
+}
+.player-room { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) minmax(320px, 520px); grid-template-rows: minmax(0, 1fr); gap: clamp(26px, 3.4vw, 68px); min-height: 0; padding: 0 clamp(0px, 1.4vw, 28px) 20px; }
+.player-room-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding-bottom: 0.08em; font-size: clamp(28px, 2.5vw, 46px); font-weight: 700; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+/* Every measure is a thousandth of the width of the turntable. */
+.tt-stage { --w: min(100vw - 660px, (100dvh - 134px) * 1.24, 1260px); --u: calc(var(--w) / 1000); position: relative; min-width: 0; perspective: calc(1750 * var(--u)); perspective-origin: 50% -6%; user-select: none; }
+.tt-deck { position: absolute; left: 50%; bottom: calc(-34 * var(--u)); width: var(--w); height: calc(730 * var(--u)); margin-left: calc(var(--w) / -2); transform: translateY(calc(-70 * var(--u))) rotateX(57deg); transform-origin: 50% 100%; transform-style: preserve-3d; }
+.tt-deck > * { position: absolute; }
+.tt-body { inset: 0; border-radius: calc(44 * var(--u)); background: color-mix(in oklab, var(--tt-side), var(--tt-side-low)); }
+.tt-body + .tt-body + .tt-body + .tt-body { background: color-mix(in oklab, var(--tt-side) 75%, var(--tt-side-low)); }
+.tt-body + .tt-body + .tt-body + .tt-body + .tt-body + .tt-body + .tt-body + .tt-body { background: var(--tt-side); }
+.tt-body:has(+ .tt-well) { background: radial-gradient(75% 85% at 24% 4%, var(--tt-light), transparent), linear-gradient(160deg, color-mix(in oklab, var(--tt-top) 95%, var(--cover)), color-mix(in oklab, var(--tt-top-low) 91%, var(--cover))) !important; box-shadow: inset 0 0 0 calc(1.6 * var(--u)) var(--tt-line); }
+.tt-shadow { inset: calc(26 * var(--u)) calc(-16 * var(--u)) calc(-46 * var(--u)); border-radius: calc(30 * var(--u)); background: var(--tt-shade); filter: blur(calc(24 * var(--u))); transform: translateZ(calc(-84 * var(--u))); }
+.tt-glow { inset: calc(10 * var(--u)) calc(-40 * var(--u)) calc(-74 * var(--u)); border-radius: calc(80 * var(--u)); background: color-mix(in oklab, var(--cover) 70%, var(--tt-glow)); filter: blur(calc(38 * var(--u))); opacity: 0; transform: translateZ(calc(-66 * var(--u))); transition: opacity 700ms; }
+.tt-stage[data-playing="true"] .tt-glow { opacity: 0.72; }
+.tt-plate { left: calc(48 * var(--u)); top: calc(31 * var(--u)); width: calc(664 * var(--u)); aspect-ratio: 1; border-radius: 50%; }
+.tt-well { scale: 1.012; background: var(--tt-well); }
+.tt-platter { scale: 0.976; background: color-mix(in oklab, var(--tt-platter) 82%, var(--cover)); }
+.tt-rim { scale: 0.976; translate: 0 0 calc(24 * var(--u)); background: var(--tt-rim); }
+.tt-record { scale: 0.94; translate: 0 0 calc(28 * var(--u)); cursor: pointer; }
+.tt-turn, .tt-turn canvas, .tt-gleam { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+.tt-label { position: absolute; inset: 18.5%; border-radius: 50%; box-shadow: 0 0 0 calc(2 * var(--u)) #0b0a0d, 0 0 calc(10 * var(--u)) #000a; animation: tt-appear 420ms ease-out; }
+.tt-gleam { pointer-events: none; background: conic-gradient(from -8deg, #fff0 0, #ffffff30 26deg, #fff0 58deg 176deg, #ffffff24 208deg, #fff0 236deg); mask: radial-gradient(closest-side, #0003 62%, #000 64%); }
+.tt-pin { left: calc(369 * var(--u)); top: calc(352 * var(--u)); width: calc(22 * var(--u)); aspect-ratio: 1; border-radius: 50%; translate: 0 0 calc(33 * var(--u)); background: radial-gradient(circle at 35% 30%, #fff, #b9b8bb 45%, #66656b); box-shadow: 0 calc(3 * var(--u)) calc(5 * var(--u)) #000a; pointer-events: none; }
+.tt-start { left: calc(44 * var(--u)); bottom: calc(40 * var(--u)); display: grid; place-items: center; width: calc(74 * var(--u)); aspect-ratio: 1; border-radius: 50%; translate: 0 0 calc(6 * var(--u)); background: var(--primary); color: var(--primary-foreground); box-shadow: 0 0 0 calc(5 * var(--u)) color-mix(in oklab, var(--tt-top-low), black 6%); }
+.tt-start svg { width: 42%; height: 42%; fill: currentColor; }
+.tt-brand { right: calc(48 * var(--u)); bottom: calc(46 * var(--u)); display: flex; align-items: center; gap: calc(9 * var(--u)); color: var(--tt-ink); font-family: var(--font-display); font-size: calc(25 * var(--u)); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+.tt-brand img { width: calc(34 * var(--u)); border-radius: calc(8 * var(--u)); }
+.tt-arm { inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; translate: 0 0 calc(44 * var(--u)); }
+.tt-hand { pointer-events: auto; cursor: grab; touch-action: none; }
+.tt-hand:active { cursor: grabbing; }
+.tt-sleeve { position: absolute; left: 50%; bottom: calc(318 * var(--u)); width: calc(410 * var(--u)); aspect-ratio: 1; margin-left: calc(-470 * var(--u)); overflow: hidden; border-radius: 4px; transform: rotateY(7deg) rotateX(5deg); transform-origin: 50% 100%; box-shadow: calc(4 * var(--u)) calc(8 * var(--u)) calc(40 * var(--u)) var(--tt-sleeve-shade); animation: tt-appear 420ms ease-out; }
+.tt-sleeve::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #ffffff2e, inset 3px 0 3px #fff3; }
+@keyframes tt-appear { from { opacity: 0.15; } }
+@media (prefers-reduced-motion: reduce) { .tt-label, .tt-sleeve { animation: none; } }
 .lyrics-view { scrollbar-width: none; mask-image: linear-gradient(transparent, black 32px calc(100% - 48px), transparent); }
 .lyrics-line { transition: opacity 250ms ease; }
 .disc-stage { display: flex; flex: 1; min-height: 0; margin-inline: -24px; overflow: hidden; touch-action: none; user-select: none; cursor: grab; }

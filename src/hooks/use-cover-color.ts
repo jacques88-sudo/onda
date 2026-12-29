@@ -5,6 +5,8 @@ import { useCoverUrl } from "@/hooks/use-library";
 export interface CoverColor {
   /** Average colour of the cover, as a CSS colour. */
   background: string;
+  /** The colour that stands out on it, or the average of a cover without any. */
+  accent: string;
   /** Whether dark lettering reads better than light on it. */
   light: boolean;
   /** The cover out of focus, never so bright that white lettering is lost on it. */
@@ -34,6 +36,21 @@ function outOfFocus(dots: HTMLCanvasElement, data: Uint8ClampedArray): string {
   return canvas.toDataURL("image/jpeg", 0.85);
 }
 
+/** The average of the dots, each counting the more the livelier it is. */
+export function accentOf(data: Uint8ClampedArray): string {
+  const sum = [0, 0, 0];
+  let total = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const dot = [data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0];
+    const lively = Math.max(...dot) - Math.min(...dot);
+    // A cover in black and white still gets its grey.
+    const weight = lively * lively + 1;
+    dot.forEach((value, k) => (sum[k] = (sum[k] ?? 0) + value * weight));
+    total += weight;
+  }
+  return `rgb(${sum.map((value) => Math.round(value / total)).join(" ")})`;
+}
+
 /** Reads a tiny version of the picture, shrunk by the browser away from the page's own work. */
 async function sample(url: string): Promise<CoverColor | null> {
   const picture = await (await fetch(url)).blob();
@@ -60,6 +77,7 @@ async function sample(url: string): Promise<CoverColor | null> {
   b = Math.round(b / pixels);
   return {
     background: `rgb(${r} ${g} ${b})`,
+    accent: accentOf(data),
     light: 0.299 * r + 0.587 * g + 0.114 * b > 150,
     blurred: outOfFocus(canvas, data),
   };

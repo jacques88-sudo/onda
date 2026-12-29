@@ -119,11 +119,11 @@ const browser = await chromium.launch(
   existsSync(local) ? { executablePath: local } : { channel: "chrome" },
 );
 
-async function phone({ colorScheme, width, full }) {
+async function device({ colorScheme, width, full, desk = false }) {
   const context = await browser.newContext({
     viewport: { width, height: 780 },
-    isMobile: true,
-    hasTouch: true,
+    isMobile: !desk,
+    hasTouch: !desk,
     colorScheme,
     locale: "it-IT",
     reducedMotion: "reduce",
@@ -220,15 +220,20 @@ const runs = [
   { label: "chiaro", colorScheme: "light", width: 360, full: true },
   { label: "scuro", colorScheme: "dark", width: 412, full: true },
   { label: "vuota", colorScheme: "dark", width: 360, full: false },
+  // The player has a room of its own on the screen of a computer.
+  { label: "computer", colorScheme: "light", width: 1280, full: true, desk: true },
+  { label: "computer scuro", colorScheme: "dark", width: 1280, full: true, desk: true },
 ];
+const AT_DESK = ["lettore", "lettore-testo", "lettore-suono"];
 const problems = (
   await Promise.all(
     runs.map(async (run) => {
-      const context = await phone(run);
+      const context = await device(run);
       const out = [];
       for (const page of wanted) {
         // With no songs there is nothing to play.
         if (page[2] && !run.full) continue;
+        if (run.desk && !AT_DESK.includes(page[0])) continue;
         out.push(...(await look(context, page, run.label)));
       }
       return out;
