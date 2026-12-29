@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from "react";
 
 import { hasAudioName } from "@/lib/audio-types";
+import { songKey } from "@/lib/discover";
 import { str } from "@/lib/lookup";
-import { duplicateIndex, type Track } from "@/lib/music";
+import type { Track } from "@/lib/music";
 import { macAbout, macJoin, macStop, macTake, macUrl } from "@/lib/native";
 
 /**
@@ -98,8 +99,17 @@ export function onPhone(tracks: readonly Track[]): (song: MacSong) => boolean {
   const places = new Set(
     tracks.flatMap((t) => (t.path === undefined ? [] : [key(t.path.replace(/^Onda\//, ""))])),
   );
-  const same = duplicateIndex(tracks);
-  return (song) => places.has(key(song.path)) || same.find(song) !== undefined;
+  // The album may have been corrected on one side only; as long, it is the same recording.
+  const lengths = new Map<string, number[]>();
+  for (const { artist, title, duration_seconds } of tracks) {
+    const name = songKey(artist, title);
+    lengths.set(name, [...(lengths.get(name) ?? []), duration_seconds]);
+  }
+  return (song) =>
+    places.has(key(song.path)) ||
+    (lengths.get(songKey(song.artist, song.title)) ?? []).some(
+      (length) => Math.abs(length - song.duration_seconds) <= 2,
+    );
 }
 
 /* ---------- the way in ---------- */

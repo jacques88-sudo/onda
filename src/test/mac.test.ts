@@ -51,7 +51,7 @@ describe("i brani sul Mac", () => {
     expect(onPhone([])(song)).toBe(false);
     expect(onPhone([track({ path: placeOf(one.path) })])(song)).toBe(true);
     expect(onPhone([track({ path: `Onda/${placeOf(one.path)}` })])(song)).toBe(true);
-    expect(onPhone([track({ size_bytes: 5000, duration_seconds: 200 })])(song)).toBe(true);
+    expect(onPhone([track({ size_bytes: 5000, duration_seconds: 200 })])(song)).toBe(false);
     expect(onPhone([track({ ...one, path: "altrove.mp3", duration_seconds: 201 })])(song)).toBe(
       true,
     );
