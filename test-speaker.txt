@@ -1,10 +1,5 @@
 ls: /sdcard/Music: No such file or directory
-mkdir: '/sdcard/Music': No such file or directory
-not ready Command failed: adb shell ls /sdcard/Music || mkdir -p /sdcard/Music
-ls: /sdcard/Music: No such file or directory
-mkdir:
-ls: /sdcard/Music: No such file or directory
-/tmp/Music/: 40 files pushed, 0 skipped. 0.5 MB/s (8358447 bytes in 14.778s)
+/tmp/Music/: 40 files pushed, 0 skipped. 0.3 MB/s (8358447 bytes in 24.086s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)
@@ -14,7 +9,7 @@ OK   the button, after a short pause after 0 s, in the foreground: true
 OK   quiet without the loudspeaker 
 OK   the loudspeaker is back after 2 s, in the foreground: true
 OK   goes on when the screen goes off after 0 s, in the foreground: true
-["29/12/26, 23:33:57: cartella: 40 file, non letti 0, aggiunti: 40","29/12/26, 23:34:12: cartella: 40 file, non letti 0","29/12/26, 23:34:35: Onda torna in primo piano prima di suonare","29/12/26, 23:35:15: uscita audio scollegata, pausa","29/12/26, 23:35:37: stesso Bluetooth ricollegato, la musica riprende"]
+["29/12/26, 23:42:18: cartella: 40 file, non letti 0, aggiunti: 40","29/12/26, 23:42:43: cartella: 40 file, non letti 0","29/12/26, 23:43:07: Onda torna in primo piano prima di suonare","29/12/26, 23:43:47: uscita audio scollegata, pausa","29/12/26, 23:44:09: stesso Bluetooth ricollegato, la musica riprende"]
 mHardeningOverride=0
 ## Hardening enforcement
 	android.media.audio.autoPublicVolumeApiHardening:true

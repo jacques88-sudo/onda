@@ -1,31 +1,31 @@
 ls: /sdcard/Music: No such file or directory
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
-/tmp/Music/: 40 files pushed, 0 skipped. 86.3 MB/s (8358447 bytes in 0.092s)
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3' to '/sdcard/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 41.7 MB/s (8358447 bytes in 0.191s)
 adb: error: failed to read copy response: EOF
 not ready Command failed: adb push /tmp/Music /sdcard/
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
-/tmp/Music/: 40 files pushed, 0 skipped. 2.3 MB/s (8358447 bytes in 3.497s)
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 2/Album è 2_/04 
+/tmp/Music/: 40 files pushed, 0 skipped. 1.5 MB/s (8358447 bytes in 5.473s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
 OK   asks to meet the car 
 OK   knows it can 
-OK   tells its version Versione dell'app: 1.2.76
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 96.8 MB/s (265871 bytes in 0.003s)
+OK   tells its version Versione dell'app: 1.2.77
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 146.7 MB/s (266557 bytes in 0.002s)
 OK   the car pauses 
 OK   goes on after the pause of the car 
-OK   is closed 3964 -> 
+OK   is closed 4056 -> 
 OK   the car opens Onda 
 OK   quiet until the sound is there 
-OK   goes on by itself after being closed Brano 8.5 #100% & più, Artista 8, Album è 8 -> Brano 8.5 #100% & più, Artista 8, Album è 8
+OK   goes on by itself after being closed Brano 7.1 #100% & più, Artista 7, Album è 7 -> Brano 7.1 #100% & più, Artista 7, Album è 7
 OK   with the same song 
 OK   and keeps going 
 OK   stays in the foreground 
 OK   pauses 
-OK   is closed 5386 -> 
-OK   the play button opens Onda Brano 8.5 #100% & più, Artista 8, Album è 8
+OK   is closed 5250 -> 
+OK   the play button opens Onda Brano 8.4 #100% & più, Artista 8, Album è 8
 OK   the window joins the music true true true true true true
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 77.6 MB/s (254811 bytes in 0.003s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 28.7 MB/s (259903 bytes in 0.009s)
 OK   and shows Onda 1 s
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 124.7 MB/s (223592 bytes in 0.002s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 23.2 MB/s (231735 bytes in 0.010s)
 ALL GOOD
