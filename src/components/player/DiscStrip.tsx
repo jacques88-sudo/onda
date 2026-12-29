@@ -1,16 +1,23 @@
 import { useLayoutEffect, useRef } from "react";
 
-import { VinylRecord } from "@/components/Cover";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import type { PlayerSheet } from "@/components/player/sheet";
+import { Turntable } from "@/components/player/Turntable";
 import { usePan } from "@/hooks/use-pan";
-import { albumOf } from "@/lib/music";
 import { nextIndex, prevIndex } from "@/lib/queue";
 
-/** The record on the turntable with its neighbours: drag sideways to change, down to close. */
-export function DiscStrip({ sheet }: { sheet: PlayerSheet }) {
-  const { queue, index, repeat, playing, next, prev } = usePlayer();
-  const strip = useRef<HTMLDivElement>(null);
+const SLIDE = { duration: 320, easing: "cubic-bezier(0.2, 0.85, 0.25, 1)" };
+
+/** The turntable in the hand: its record is dragged sideways to change, down to close. */
+export function DiscStrip({
+  sheet,
+  onScrub,
+}: {
+  sheet: PlayerSheet;
+  onScrub: (seconds: number | null) => void;
+}) {
+  const { queue, index, repeat, next, prev } = usePlayer();
+  const stage = useRef<HTMLDivElement>(null);
   const around = repeat === "one" ? "all" : repeat;
   const after = nextIndex(index, queue.length, around);
   const before = prevIndex(index, queue.length, around);
@@ -18,22 +25,27 @@ export function DiscStrip({ sheet }: { sheet: PlayerSheet }) {
   const nextTrack = after === null || after === index ? undefined : queue[after];
   const prevTrack = before === index || before === after ? undefined : queue[before];
 
-  /* Whatever changed the track, the finger, a button or the end of a song, the records slide
-     from where they were: the new one is already in place and only the strip moves. */
+  /** The record and its sleeve go together; the turntable stays. */
+  const discs = () => [
+    ...(stage.current?.querySelectorAll<HTMLElement>(".tt-record, .tt-sleeve") ?? []),
+  ];
+  const slideTo = (x: number) => {
+    for (const disc of discs()) disc.style.setProperty("--slide", `${x}px`);
+  };
+
+  /* Whatever changed the track, the finger, a button or the end of a song, the new record comes
+     in from its side of the queue. */
   const last = useRef({ id: current?.id, next: nextTrack?.id, prev: prevTrack?.id, dx: 0 });
   useLayoutEffect(() => {
     const was = last.current;
     last.current = { id: current?.id, next: nextTrack?.id, prev: prevTrack?.id, dx: 0 };
-    const node = strip.current;
-    if (!node || !current || was.id === current.id) return;
-    const width = node.offsetWidth;
-    const from =
-      was.next === current.id ? width + was.dx : was.prev === current.id ? -width + was.dx : null;
+    if (!stage.current || !current || was.id === current.id) return;
+    slideTo(0);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    node.style.transform = "";
-    const time = { duration: 300, easing: "cubic-bezier(0.2, 0.85, 0.25, 1)" };
-    if (from === null) node.animate({ opacity: [0.2, 1] }, time);
-    else node.animate({ transform: [`translate3d(${from}px, 0, 0)`, "none"] }, time);
+    const side = was.next === current.id ? 1 : was.prev === current.id ? -1 : 0;
+    const from = side * stage.current.offsetWidth;
+    for (const disc of discs())
+      disc.animate({ transform: [`translateX(${from}px)`, "none"], opacity: [0.2, 1] }, SLIDE);
   }, [current, nextTrack, prevTrack]);
 
   const pan = usePan({
@@ -45,57 +57,31 @@ export function DiscStrip({ sheet }: { sheet: PlayerSheet }) {
       }
       // Nothing on that side: it gives a little and holds.
       const free = dx < 0 ? nextTrack : prevTrack;
-      const x = free ? dx : dx * 0.25;
-      last.current.dx = x;
-      if (strip.current) strip.current.style.transform = `translate3d(${x}px, 0, 0)`;
+      last.current.dx = free ? dx : dx * 0.25;
+      slideTo(last.current.dx);
     },
     onEnd: ({ axis, dx, dy, vx, vy }, cancelled) => {
       if (axis === "y") {
         sheet.release(dy, vy, cancelled);
         return;
       }
-      const node = strip.current;
-      if (!node) return;
-      const far = Math.abs(dx) > node.offsetWidth * 0.28 || Math.abs(vx) > 0.4;
+      if (!stage.current) return;
+      const far = Math.abs(dx) > stage.current.offsetWidth * 0.28 || Math.abs(vx) > 0.4;
       if (!cancelled && far && dx < 0 && nextTrack) next();
       else if (!cancelled && far && dx > 0 && prevTrack) prev(true);
       else {
-        const back = [`translate3d(${last.current.dx}px, 0, 0)`, "none"];
+        const back = [`translateX(${last.current.dx}px)`, "none"];
         last.current.dx = 0;
-        node.style.transform = "";
-        node.animate({ transform: back }, { duration: 220, easing: "ease-out" });
+        slideTo(0);
+        for (const disc of discs()) disc.animate({ transform: back }, SLIDE);
       }
     },
   });
 
   if (!current) return null;
-  const places = [
-    { track: prevTrack, side: -1 },
-    { track: current, side: 0 },
-    { track: nextTrack, side: 1 },
-  ];
   return (
-    <div className="disc-stage" {...pan}>
-      <div ref={strip} className="disc-strip">
-        {places.map(
-          ({ track, side }) =>
-            track && (
-              <div
-                key={track.id}
-                aria-hidden={side !== 0}
-                className="disc-place"
-                style={{ left: `${side * 100}%` }}
-              >
-                <VinylRecord
-                  coverId={track.cover_id}
-                  seed={albumOf(track)}
-                  playing={side === 0 && playing && sheet.shown}
-                  className="disc-large"
-                />
-              </div>
-            ),
-        )}
-      </div>
+    <div ref={stage} className="disc-stage" {...pan}>
+      <Turntable small shown={sheet.shown} onScrub={onScrub} />
     </div>
   );
 }

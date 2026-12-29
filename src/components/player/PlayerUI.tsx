@@ -575,10 +575,12 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
   const actions = useLibraryActions();
   /** What stands in the middle of the player. */
   const [view, setView] = useState<"disc" | "queue" | "lyrics">("disc");
-  /** On the screen of a computer: a turntable, with the queue always beside it. */
+  /** On the screen of a computer the queue is always beside the turntable. */
   const large = useLargeScreen();
   const [scrub, setScrub] = useState<number | null>(null);
   const showQueue = view === "queue" && !large;
+  /** The table the turntable stands on. */
+  const room = large || view === "disc";
   const [soundOpen, setSoundOpen] = useState(false);
   const { current } = player;
   const tint = useCoverColor(current?.cover_id);
@@ -704,12 +706,12 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
           aria-hidden
           data-testid="player-tint"
           className="player-tint"
-          data-room={large}
+          data-room={room}
           style={{ backgroundImage: `url(${tint.blurred})` }}
         />
       )}
-      <div aria-hidden className="player-veil" data-room={large} />
-      {large && <div aria-hidden className="player-table" />}
+      <div aria-hidden className="player-veil" data-room={room} />
+      {room && <div aria-hidden className="player-table" />}
 
       <div
         className={cn(
@@ -757,7 +759,7 @@ export function NowPlaying({ sheet }: { sheet: PlayerSheet }) {
         ) : view === "lyrics" && shown ? (
           <LyricsPanel />
         ) : (
-          <DiscStrip sheet={sheet} />
+          <DiscStrip sheet={sheet} onScrub={setScrub} />
         )}
 
         {large ? (

@@ -1,5 +1,5 @@
 import { Pause, Play } from "lucide-react";
-import { useEffect, useRef, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 
 import { Cover } from "@/components/Cover";
 import { usePlayer, useProgress } from "@/components/player/PlayerProvider";
@@ -8,8 +8,11 @@ import { albumOf } from "@/lib/music";
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** The body is as many sheets one above the other: this way its corners are round in depth too. */
-const BODY = Array.from({ length: 12 }, (_, i) => i);
-const PLATTER = [3, 7, 11, 15, 19];
+const sheets = (count: number, from: number, to: number) =>
+  Array.from({ length: count }, (_, i) => from + ((to - from) * i) / (count - 1));
+/** Fewer on a phone, where it is small and every sheet weighs on opening the player. */
+const DESK = { body: sheets(12, -37.4, 0), platter: sheets(5, 3, 19) };
+const HAND = { body: sheets(7, -37.4, 0), platter: sheets(3, 6, 18) };
 const TURN_MS = 6500;
 
 /** The grooves, drawn once. */
@@ -55,9 +58,10 @@ function useMotor(running: boolean) {
     const engine = motor.current;
     const goal = running ? 1 : 0;
     let frame = 0;
+    // The time of a frame can be a little before the moment it was asked for.
     let last = performance.now();
     const step = (now: number) => {
-      engine.speed += (goal - engine.speed) * (1 - Math.exp((last - now) / 330));
+      engine.speed += (goal - engine.speed) * (1 - Math.exp(-Math.max(0, now - last) / 330));
       last = now;
       if (Math.abs(goal - engine.speed) < 0.01) engine.speed = goal;
       if (engine.speed === 0) engine.spin.pause();
@@ -81,7 +85,7 @@ function useMotor(running: boolean) {
 }
 
 /** The arm goes along with the song; taken by its head and let go elsewhere, the song follows. */
-function Arm({ onScrub }: { onScrub: (seconds: number | null) => void }) {
+function Arm({ still, onScrub }: { still: boolean; onScrub: (seconds: number | null) => void }) {
   const { playing, seek, toggle } = usePlayer();
   const { time, duration } = useProgress();
   const arm = useRef<SVGGElement>(null);
@@ -110,22 +114,30 @@ function Arm({ onScrub }: { onScrub: (seconds: number | null) => void }) {
     state.current ??= { angle: target, up: playing ? 0 : 1, moving: false };
     if (calm()) state.current = { angle: target, up: playing ? 0 : 1, moving: false };
     place();
+    if (still) return;
     let frame = 0;
     let last = performance.now();
     const step = (now: number) => {
       if (held.current || !state.current) return;
-      const settled = stepArm(state.current, target, playing, Math.min(50, now - last));
+      const settled = stepArm(
+        state.current,
+        target,
+        playing,
+        Math.min(50, Math.max(0, now - last)),
+      );
       last = now;
       place();
       if (!settled) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [target, playing]);
+  }, [target, playing, still]);
 
   function onPointerDown(event: PointerEvent<SVGPathElement>) {
     if (!state.current || duration <= 0 || event.button !== 0) return;
     event.preventDefault();
+    // The arm is taken, not the record under it.
+    event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
     const width = event.currentTarget.ownerSVGElement?.clientWidth ?? 1000;
     held.current = { x: event.clientX, angle: state.current.angle, width };
@@ -196,7 +208,7 @@ function Arm({ onScrub }: { onScrub: (seconds: number | null) => void }) {
         />
         <path
           className="tt-hand"
-          d="M250 -30H500V60H250Z"
+          d="M250 -50H505V75H250Z"
           fill="transparent"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -212,38 +224,58 @@ function Arm({ onScrub }: { onScrub: (seconds: number | null) => void }) {
 }
 
 /**
- * The player of a large screen: a turntable on its table with the sleeve standing behind.
+ * The record being heard: a turntable on its table with the sleeve standing behind.
  * Everything it does is also in the controls beside it, so it stays out of the keyboard's way.
  */
 export function Turntable({
+  small = false,
   shown,
   onScrub,
 }: {
+  small?: boolean;
   shown: boolean;
   /** The second under the needle while the arm is held, null once it is let go. */
   onScrub: (seconds: number | null) => void;
 }) {
   const { current, playing, toggle } = usePlayer();
-  const record = useMotor(playing && shown);
+  const [settled, setSettled] = useState(false);
+  // Nothing on it moves while the player slides up, so the slide stays light.
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(shown), shown ? 330 : 0);
+    return () => clearTimeout(timer);
+  }, [shown]);
+  const record = useMotor(playing && shown && settled);
   if (!current) return null;
+  const { body, platter } = small ? HAND : DESK;
   const picture = { coverId: current.cover_id, seed: albumOf(current), priority: true };
   return (
-    <div aria-hidden className="tt-stage" data-playing={playing} data-testid="turntable">
+    <div
+      aria-hidden
+      className="tt-stage"
+      data-small={small}
+      data-playing={playing && settled}
+      data-testid="turntable"
+    >
       <div key={`s${current.cover_id}`} className="tt-sleeve">
         <Cover {...picture} className="size-full rounded-none" />
       </div>
       <div className="tt-deck">
         <div className="tt-shadow" />
         <div className="tt-glow" />
-        {BODY.map((i) => (
+        {body.map((z, i) => (
           <i
             key={i}
             className="tt-body"
-            style={{ transform: `translateZ(calc(${((i - 11) * 3.4).toFixed(1)} * var(--u)))` }}
+            style={
+              {
+                "--deep": `${Math.round((z / -37.4) * 100)}%`,
+                transform: `translateZ(calc(${z.toFixed(1)} * var(--u)))`,
+              } as CSSProperties
+            }
           />
         ))}
         <div className="tt-plate tt-well" />
-        {PLATTER.map((z) => (
+        {platter.map((z) => (
           <div
             key={z}
             className="tt-plate tt-platter"
@@ -268,7 +300,7 @@ export function Turntable({
           <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />
           Onda
         </div>
-        {shown && <Arm onScrub={onScrub} />}
+        {shown && <Arm still={!settled} onScrub={onScrub} />}
       </div>
     </div>
   );
