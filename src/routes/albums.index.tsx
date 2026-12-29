@@ -1,12 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  Disc3,
-  GalleryHorizontal,
-  Headphones,
-  LibraryBig,
-  MicVocal,
-  type LucideIcon,
-} from "lucide-react";
+import { Disc3, Headphones, MicVocal, SearchX, type LucideIcon } from "lucide-react";
 import { useCallback, useMemo } from "react";
 
 import { EmptyState, ListSkeleton, Page } from "@/components/PageParts";
@@ -25,8 +18,11 @@ import {
   albumDisc,
   artistDisc,
   byLetter,
+  isSide,
   parseShelfSearch,
   searchShelf,
+  SIDES,
+  splitSides,
   standingAlbum,
   standingArtist,
   standingByLetter,
@@ -55,7 +51,7 @@ export const Route = createFileRoute("/albums/")({
 type View = "albums" | "artists";
 
 function ShelfPage() {
-  const { tracks, isLoading } = useTracks();
+  const { tracks: everything, isLoading } = useTracks();
   const images = useArtistImages();
   const player = usePlayer();
   const search = Route.useSearch();
@@ -66,6 +62,12 @@ function ShelfPage() {
   /** Albums stand side by side as in a real shelf, or face the room one at a time. */
   const [faces, setFaces, facesReady] = useSetting("shelf-view");
   const onSide = faces !== "covers";
+
+  /** Italian music, foreign music, or with neither chosen the whole library. */
+  const sides = useMemo(() => splitSides(everything), [everything]);
+  const [savedSide, setSide, sideReady] = useSetting("shelf-side");
+  const side = sides && isSide(savedSide) ? savedSide : null;
+  const tracks = side && sides ? sides[side] : everything;
 
   const { q, genre, decade, year, liked, length, browse } = search;
   const found = useMemo(
@@ -134,22 +136,22 @@ function ShelfPage() {
   return (
     <Page wide={onSide && browse !== "menu" && search.folder !== "tracks"}>
       <div className="mb-2 flex min-h-12 items-center justify-between gap-3 pr-3">
-        <div>
+        <div className="min-w-0">
           <h1 className="text-3xl font-bold">Scaffale</h1>
           {browsing && <p className="text-sm text-muted-foreground">{counted}</p>}
         </div>
-        {/* The menu of filters and a list of songs are the same either way. */}
-        {discs.length > 0 && browse !== "menu" && search.folder !== "tracks" && (
+        {sides && browse !== "menu" && (
           <Choice
-            label="Come vedere i dischi"
-            value={onSide ? "spines" : "covers"}
+            label="Quale musica"
+            value={side}
             options={[
-              ["spines", "Dorsi", LibraryBig],
-              ["covers", "Copertine", GalleryHorizontal],
+              ["italian", SIDES.italian],
+              ["foreign", SIDES.foreign],
             ]}
             onChange={(next) => {
               setSearch({ disc: undefined });
-              void setFaces(next);
+              // Touching the one in use puts the whole library back.
+              void setSide(next === side ? null : next);
             }}
           />
         )}
@@ -181,7 +183,7 @@ function ShelfPage() {
           </Button>
         </div>
       )}
-      {isLoading || !ready || !facesReady ? (
+      {isLoading || !ready || !facesReady || !sideReady ? (
         <ListSkeleton />
       ) : discs.length === 0 ? (
         <EmptyState
@@ -190,7 +192,26 @@ function ShelfPage() {
           text="Quando aggiungi la tua musica, qui trovi i dischi da sfogliare per album o per artista."
         />
       ) : browse ? (
-        <FilterList tracks={tracks} search={search} setSearch={setSearch} spines={onSide} />
+        <FilterList
+          tracks={tracks}
+          search={search}
+          setSearch={setSearch}
+          spines={onSide}
+          onSpines={(next) => void setFaces(next ? "spines" : "covers")}
+        />
+      ) : found &&
+        side &&
+        found.tracks.length + found.albums.length + found.artists.length === 0 ? (
+        <EmptyState
+          icon={<SearchX />}
+          title={`Niente tra gli ${SIDES[side].toLowerCase()}`}
+          text="Stai guardando solo una parte della tua musica."
+          action={
+            <Button type="button" className="rounded-full" onClick={() => void setSide(null)}>
+              Cerca in tutto lo scaffale
+            </Button>
+          }
+        />
       ) : found ? (
         <FoundShelves
           found={found}
@@ -201,18 +222,18 @@ function ShelfPage() {
         />
       ) : onSide ? (
         <SpineShelves
-          key={view}
+          key={`${view} ${side}`}
           letters={standing}
           current={playing === null ? [] : [byArtist ? `artist:${playing}` : playing]}
         />
       ) : (
-        <LetterShelves key={view} letters={letters} playingDisc={playing} />
+        <LetterShelves key={`${view} ${side}`} letters={letters} playingDisc={playing} />
       )}
     </Page>
   );
 }
 
-/** Two ways side by side, one of them in use. */
+/** Two ways side by side. */
 function Choice<T extends string>({
   label,
   value,
@@ -220,8 +241,9 @@ function Choice<T extends string>({
   onChange,
 }: {
   label: string;
-  value: T;
-  options: readonly (readonly [T, string, LucideIcon])[];
+  /** The one in use, or null for neither. */
+  value: T | null;
+  options: readonly (readonly [T, string, LucideIcon?])[];
   onChange: (value: T) => void;
 }) {
   return (
@@ -235,7 +257,7 @@ function Choice<T extends string>({
           className="h-10 rounded-full px-3"
           onClick={() => onChange(id)}
         >
-          <Icon /> {name}
+          {Icon && <Icon />} {name}
         </Button>
       ))}
     </div>

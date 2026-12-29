@@ -64,6 +64,10 @@ export function library(now) {
         const id = `t${tracks.length}`;
         tracks.push({
           id,
+          // The first ones are kept in the app, so they can be played.
+          ...(tracks.length < 12
+            ? {}
+            : { path: `${a % 2 ? "Italiani" : "Stranieri"}/${artist}/${id}.mp3` }),
           title: `${WORDS[(a + b + c) % 10]} ${WORDS[(a * 3 + c) % 10].toLowerCase()}`,
           artist,
           album: `${WORDS[(a + b * 4) % 10]} ${1970 + a + b}`,

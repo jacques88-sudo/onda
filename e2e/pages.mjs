@@ -38,8 +38,11 @@ const PAGES = [
   ["scaffale-generi", "/albums?browse=genre"],
   ["scaffale-genere", "/albums?browse=genre", (page) => page.locator(".spine").first().click()],
   ["scaffale-tutti", "/albums?genre=Rock&folder=albums"],
-  // The choice is remembered: from here on the covers are in front.
-  ["scaffale-copertine", "/albums", tap(/^copertine/i)],
+  // The choices are remembered: the whole library is put back, then the covers stay in front.
+  ["scaffale-italiani", "/albums", tap(/^italiani/i)],
+  ["scaffale-italiani-niente", "/albums?q=zzz"],
+  ["scaffale-tutto", "/albums", tap(/^italiani/i)],
+  ["scaffale-copertine", "/albums?browse=menu", tap(/^copertine/i)],
   ["scaffale-filtro-copertine", "/albums?genre=Rock"],
   ["scaffale-ricerca", "/albums?q=luna"],
   ["scaffale-generi-copertine", "/albums?browse=genre"],

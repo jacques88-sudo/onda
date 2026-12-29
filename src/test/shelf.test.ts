@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterShelves, parseShelfSearch, searchShelf } from "@/lib/shelf";
+import { filterShelves, parseShelfSearch, searchShelf, splitSides } from "@/lib/shelf";
 import type { Track } from "@/lib/music";
 
 const song = (title: string, artist: string, album: string, genre: string, year = 1990) =>
@@ -67,5 +67,26 @@ describe("Search on the shelf", () => {
       ["Anni 2000", ["2004"]],
       ["Anni 1990", ["1990", "1997"]],
     ]);
+  });
+});
+
+describe("Italian and foreign music", () => {
+  const filed = (track: Track, path: string): Track => ({ ...track, path });
+  const [battisti, robbie, bobby] = LIBRARY as [Track, Track, Track, Track];
+  const carol = song("Angels at Christmas", "Robbie Williams", "Natale", "Natale");
+
+  it("follows the folders, and the artist for what is kept elsewhere", () => {
+    const sides = splitSides([
+      filed(battisti, "Music/Italiani/B/Lucio Battisti/una.mp3"),
+      filed(robbie, "Stranieri/R/Robbie Williams/rock.mp3"),
+      filed(carol, "Natale/Robbie Williams/angels.mp3"),
+      filed(bobby, "Natale/Bobby Helms/jingle.mp3"),
+    ]);
+    expect(sides?.italian.map((t) => t.title)).toEqual(["Una donna per amico"]);
+    expect(sides?.foreign.map((t) => t.title)).toEqual(["Rock DJ", "Angels at Christmas"]);
+  });
+  it("is not offered to a library without those folders", () => {
+    expect(splitSides(LIBRARY)).toBeNull();
+    expect(splitSides([filed(battisti, "Italiani/B/una.mp3"), robbie])).toBeNull();
   });
 });

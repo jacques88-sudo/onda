@@ -3,6 +3,7 @@ import {
   CalendarDays,
   ChevronRight,
   Clock,
+  GalleryHorizontal,
   Guitar,
   Heart,
   Play,
@@ -182,11 +183,14 @@ export function FilterList({
   search,
   setSearch,
   spines,
+  onSpines,
 }: {
   tracks: Track[];
   search: ShelfSearch;
   setSearch: SetSearch;
+  /** Records seen from their side, or by their covers. */
   spines: boolean;
+  onSpines: (spines: boolean) => void;
 }) {
   const { browse, liked } = search;
   const shelves = useMemo(
@@ -244,6 +248,26 @@ export function FilterList({
             </span>
             <span className="truncate text-left text-lg font-semibold">Preferiti</span>
             <span className="truncate text-sm text-primary">{liked ? "Attivo" : ""}</span>
+            <span />
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            className="filter-row"
+            aria-pressed={!spines}
+            onClick={() => {
+              onSpines(!spines);
+              setSearch(picked);
+            }}
+          >
+            <span className="filter-row-icon">
+              <GalleryHorizontal aria-hidden />
+            </span>
+            <span className="truncate text-left text-lg font-semibold">
+              Copertine al posto dei dorsi
+            </span>
+            <span className="truncate text-sm text-primary">{spines ? "" : "Attivo"}</span>
             <span />
           </button>
         </li>

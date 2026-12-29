@@ -24,6 +24,9 @@ import {
   type SearchResults,
 } from "@/lib/search";
 
+const isKey = <T extends object>(value: unknown, of: T): value is keyof T =>
+  typeof value === "string" && Object.hasOwn(of, value);
+
 /** One record on the shelf: an album, an artist with everything they have, a song, or a filter. */
 export interface Disc {
   kind: "album" | "artist" | "track" | "filter";
@@ -103,6 +106,36 @@ export const standingFilter = ({ id, name, detail, coverId, tracks = [] }: Disc)
   tracks,
   from: 0,
 });
+
+/** The two halves of a library divided by where its music comes from. */
+export const SIDES = { italian: "Italiani", foreign: "Stranieri" } as const;
+export type Side = keyof typeof SIDES;
+export const isSide = (value: unknown): value is Side => isKey(value, SIDES);
+
+/** The half a song is filed in, by the name of one of its folders. */
+function filedIn(track: Track): Side | null {
+  const folders = (track.path?.toLocaleLowerCase("it").split("/") ?? []).slice(0, -1);
+  if (folders.includes("italiani")) return "italian";
+  return folders.includes("stranieri") ? "foreign" : null;
+}
+
+/**
+ * The songs of each half, or null when the library is not divided this way. Those kept elsewhere,
+ * such as the Christmas ones, go with the others of their artist; with none, they are in neither.
+ */
+export function splitSides(tracks: readonly Track[]): Record<Side, Track[]> | null {
+  const artists = new Map<string, Side>();
+  for (const track of tracks) {
+    const side = filedIn(track);
+    if (side) artists.set(artistOf(track), side);
+  }
+  const sides: Record<Side, Track[]> = { italian: [], foreign: [] };
+  for (const track of tracks) {
+    const side = filedIn(track) ?? artists.get(artistOf(track));
+    if (side) sides[side].push(track);
+  }
+  return sides.italian.length > 0 && sides.foreign.length > 0 ? sides : null;
+}
 
 /** What stands on each letter, in order. */
 export function byLetter<T>(all: readonly T[], nameOf: (one: T) => string): Map<string, T[]> {
@@ -244,9 +277,6 @@ export const BROWSE = {
   length: "Durata",
 } as const;
 export type Browse = keyof typeof BROWSE;
-
-const isKey = <T extends object>(value: unknown, of: T): value is keyof T =>
-  typeof value === "string" && Object.hasOwn(of, value);
 
 export interface ShelfSearch {
   /** The record turned to show its cover. */
