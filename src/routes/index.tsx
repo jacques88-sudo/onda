@@ -4,6 +4,7 @@ import { useMemo, type ReactNode } from "react";
 
 import { BatteryNotice } from "@/components/BatteryNotice";
 import { Cover } from "@/components/Cover";
+import { HomeArt } from "@/components/HomeArt";
 import { ImportButton } from "@/components/ImportButton";
 import { MacLink } from "@/components/MacCard";
 import { InstallNotice } from "@/components/InstallNotice";
@@ -11,7 +12,7 @@ import { ListSkeleton, Page } from "@/components/PageParts";
 import { Moods } from "@/components/Moods";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import { useArtistImages, usePlaylists, usePlays, useTracks } from "@/hooks/use-library";
-import { useHomeLayout, usePlaylistCovers } from "@/hooks/use-settings";
+import { useHomeLayout, useLook, usePlaylistCovers } from "@/hooks/use-settings";
 import { artistKey } from "@/lib/db";
 import { isApple } from "@/lib/apple";
 import { albumIdOf, albumOf, artistOf, autoPlaylistTracks, countLabel, factsLabel, groupAlbums, groupArtists, type Track } from "@/lib/music";
@@ -67,6 +68,7 @@ function TrackRow({ tracks }: { tracks: Track[] }) {
 function Home() {
   const plays = usePlays();
   const [layout] = useHomeLayout();
+  const [{ theme, art }] = useLook();
   const { tracks, isLoading } = useTracks();
   const { playlists } = usePlaylists();
   const covers = usePlaylistCovers();
@@ -85,7 +87,8 @@ function Home() {
   }, [tracks, plays]);
   const top = useMemo(() => autoPlaylistTracks("top", tracks, plays, 12), [tracks, plays]);
 
-  return <div className="home-screen">
+  return <div className="home-screen" data-art={art}>
+    {art !== "none" && <div aria-hidden className="home-art"><HomeArt art={art} theme={theme} /></div>}
     <Page>
       <header className="mb-5 pt-2">
         <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">Bentornato</h1>

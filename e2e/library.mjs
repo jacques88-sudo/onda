@@ -124,7 +124,7 @@ export function library(now) {
 }
 
 /** Runs in the page: fills the storage the app has just created. */
-export async function fill({ tracks, playlists, plays, history, discover }) {
+export async function fill({ tracks, playlists, plays, history, discover, look }) {
   const db = await new Promise((resolve, reject) => {
     const ask = indexedDB.open("onda");
     ask.onsuccess = () => resolve(ask.result);
@@ -170,6 +170,7 @@ export async function fill({ tracks, playlists, plays, history, discover }) {
   plays.forEach((p) => tx.objectStore("plays").put(p));
   history.forEach((h) => tx.objectStore("history").add(h));
   tx.objectStore("settings").put(discover, "discover");
+  if (look) tx.objectStore("settings").put(look, "look");
   tx.objectStore("settings").put(
     [{ id: "f1", name: "Per i viaggi in macchina", playlists: ["p2"] }],
     "playlist-folders",

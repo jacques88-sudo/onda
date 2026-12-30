@@ -129,7 +129,7 @@ const browser = await chromium.launch(
   existsSync(local) ? { executablePath: local } : { channel: "chrome" },
 );
 
-async function device({ colorScheme, width, full, desk = false }) {
+async function device({ colorScheme, width, full, desk = false, look }) {
   const context = await browser.newContext({
     viewport: { width, height: 780 },
     isMobile: !desk,
@@ -153,7 +153,7 @@ async function device({ colorScheme, width, full, desk = false }) {
     const page = await context.newPage();
     await page.goto(base);
     await page.getByText("Bentornato").waitFor();
-    await page.evaluate(fill, library(Date.now()));
+    await page.evaluate(fill, { ...library(Date.now()), look });
     await page.close();
   }
   return context;
@@ -234,6 +234,26 @@ const runs = [
   { label: "computer", colorScheme: "light", width: 1280, full: true, desk: true },
   { label: "computer scuro", colorScheme: "dark", width: 1280, full: true, desk: true },
 ];
+// The other looks change only the colours: a few pages show them all.
+for (const [theme, art] of [
+  ["mare", "waves"],
+  ["bosco", "record"],
+  ["velluto", "sunset"],
+  ["neon", "bars"],
+  ["carbone", "none"],
+])
+  for (const [name, colorScheme] of [
+    ["chiaro", "light"],
+    ["scuro", "dark"],
+  ])
+    runs.push({
+      label: `${theme} ${name}`,
+      colorScheme,
+      width: 360,
+      full: true,
+      look: { theme, art },
+    });
+const LOOKS = ["home", "scaffale-filtro", "scopri", "playlist", "impostazioni", "lettore"];
 const AT_DESK = ["lettore", "lettore-testo", "lettore-suono"];
 const problems = (
   await Promise.all(
@@ -243,6 +263,7 @@ const problems = (
       for (const page of wanted) {
         // With no songs there is nothing to play.
         if (page[2] && !run.full) continue;
+        if (run.look && !LOOKS.includes(page[0])) continue;
         if (run.desk && !AT_DESK.includes(page[0])) continue;
         out.push(...(await look(context, page, run.label)));
       }

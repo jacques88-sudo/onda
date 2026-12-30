@@ -3,8 +3,12 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import "@/lib/native";
+import { wearLook } from "@/lib/look";
 import { getRouter } from "./router";
 import "./styles.css";
+import "./themes.css";
+
+wearLook();
 
 const router = getRouter();
 

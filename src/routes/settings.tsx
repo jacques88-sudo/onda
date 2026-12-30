@@ -31,6 +31,7 @@ import { toast } from "sonner";
 import { AccountPanel } from "@/components/AccountCard";
 import { BatteryNotice } from "@/components/BatteryNotice";
 import { ImportButton } from "@/components/ImportButton";
+import { LookChooser } from "@/components/LookChooser";
 import { MacPanel } from "@/components/MacCard";
 import { Page, PageTitle } from "@/components/PageParts";
 import { SoundControls } from "@/components/SoundControls";
@@ -543,6 +544,12 @@ function SettingsPage() {
         text="Con lo stesso account su telefono e computer ritrovi le stesse playlist, i preferiti, gli artisti con il cuore, Da avere e gli ascolti. I file della musica non vengono caricati: devono essere su ogni dispositivo."
       >
         <AccountPanel />
+      </Card>
+      <Card
+        title="Aspetto"
+        text="Scegli i colori di Onda e il disegno in cima alla Home. Chiaro o scuro segue il tuo dispositivo."
+      >
+        <LookChooser />
       </Card>
       <FolderCard />
       {takesFromMac && (

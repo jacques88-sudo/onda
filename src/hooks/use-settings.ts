@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
 import { getSetting, setSetting } from "@/lib/db";
+import { LOOK, normalizeLook, wearLook, type Look } from "@/lib/look";
 import type { Track } from "@/lib/music";
 import { LOVED_ARTISTS, normalizeLoved, toggleLoved } from "@/lib/loved-artists";
 import { normalizeOutputs, outputNow, SOUND_OUTPUTS, watchOutput, type Output } from "@/lib/output";
@@ -83,6 +84,20 @@ export function useHomeLayout(): [HomeItem[], (value: HomeItem[]) => Promise<voi
 export function usePlayback(): [PlaybackSettings, (value: PlaybackSettings) => Promise<void>] {
   const [raw, save] = useSetting("playback");
   return [useMemo(() => normalizePlayback(raw), [raw]), save];
+}
+
+/** The colours of Onda and the drawing of its home. */
+export function useLook(): [Look, (value: Look) => Promise<void>, boolean] {
+  const [raw, save, ready] = useSetting(LOOK);
+  return [useMemo(() => normalizeLook(raw), [raw]), save, ready];
+}
+
+/** Dresses the page with the look that was chosen, also when it comes from a backup. */
+export function useWornLook(): void {
+  const [look, , ready] = useLook();
+  useEffect(() => {
+    if (ready) wearLook(look);
+  }, [look, ready]);
 }
 
 /** Whether the words missing from a file are looked for in the online archive. */
