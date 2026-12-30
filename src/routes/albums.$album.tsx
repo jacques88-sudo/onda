@@ -9,6 +9,7 @@ import { usePlayer } from "@/components/player/PlayerProvider";
 import { TrackList } from "@/components/TrackList";
 import { Button } from "@/components/ui/button";
 import { useTracks } from "@/hooks/use-library";
+import { usePlaces } from "@/hooks/use-places";
 import { albumIdOf, albumNameOf, groupAlbums } from "@/lib/music";
 
 export const Route = createFileRoute("/albums/$album")({
@@ -37,6 +38,7 @@ function AlbumPage() {
   const player = usePlayer();
   const [choosing, setChoosing] = useState(false);
   const album = useMemo(() => groupAlbums(tracks).find((a) => a.id === id), [tracks, id]);
+  usePlaces(album?.tracks);
 
   return (
     <Page>

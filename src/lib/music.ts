@@ -99,12 +99,24 @@ export function letterOf(name: string): string {
 }
 export const compareShelf = (a: string, b: string) => compareText(shelfName(a), shelfName(b));
 
+/**
+ * The number of a song on its record: the one the listener wrote, then that of the catalogue,
+ * then that of the file. None at all when nobody knows it: a made up one would look true.
+ */
+export function placeOnRecord(t: Track): { no: number | null; disc: number } {
+  if (!t.edited?.includes("track_no") && t.listed?.no)
+    return { no: t.listed.no, disc: t.listed.disc };
+  return { no: t.track_no || null, disc: 1 };
+}
+const byPlace = (a: Track, b: Track) => {
+  const x = placeOnRecord(a);
+  const y = placeOnRecord(b);
+  if (x.no === null || y.no === null) return Number(x.no === null) - Number(y.no === null);
+  return x.disc - y.disc || x.no - y.no;
+};
+
 export function sortAlbumTracks(tracks: Track[]): Track[] {
-  return [...tracks].sort(
-    (a, b) =>
-      (a.track_no ?? Number.MAX_SAFE_INTEGER) - (b.track_no ?? Number.MAX_SAFE_INTEGER) ||
-      compareText(a.title, b.title),
-  );
+  return [...tracks].sort((a, b) => byPlace(a, b) || compareText(a.title, b.title));
 }
 
 function groupBy(tracks: Track[], keyOf: (t: Track) => string): Map<string, Track[]> {
@@ -141,9 +153,7 @@ export function groupArtists(tracks: Track[]): ArtistGroup[] {
       coverId: list.find((t) => t.cover_id)?.cover_id ?? null,
       tracks: [...list].sort(
         (a, b) =>
-          compareText(albumOf(a), albumOf(b)) ||
-          (a.track_no ?? 9999) - (b.track_no ?? 9999) ||
-          compareText(a.title, b.title),
+          compareText(albumOf(a), albumOf(b)) || byPlace(a, b) || compareText(a.title, b.title),
       ),
     }))
     .sort((a, b) => compareText(a.name, b.name));

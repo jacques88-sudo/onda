@@ -47,6 +47,12 @@ const PAGES = [
   ["scaffale-ricerca", "/albums?q=luna"],
   ["scaffale-generi-copertine", "/albums?browse=genre"],
   ["album", `/albums/${album}`],
+  [
+    "album-modifica",
+    `/albums/${album}`,
+    tap(/^altre azioni per/i),
+    (page) => page.getByRole("menuitem", { name: /modifica informazioni/i }).click(),
+  ],
   ["artisti", "/artists"],
   ["artista", "/artists/Farfalle"],
   ["album-copertina", `/albums/${album}`, tap(/^cambia copertina/i)],

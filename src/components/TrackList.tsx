@@ -60,6 +60,7 @@ import {
   albumOf,
   artistOf,
   parseGenreInput,
+  placeOnRecord,
   type Playlist,
   type Track,
 } from "@/lib/music";
@@ -73,6 +74,13 @@ function readYear(value: string): number | null | undefined {
   if (!value.trim()) return null;
   const year = Number(value);
   return Number.isInteger(year) && year >= 1000 && year <= 2100 ? year : undefined;
+}
+
+/** A track number typed by the listener, with the same rules. */
+function readPlace(value: string): number | null | undefined {
+  if (!value.trim()) return null;
+  const place = Number(value);
+  return Number.isInteger(place) && place >= 1 && place <= 999 ? place : undefined;
 }
 
 interface TrackListProps {
@@ -103,6 +111,23 @@ interface RowActions {
   takeOut: (track: Track) => void;
   openArtist: (track: Track) => void;
   openAlbum: (track: Track) => void;
+}
+
+/** The number of the song on its record; a dash when nobody knows it. */
+function PlaceNumber({ track }: { track: Track }) {
+  const { no, disc } = placeOnRecord(track);
+  if (no === null)
+    return (
+      <span role="img" aria-label="Numero della traccia sconosciuto">
+        –
+      </span>
+    );
+  return (
+    <span aria-label={disc > 1 ? `Traccia ${no} del disco ${disc}` : `Traccia ${no}`}>
+      {no}
+      {disc > 1 && <span className="block text-center text-[10px]/3">CD {disc}</span>}
+    </span>
+  );
 }
 
 const TrackRow = memo(function TrackRow({
@@ -142,7 +167,7 @@ const TrackRow = memo(function TrackRow({
       >
         {numbered ? (
           <span className="flex w-8 shrink-0 justify-center text-sm tabular-nums text-muted-foreground">
-            {isCurrent ? <Equalizer active={playing} /> : (track.track_no ?? position + 1)}
+            {isCurrent ? <Equalizer active={playing} /> : <PlaceNumber track={track} />}
           </span>
         ) : (
           <span className="relative shrink-0">
@@ -506,9 +531,12 @@ function EditTrackDialog({ track, onClose }: { track: Track | null; onClose: () 
   const [year, setYear] = useState("");
   const [busy, setBusy] = useState(false);
   const parsedYear = readYear(year);
+  const [place, setPlace] = useState("");
+  const parsedPlace = readPlace(place);
 
   useEffect(() => {
     if (!track) return;
+    setPlace(String(placeOnRecord(track).no ?? ""));
     setYear(track.year ? String(track.year) : "");
     setTitle(track.title);
     setArtist(track.artist);
@@ -518,7 +546,7 @@ function EditTrackDialog({ track, onClose }: { track: Track | null; onClose: () 
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!track || !title.trim() || parsedYear === undefined) return;
+    if (!track || !title.trim() || parsedYear === undefined || parsedPlace === undefined) return;
     setBusy(true);
     const saved = await actions.updateTrack(track.id, {
       title: title.trim().slice(0, 300),
@@ -526,6 +554,8 @@ function EditTrackDialog({ track, onClose }: { track: Track | null; onClose: () 
       album: album.trim().slice(0, 300),
       genres: parseGenreInput(genres),
       year: parsedYear,
+      // Written only when changed: a number that came by itself may still be corrected by itself.
+      ...(parsedPlace === placeOnRecord(track).no ? {} : { track_no: parsedPlace }),
     });
     setBusy(false);
     if (saved) onClose();
@@ -538,8 +568,8 @@ function EditTrackDialog({ track, onClose }: { track: Track | null; onClose: () 
           <DialogHeader>
             <DialogTitle>Modifica informazioni</DialogTitle>
             <DialogDescription>
-              Correggi titolo, artista, album, anno e genere. Le modifiche restano sul dispositivo,
-              senza cambiare il file originale.
+              Correggi titolo, artista, album, numero, anno e genere. Le modifiche restano sul
+              dispositivo, senza cambiare il file originale.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4">
@@ -571,17 +601,31 @@ function EditTrackDialog({ track, onClose }: { track: Track | null; onClose: () 
                 onChange={(e) => setAlbum(e.target.value)}
               />
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="track-year">Anno</Label>
-              <Input
-                id="track-year"
-                value={year}
-                inputMode="numeric"
-                maxLength={4}
-                placeholder="Es. 1984"
-                aria-invalid={parsedYear === undefined}
-                onChange={(e) => setYear(e.target.value)}
-              />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="track-place">Numero traccia</Label>
+                <Input
+                  id="track-place"
+                  value={place}
+                  inputMode="numeric"
+                  maxLength={3}
+                  placeholder="Es. 7"
+                  aria-invalid={parsedPlace === undefined}
+                  onChange={(e) => setPlace(e.target.value)}
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="track-year">Anno</Label>
+                <Input
+                  id="track-year"
+                  value={year}
+                  inputMode="numeric"
+                  maxLength={4}
+                  placeholder="Es. 1984"
+                  aria-invalid={parsedYear === undefined}
+                  onChange={(e) => setYear(e.target.value)}
+                />
+              </div>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="track-genres">Genere musicale</Label>
@@ -602,7 +646,12 @@ function EditTrackDialog({ track, onClose }: { track: Track | null; onClose: () 
             <Button type="button" variant="ghost" onClick={onClose}>
               Annulla
             </Button>
-            <Button type="submit" disabled={busy || !title.trim() || parsedYear === undefined}>
+            <Button
+              type="submit"
+              disabled={
+                busy || !title.trim() || parsedYear === undefined || parsedPlace === undefined
+              }
+            >
               Salva
             </Button>
           </DialogFooter>

@@ -143,6 +143,7 @@ export function useLibraryActions() {
         patch: Pick<Track, "title" | "artist" | "album"> & {
           genres?: string[];
           year?: number | null;
+          track_no?: number | null;
         },
       ) =>
         guard(async () => {

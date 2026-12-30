@@ -73,7 +73,8 @@ export function library(now) {
           album: `${WORDS[(a + b * 4) % 10]} ${1970 + a + b}`,
           genres: [GENRES[(a + b) % GENRES.length]],
           duration_seconds: 150 + ((a * 37 + c * 11) % 200),
-          track_no: c + 1,
+          // As in a record of which only some songs are there; nobody knows the number of the last.
+          track_no: [3, 7, 11, null][c],
           year: 1970 + a + b * 9,
           cover_id: (a + b) % 4 === 0 ? null : `c${(a + b) % 6}`,
           cover_checked: true,

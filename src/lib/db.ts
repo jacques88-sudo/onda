@@ -30,8 +30,19 @@ export interface Track {
   loud?: number;
   /** How much goes on in it, to compare it with the others. */
   energy?: number;
+  /** Where the catalogue puts it on its record, once looked for. */
+  listed?: Listed;
   /** Information the listener corrected by hand: the file never overwrites it. */
   edited?: EditedField[];
+}
+
+/** The place of a song on a record; no number when the record is not in the catalogue. */
+export interface Listed {
+  /** The names it was looked for with. */
+  for: string;
+  no: number | null;
+  disc: number;
+  at: number;
 }
 
 export type EditedField = "title" | "artist" | "album" | "genres" | "year" | "track_no" | "cover";
