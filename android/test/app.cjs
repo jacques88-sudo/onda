@@ -679,6 +679,14 @@ async function call(page, tracks) {
     history.pushState({}, "", "/onda/playlists/auto/added");
     dispatchEvent(new PopStateEvent("popstate"));
   });
+  await page.evaluate(() => {
+    const play = HTMLMediaElement.prototype.play;
+    window.decks = new Set();
+    HTMLMediaElement.prototype.play = function () {
+      window.decks.add(this);
+      return play.call(this);
+    };
+  });
   const button = page.getByRole("button", { name: "Riproduci", exact: true });
   await button.filter({ visible: true }).first().click();
   await wait(4000);
@@ -715,6 +723,15 @@ async function call(page, tracks) {
     await steady("goes on after the call");
     await talk("car", 40, (when) => when === "ringing" && pretend("pause"));
     await steady("goes on though the car pressed pause");
+    // Android does not give the sound back, as may happen on a real phone.
+    await talk("deaf", 40, (when) =>
+      page.evaluate((w) => w === "ringing" && window.decks.forEach((a) => a.pause()), when),
+    );
+    await steady("goes on by itself if Android does not");
+    const alone = /chiamata finita/.test(
+      await page.evaluate(() => localStorage.getItem("onda-diary")),
+    );
+    log("Onda did it:", alone);
     // The car presses pause, and only then the phone rings.
     await pretend("pause");
     await talk("late", 10);
