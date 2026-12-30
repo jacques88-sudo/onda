@@ -67,7 +67,6 @@ const PAGES = [
   ["statistiche", "/stats"],
   ["pulizia", "/cleanup"],
   ["impostazioni", "/settings"],
-  ["mac", "/mac"],
   ["inesistente", "/non-esiste"],
   ["lettore", "/local", openPlayer],
   ["lettore-coda", "/local", openPlayer, tap(/mostra la coda/i)],
@@ -86,6 +85,7 @@ const PAGES = [
   ["novita", "/discover", (page) => page.getByText("Novità", { exact: true }).click()],
   ["artisti-cuore", "/discover?tab=news", tap(/^scegli gli artisti/i)],
   ["da-avere", "/discover?tab=wanted"],
+  ["dal-mac", "/discover?tab=mac"],
   ["su-spotify", "/discover", tap(/^playlist su spotify/i)],
   ["ascolta-tutti", "/discover", tap(/^ascolta tutti/i)],
   [

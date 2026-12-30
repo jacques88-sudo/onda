@@ -17,7 +17,8 @@ export function MacLink() {
   if (!useMac()) return null;
   return (
     <Link
-      to="/mac"
+      to="/discover"
+      search={{ tab: "mac" }}
       className="mb-4 grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-muted px-4 py-3 hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
     >
       <MonitorDown aria-hidden className="size-5 text-primary" />
@@ -56,7 +57,7 @@ export function MacPanel() {
         </p>
         <div className="flex flex-wrap gap-2">
           <Button asChild className="h-10 rounded-full">
-            <Link to="/mac">
+            <Link to="/discover" search={{ tab: "mac" }}>
               <MonitorDown /> Vedi i brani
             </Link>
           </Button>

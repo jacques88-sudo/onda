@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Compass, Loader2, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { FromMac } from "@/components/discover/FromMac";
 import { ListenAllButton, ListenAllPanel, useListenAll } from "@/components/discover/ListenAll";
 import { usePreview, type Preview } from "@/components/discover/preview";
 import { Releases } from "@/components/discover/Releases";
@@ -23,13 +24,16 @@ import {
   type DiscoverState,
   type Suggestion,
 } from "@/lib/discover";
+import { takesFromMac } from "@/lib/native";
 import { cn } from "@/lib/utils";
 import { addTies, fetchWeekly, receiveWeekly } from "@/lib/weekly";
 import { knownArtists, whyHere } from "@/lib/why";
 
 export const Route = createFileRoute("/discover")({
-  validateSearch: (search: Record<string, unknown>): { tab?: "news" | "wanted" } =>
-    search["tab"] === "news" || search["tab"] === "wanted" ? { tab: search["tab"] } : {},
+  validateSearch: (search: Record<string, unknown>): { tab?: "news" | "wanted" | "mac" } =>
+    search["tab"] === "news" || search["tab"] === "wanted" || search["tab"] === "mac"
+      ? { tab: search["tab"] }
+      : {},
   head: () => ({ meta: [{ title: "Scopri — Onda" }] }),
   component: Discover,
 });
@@ -39,13 +43,17 @@ let making = false;
 
 const keyOf = (song: Suggestion) => songKey(song.artist, song.title);
 
-const TABS = { songs: "Brani per te", news: "Novità", wanted: "Da avere" } as const;
+const TABS = { songs: "Brani per te", news: "Novità", wanted: "Da avere", mac: "Dal Mac" } as const;
 
 function Discover() {
   const { tab } = Route.useSearch();
   const preview = usePreview();
   const { stop } = preview;
   useEffect(() => stop, [tab, stop]);
+  // Only the Android app can take songs from the computer.
+  const tabs = (["songs", "news", "wanted", "mac"] as const).filter(
+    (id) => id !== "mac" || takesFromMac || tab === "mac",
+  );
   return (
     <Page>
       <PageTitle
@@ -55,11 +63,13 @@ function Discover() {
             ? "Dischi nuovi dei tuoi artisti"
             : tab === "wanted"
               ? "I brani che vorresti nella tua libreria"
-              : "Brani che non hai, scelti da libreria e ascolti"
+              : tab === "mac"
+                ? "Quelli che scarichi vanno in Music/Onda"
+                : "Brani che non hai, scelti da libreria e ascolti"
         }
       />
-      <nav aria-label="Scopri" className="mb-5 grid grid-cols-3 rounded-full bg-muted p-1">
-        {(["songs", "news", "wanted"] as const).map((id) => (
+      <nav aria-label="Scopri" className="mb-5 flex rounded-full bg-muted p-1">
+        {tabs.map((id) => (
           <Link
             key={id}
             to="/discover"
@@ -67,7 +77,7 @@ function Discover() {
             replace
             aria-current={(tab ?? "songs") === id ? "page" : undefined}
             className={cn(
-              "flex min-h-10 items-center justify-center rounded-full text-sm font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+              "flex min-h-10 grow basis-0 items-center justify-center rounded-full px-1 text-sm font-semibold whitespace-nowrap focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
               (tab ?? "songs") === id
                 ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground",
@@ -81,6 +91,8 @@ function Discover() {
         <Releases preview={preview} />
       ) : tab === "wanted" ? (
         <Wanted preview={preview} />
+      ) : tab === "mac" ? (
+        <FromMac />
       ) : (
         <SongsForYou preview={preview} />
       )}

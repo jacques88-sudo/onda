@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 import { hasAudioName } from "@/lib/audio-types";
 import { songKey } from "@/lib/discover";
-import { str } from "@/lib/lookup";
+import { norm, str } from "@/lib/lookup";
 import type { Track } from "@/lib/music";
 import { macAbout, macJoin, macStop, macTake, macUrl } from "@/lib/native";
 
@@ -110,6 +110,29 @@ export function onPhone(tracks: readonly Track[]): (song: MacSong) => boolean {
     (lengths.get(songKey(song.artist, song.title)) ?? []).some(
       (length) => Math.abs(length - song.duration_seconds) <= 2,
     );
+}
+
+/**
+ * The song of the phone that is probably this one with its names not yet put in order, such as
+ * "Artist - Title (Official Video)": it lasts the same and says the whole title. Empty if none.
+ */
+export function likelyOnPhone(tracks: readonly Track[]): (song: MacSong) => string {
+  const bySecond = new Map<number, { title: string; words: string }[]>();
+  for (const { title, artist, path = "", duration_seconds } of tracks) {
+    const at = Math.round(duration_seconds);
+    const file = path.slice(path.lastIndexOf("/") + 1);
+    const words = ` ${norm(`${artist} ${title.replace(/[()[\]]/g, " ")} ${file}`)} `;
+    bySecond.set(at, [...(bySecond.get(at) ?? []), { title, words }]);
+  }
+  return (song) => {
+    const [artist, title] = [norm(song.artist), norm(song.title)];
+    if (!title || !artist || !song.duration_seconds) return "";
+    const at = Math.round(song.duration_seconds);
+    for (const near of [at, at - 1, at + 1])
+      for (const { title: name, words } of bySecond.get(near) ?? [])
+        if (words.includes(` ${title} `) && words.includes(` ${artist} `)) return name;
+    return "";
+  };
 }
 
 /* ---------- the way in ---------- */

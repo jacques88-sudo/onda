@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { MacError, onPhone, placeOf, readSongs, wholeAddress } from "@/lib/mac";
+import { likelyOnPhone, MacError, onPhone, placeOf, readSongs, wholeAddress } from "@/lib/mac";
 import { shelfOf, type Track } from "@/lib/music";
 
 const answer = (song: object[]) => ({
@@ -58,6 +58,15 @@ describe("i brani sul Mac", () => {
     expect(onPhone([track({ ...one, path: "altrove.mp3", duration_seconds: 260 })])(song)).toBe(
       false,
     );
+  });
+  it("avvisa se un brano sembra già sul telefono, scritto in un altro modo", () => {
+    const [song] = readSongs(answer([one]));
+    if (!song) throw new Error("no song");
+    const untidy = { title: "Paolo Conte - Azzurro (Official Video)", artist: "", album: "" };
+    expect(onPhone([track({ ...untidy, duration_seconds: 200.4 })])(song)).toBe(false);
+    expect(likelyOnPhone([track({ ...untidy, duration_seconds: 200.4 })])(song)).toBe(untidy.title);
+    expect(likelyOnPhone([track({ ...untidy, duration_seconds: 230 })])(song)).toBe("");
+    expect(likelyOnPhone([track({ title: "Azzurro", duration_seconds: 200 })])(song)).toBe("");
   });
   it("restano tra gli italiani o gli stranieri", () => {
     expect(shelfOf(track({ path: "Onda/Italiani/P/x.mp3" }))).toBe("Italiani");
