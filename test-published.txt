@@ -1,13 +1,8 @@
-ls: /sdcard/Music: No such file or directory
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3' to '/sdcard/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3': remote couldn't create file: Operation not permitted
-/tmp/Music/: 40 files pushed, 0 skipped. 36.6 MB/s (8358447 bytes in 0.218s)
-adb: error: failed to read copy response: EOF
-not ready Command failed: adb push /tmp/Music /sdcard/
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 2/Album è 2_/04 
-/tmp/Music/: 40 files pushed, 0 skipped. 1.0 MB/s (8358447 bytes in 8.002s)
+/tmp/Music/: 40 files pushed, 0 skipped. 2.2 MB/s (8358447 bytes in 3.558s)
 files 40
 All files should be loaded. Notifying the device.
+slow phone <node index="0" text="Pixel Launcher isn't responding" resource-id="android:id/alertTitle" class="android.widget.TextView" package="android" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[133,1072][947,1135]" />
 OK   published: asks for the music 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 5.5 MB/s (222894 bytes in 0.039s)
-OK   published: shows the library 
-ALL GOOD
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 159.7 MB/s (213247 bytes in 0.001s)
+FAIL published: shows the library 
+1 FAILED
