@@ -7,6 +7,7 @@ import { duplicateIndex } from "@/lib/music";
 import { isNative, saveToDownloads } from "@/lib/native";
 import { normalizeDiscover, songKey } from "@/lib/discover";
 import { HANDED } from "@/lib/handed";
+import { LOOK } from "@/lib/look";
 import { LOVED_ARTISTS, normalizeLoved } from "@/lib/loved-artists";
 import { SOUND_OUTPUTS } from "@/lib/output";
 import { normalizePlaylistCovers, PLAYLIST_COVERS } from "@/lib/playlist-covers";
@@ -126,6 +127,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
     folders,
     loved,
     cuts,
+    look,
     history,
   ] = await Promise.all([
     db.listTracks(),
@@ -146,6 +148,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
     db.getSetting(PLAYLIST_FOLDERS),
     db.getSetting(LOVED_ARTISTS),
     db.getSetting(SPINE_CUTS),
+    db.getSetting(LOOK),
     db.listHistory(),
   ]);
   return {
@@ -170,6 +173,7 @@ async function buildManifest(kind: BackupKind): Promise<Manifest> {
       ...(folders ? { [PLAYLIST_FOLDERS]: folders } : {}),
       ...(loved ? { [LOVED_ARTISTS]: loved } : {}),
       ...(cuts ? { [SPINE_CUTS]: cuts } : {}),
+      ...(look ? { [LOOK]: look } : {}),
       ...(sound ? { sound } : {}),
       ...(outputs ? { [SOUND_OUTPUTS]: outputs } : {}),
       ...(home ? { home } : {}),
@@ -570,6 +574,7 @@ export async function restoreBackup(files: File[], onProgress: Progress): Promis
       "online-lyrics",
       PLAYLIST_FOLDERS,
       LOVED_ARTISTS,
+      LOOK,
     ]) {
       const saved = manifest.settings[key];
       if (saved === undefined) continue;

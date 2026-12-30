@@ -23,7 +23,7 @@ import { usePlayerSheet } from "@/components/player/sheet";
 import { PlayerProvider, usePlayer } from "@/components/player/PlayerProvider";
 import { SettingsIcon } from "@/components/ProfilePhoto";
 import { CoversProvider, useCoverEnrichment, useOnline, useTracks } from "@/hooks/use-library";
-import { useReadyPlaylists } from "@/hooks/use-settings";
+import { useReadyPlaylists, useWornLook } from "@/hooks/use-settings";
 import { followAccount } from "@/lib/account";
 import { countLabel, sizeLabel } from "@/lib/music";
 import { useWantedInbox } from "@/hooks/use-wanted";
@@ -149,6 +149,7 @@ function Frame({ children }: { children: ReactNode }) {
   const { current } = usePlayer();
   const sheet = usePlayerSheet();
   useReadyPlaylists(useTracks().tracks);
+  useWornLook();
   useCoverEnrichment();
   useWantedInbox();
   usePhoneIcons();

@@ -89,7 +89,8 @@
 }
 
 
-:root {
+/* Also on [data-theme], so a sample in the settings wears its own colours: see themes.css. */
+:root, [data-theme] {
   color-scheme: light dark;
   --radius: 0.875rem;
   --background: oklch(0.975 0.005 85);
@@ -153,7 +154,7 @@
   --vinyl-shine: oklch(0.85 0 0 / 18%);
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root, [data-theme] {
   color-scheme: dark;
   --radius: 0.875rem;
   --background: oklch(0.165 0.012 305);
@@ -672,8 +673,26 @@ li:nth-child(4n) > * > .hue-tile { --hue-tile: var(--violet); }
 }
 
 /* Screenshot-led home and search; every card comes from the device library. */
-.home-screen { background: linear-gradient(transparent 76px, var(--background) 160px), url("./assets/waves.svg") 0 0 / 100% 164px no-repeat; }
+.home-screen { position: relative; isolation: isolate; }
 .home-screen .library-page { padding-top: 124px; }
+.home-screen[data-art="none"] .library-page { padding-top: 16px; }
+.home-art { position: absolute; z-index: -1; inset: 0 0 auto; height: 164px; overflow: hidden; pointer-events: none; }
+.home-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 76px, var(--background) 160px); }
+.home-art > * { display: block; width: 100%; height: 100%; }
+.art-fade { overflow: visible; }
+.home-art > .art-fade { mask: linear-gradient(transparent, black 34px) no-clip; }
+/* By day the colours are dark enough to write on; a drawing can be brighter. */
+@media (prefers-color-scheme: light) { .home-art > svg, .look-sample > svg { filter: brightness(1.55) saturate(1.1); } }
+/* A choice of look: a small piece of Onda wearing the colours it stands for. */
+.look-choice { display: block; width: 100%; padding: 5px; border-radius: 18px; border: 2px solid transparent; text-align: left; }
+.look-choice[aria-pressed="true"] { border-color: var(--primary); }
+.look-choice:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.look-sample { position: relative; display: block; height: 92px; overflow: hidden; border-radius: 12px; border: 1px solid var(--border); background: var(--background); }
+.look-sample > svg, .look-sample > img { position: absolute; inset: 0 0 auto; width: 100%; height: 62px; }
+.look-dots { position: absolute; inset: auto 8px 8px; display: flex; gap: 5px; }
+.look-dots i { flex: 1; height: 16px; border-radius: 5px; }
+.look-name { display: flex; align-items: center; justify-content: space-between; min-height: 30px; padding: 5px 5px 0; font-size: 14px; font-weight: 600; }
+.look-name svg { width: 16px; height: 16px; color: var(--primary); }
 .home-quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 36px; }
 .home-quick-card { display: flex; align-items: center; min-width: 0; gap: 10px; background: color-mix(in oklab, var(--foreground) 8%, transparent); border-radius: 12px; overflow: hidden; font-size: 13px; font-weight: 600; min-height: 56px; }
 .home-quick-card > span:last-child { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; padding-right: 8px; }
