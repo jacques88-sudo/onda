@@ -1,22 +1,22 @@
 ls: /sdcard/Music: No such file or directory
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3' to '/sdcard/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3': remote couldn't create file: Operation not permitted
-/tmp/Music/: 40 files pushed, 0 skipped. 40.9 MB/s (8358447 bytes in 0.195s)
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 25.4 MB/s (8358447 bytes in 0.314s)
 adb: error: failed to read copy response: EOF
 not ready Command failed: adb push /tmp/Music /sdcard/
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 2/Album è 2_/04 
-/tmp/Music/: 40 files pushed, 0 skipped. 3.1 MB/s (8358447 bytes in 2.537s)
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
+/tmp/Music/: 40 files pushed, 0 skipped. 1.2 MB/s (8358447 bytes in 6.577s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
 OK   says when the password is wrong 
 OK   joins the computer 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 80.0 MB/s (275328 bytes in 0.003s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 100.0 MB/s (281521 bytes in 0.003s)
 OK   knows what is missing 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 5.7 MB/s (93313 bytes in 0.016s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 4.7 MB/s (93432 bytes in 0.019s)
 OK   says when a song does not arrive 
 OK   leaves nothing half done 
 OK   has them all 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 108.6 MB/s (133219 bytes in 0.001s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 126.4 MB/s (133515 bytes in 0.001s)
 OK   keeps the folders of the computer /sdcard/Music/Onda/Italiani/M/Mia/Due/02 Altra.flac | /sdcard/Music/Onda/Stranieri/N/Nina/Disco_ uno/01 Nuova #1 & più.mp3
 OK   puts them in the library 42
 OK   forgets the computer 
