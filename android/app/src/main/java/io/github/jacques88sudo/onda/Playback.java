@@ -9,9 +9,11 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import android.media.AudioAttributes;
 import android.media.AudioDeviceCallback;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
+import android.media.AudioPlaybackConfiguration;
 import android.media.MediaMetadata;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
@@ -21,6 +23,8 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
+
+import java.util.TreeSet;
 
 /** What the phone, the headphones and the car know about the music, and what they ask of it. */
 final class Playback {
@@ -36,6 +40,8 @@ final class Playback {
 
     private static final long NEAR = 10_000;
     private static final String LEFT = "left";
+    /** A call longer than this is not waited for. */
+    private static final long LONGEST_CALL = 2 * 60 * 60_000;
 
     final MediaSession session;
     private final Context context;
@@ -63,6 +69,13 @@ final class Playback {
     private long restarts;
     /** Grows when an old wait for silence no longer counts. */
     private int wait;
+    /** The wait for silence going on, and when it began. */
+    private int hiccup = -1;
+    private long hiccupAt;
+    /** What stopped the music is a call: it goes on once the call is over. */
+    private boolean call;
+    /** The music was heard since the last button, and nobody but the listener stopped it. */
+    boolean started;
 
     /** Some music was heard since Onda was opened. */
     boolean heard;
@@ -191,8 +204,32 @@ final class Playback {
     }
 
     void pausedByCar() {
-        if (playing) pausedByCarAt = SystemClock.elapsedRealtime();
+        boolean waiting = hiccup == wait && !playing;
+        if (waiting && call) {
+            // The car makes room for the voice: nobody asked for the music to stay off.
+            remote.note("pausa dell'auto per la chiamata, non conta");
+            return;
+        }
+        boolean stops = playing;
+        if (stops) pausedByCarAt = SystemClock.elapsedRealtime();
         ask("pause");
+        if (stops || waiting) expectCall(wait, 5);
+    }
+
+    /** Some cars press pause just before the phone rings. */
+    private void expectCall(int mine, int tries) {
+        later.postDelayed(
+                () -> {
+                    if (mine != wait || playing) return;
+                    if (onCall()) waitForSilence();
+                    else if (tries > 1) expectCall(mine, tries - 1);
+                },
+                1000);
+    }
+
+    /** Also while it rings, and in the calls of other apps. */
+    boolean onCall() {
+        return audio.getMode() != AudioManager.MODE_NORMAL;
     }
 
     private void ask(String action) {
@@ -202,6 +239,7 @@ final class Playback {
     private void ask(String action, double value) {
         // Whoever presses a button decides, whatever was about to happen.
         wait++;
+        started = false;
         awake.acquire(15_000);
         if (!action.equals("play") || playing || !toFront(false)) {
             remote.press(action, value);
@@ -256,6 +294,12 @@ final class Playback {
         later.postDelayed(
                 () -> {
                     if (mine != wait || playing || !connected.equals(name)) return;
+                    if (onCall()) {
+                        // The car often comes back in the middle of a call.
+                        awake.acquire(60_000);
+                        goOnIn(name, 2000, tries);
+                        return;
+                    }
                     if (!quiet()) {
                         if (tries > 0) goOnIn(name, 1000, tries - 1);
                         else remote.note("Bluetooth ricollegato, ma suona un'altra app");
@@ -269,6 +313,11 @@ final class Playback {
 
     void lost(String name) {
         long now = SystemClock.elapsedRealtime();
+        // Left in the middle of a call: the phone must not start shouting when it is over.
+        if (name.equals(connected) && hiccup == wait && !playing) {
+            remote.note("Bluetooth scollegato durante l'attesa");
+            leave(name);
+        }
         if (name.equals(connected)) connected = "";
         gone = name;
         goneAt = now;
@@ -292,12 +341,42 @@ final class Playback {
      * if instead nothing else is heard on the phone, it was a hiccup and the music goes on.
      */
     void stopped() {
+        started = false;
         remote.note(conditions());
-        if (!left.isEmpty()) return;
-        long now = SystemClock.elapsedRealtime();
-        if (now - restarts < 60_000) return;
+        if (left.isEmpty()) waitForSilence();
+    }
+
+    private void waitForSilence() {
         awake.acquire(40_000);
-        listenFor(++wait, now, 0);
+        call = false;
+        hiccup = ++wait;
+        hiccupAt = SystemClock.elapsedRealtime();
+        listenFor(hiccup, hiccupAt, 0);
+    }
+
+    /** The kinds of sound now on the phone, Onda's own among them; Android does not say whose. */
+    private String sounds() {
+        TreeSet<String> kinds = new TreeSet<>();
+        for (AudioPlaybackConfiguration one : audio.getActivePlaybackConfigurations()) {
+            int usage = one.getAudioAttributes().getUsage();
+            kinds.add(
+                    switch (usage) {
+                        case AudioAttributes.USAGE_MEDIA -> "musica o video";
+                        case AudioAttributes.USAGE_GAME -> "gioco";
+                        case AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE -> "navigatore";
+                        case AudioAttributes.USAGE_ASSISTANT -> "assistente";
+                        case AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY -> "voce che legge";
+                        case AudioAttributes.USAGE_ASSISTANCE_SONIFICATION -> "suono dei tasti";
+                        case AudioAttributes.USAGE_ALARM -> "sveglia";
+                        case AudioAttributes.USAGE_NOTIFICATION_RINGTONE -> "suoneria";
+                        case AudioAttributes.USAGE_VOICE_COMMUNICATION -> "chiamata";
+                        case AudioAttributes.USAGE_NOTIFICATION,
+                                        AudioAttributes.USAGE_NOTIFICATION_EVENT ->
+                                "notifica";
+                        default -> "tipo " + usage;
+                    });
+        }
+        return kinds.isEmpty() ? "nessuno" : String.join(" e ", kinds);
     }
 
     /** How the phone was treating Onda, which only the phone in the pocket can tell. */
@@ -324,6 +403,9 @@ final class Playback {
                 + (power.isPowerSaveMode() ? "acceso" : "spento")
                 + ", altri suoni "
                 + (audio.isMusicActive() ? "sì" : "no")
+                + " ("
+                + sounds()
+                + ")"
                 + ", modo "
                 + audio.getMode();
     }
@@ -333,15 +415,31 @@ final class Playback {
         later.postDelayed(
                 () -> {
                     if (mine != wait || playing || !left.isEmpty()) return;
-                    int count = quiet() ? silences + 1 : 0;
                     long now = SystemClock.elapsedRealtime();
+                    if (onCall()) {
+                        if (!call) remote.note("chiamata: la musica aspetta che finisca");
+                        call = true;
+                        if (now - hiccupAt > LONGEST_CALL) return;
+                        awake.acquire(40_000);
+                        listenFor(mine, now, 0);
+                        return;
+                    }
+                    int count = quiet() ? silences + 1 : 0;
+                    long seconds = (now - since) / 1000;
                     if (count == 2) {
+                        // Stopped again and again, without a call: something is wrong.
+                        if (!call && now - restarts < 60_000) return;
                         restarts = now;
-                        long seconds = (now - since) / 1000;
-                        remote.note("nessun altro suono da " + seconds + " s, la musica riprende");
+                        remote.note(
+                                (call ? "chiamata finita" : "nessun altro suono")
+                                        + " da "
+                                        + seconds
+                                        + " s, la musica riprende");
                         ask("play");
                     } else if (now - since < 30_000) {
                         listenFor(mine, since, count);
+                    } else {
+                        remote.note("un altro suono continua (" + sounds() + "), resto in pausa");
                     }
                 },
                 2000);
@@ -389,6 +487,7 @@ final class Playback {
         playing = now;
         if (now) {
             heard = true;
+            started = true;
             leave("");
             // Only from the first song on: opening the app must not wait for this.
             watch();

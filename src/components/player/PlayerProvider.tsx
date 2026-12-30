@@ -263,20 +263,29 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       note(`ripresa rifiutata: ${String(error)}`);
       player.wanted = false;
       setPlaying(false);
+      tellStopped();
     });
   }, [rescue]);
 
   /** Play, whatever the state the player was left in. */
   const goOn = useCallback(() => {
     const player = decksRef.current;
-    if (!player || !stateRef.current.queue.length) return;
+    if (!player) return;
+    if (!stateRef.current.queue.length) {
+      note("play premuto, ma la coda è vuota");
+      return;
+    }
     if (unread.current) {
       // This tap is what lets the browser ask for the folder again.
       autoplayRef.current = true;
       update({ nonce: stateRef.current.nonce + 1 });
       return;
     }
-    if (player.wanted && !player.broken && !player.audio.paused) return;
+    if (player.wanted && !player.broken && !player.audio.paused) {
+      // Whoever pressed the button believes it is off: the phone is told again.
+      if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
+      return;
+    }
     setPlaying(true);
     resume();
   }, [resume, update]);
@@ -793,6 +802,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const onPlay = () => {
       resumeSound();
       // Also when it is Android that starts it again, after a call.
+      if (!decks.wanted) note("il telefono fa ripartire la musica");
       decks.wanted = true;
       setPlaying(true);
     };

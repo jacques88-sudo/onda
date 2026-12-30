@@ -652,6 +652,92 @@ async function widget(page, tracks) {
   shot("43-again");
 }
 
+/**
+ * A call in the middle of the music: "call" is short, with all a car may do meanwhile; "talk"
+ * lasts so long that Android has taken the foreground away from Onda.
+ */
+async function call(page, tracks) {
+  await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
+  for (let i = 0; i < 90 && (await tracks(page)).length < 40; i++) await wait(1000);
+  log("hardening", sh("cmd audio set-enable-hardening enable 2>&1 || true").trim().slice(0, 100));
+  const until = async (test, seconds) => {
+    for (let i = 0; i < seconds; i++) {
+      if (test()) return `${i} s`;
+      await wait(1000);
+    }
+    return "";
+  };
+  const pretend = (what) => page.evaluate((w) => window.OndaNative.pretend(w, "Auto"), what);
+  const phone = (...what) => log("phone", ...what, adb("emu", "gsm", ...what, "5551234").trim());
+  const mode = () => sh("dumpsys audio | grep -iE '^ *(- )?(mode|actual mode)' | head -3").trim();
+  const steady = async (name, seconds = 6) => {
+    const after = await until(playing, 25);
+    await wait(seconds * 1000);
+    check(name, after && playing(), after);
+  };
+  await page.evaluate(() => {
+    history.pushState({}, "", "/onda/playlists/auto/added");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  const button = page.getByRole("button", { name: "Riproduci", exact: true });
+  await button.filter({ visible: true }).first().click();
+  await wait(4000);
+  await pretend("found");
+  await wait(2000);
+  sh("input keyevent 3");
+  await wait(1000);
+  sh("input keyevent 223");
+  await wait(3000);
+  check("plays", playing());
+  /** Rings, is answered, lasts and ends. */
+  const talk = async (name, seconds, meanwhile = () => undefined) => {
+    phone("call");
+    check(
+      `${name}: the phone rings and the music stops`,
+      await until(() => !playing(), 15),
+      mode(),
+    );
+    await meanwhile("ringing");
+    await wait(3000);
+    phone("accept");
+    await wait(3000);
+    log("mode", mode());
+    await meanwhile("talking");
+    for (let left = seconds; left > 0; left -= 50) await wait(Math.min(left, 50) * 1000);
+    check(`${name}: quiet during the call`, !playing());
+    phone("cancel");
+  };
+  if (part === "talk") {
+    await talk("long", 11.5 * 60);
+    await steady("goes on after a long call", 20);
+  } else {
+    await talk("alone", 45);
+    await steady("goes on after the call");
+    await talk("car", 40, (when) => when === "ringing" && pretend("pause"));
+    await steady("goes on though the car pressed pause");
+    // The car presses pause, and only then the phone rings.
+    await pretend("pause");
+    await talk("late", 10);
+    await steady("goes on though the car pressed pause before");
+    await talk("away", 10, (when) => when === "talking" && pretend("lost"));
+    await wait(12000);
+    check("stays quiet once out of the car", !playing());
+    await pretend("found");
+    await steady("goes on back in the car");
+    sh("cmd media_session dispatch pause");
+    await wait(8000);
+    await talk("paused", 5);
+    await wait(12000);
+    check("stays paused if the listener paused it before", !playing());
+    sh("cmd media_session dispatch play");
+    await steady("plays again");
+    await pretend("pause");
+    await wait(15000);
+    check("stays paused if it is the car that pauses, without a call", !playing());
+  }
+  log(await page.evaluate(() => localStorage.getItem("onda-diary")));
+}
+
 /** Playlists with an icon of their own on the home screen: a touch opens Onda and plays them. */
 async function icon(page, tracks) {
   await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
@@ -927,6 +1013,7 @@ async function published() {
   if (part === "icon") return icon(page, tracks);
   if (part === "speaker") return speaker(page, tracks, reopen);
   if (part === "restricted" || part === "saver") return speaker(page, tracks, reopen, part);
+  if (part === "call" || part === "talk") return call(page, tracks);
   if (part === "pocket" || part === "return") return pocket(page, tracks);
   if (part !== "first") {
     // The first time, left alone to read the music.

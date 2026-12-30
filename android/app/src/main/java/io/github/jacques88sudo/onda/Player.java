@@ -324,25 +324,56 @@ final class Player {
         web.evaluateJavascript(script, nothing -> answered[0] = true);
         if (!play) return;
         // After hours in the background the page may be asleep, or have missed the button.
+        insist(mine, script, answered, 1);
+    }
+
+    /** When, in all, a play button is looked after: 2, 4, 6 and 9 seconds after it. */
+    private static final int[] LATER = {2000, 2000, 2000, 3000};
+
+    private void insist(int mine, String script, boolean[] answered, int time) {
         main.postDelayed(
                 () -> {
-                    if (mine != presses || playback.playing) return;
-                    if (!answered[0]) {
-                        note("la pagina non risponde, la riapro");
-                        reopen(true);
-                    } else {
-                        note("play senza effetto, riprovo");
+                    if (mine != presses || web == null) return;
+                    // Heard, even if the listener has stopped it since.
+                    if (playback.playing || playback.started) {
+                        if (time > 2 || (time > 1 && answered[0])) {
+                            note("la musica è partita entro " + seconds(time) + " s");
+                        }
+                        return;
+                    }
+                    // Nobody is to be spoken over.
+                    if (playback.onCall()) return;
+                    if (time == LATER.length) {
+                        note("play senza effetto dopo " + seconds(time) + " s, mi fermo");
+                        return;
+                    }
+                    if (answered[0]) {
+                        note("play senza effetto da " + seconds(time) + " s, riprovo");
                         playback.toFront(true);
                         main.postDelayed(
                                 () -> {
-                                    if (mine == presses && web != null && !playback.playing) {
+                                    if (mine == presses
+                                            && web != null
+                                            && !playback.playing
+                                            && !playback.started) {
                                         web.evaluateJavascript(script, null);
                                     }
                                 },
                                 300);
+                    } else if (time == 3) {
+                        note("la pagina non risponde, la riapro");
+                        reopen(true);
+                        return;
                     }
+                    insist(mine, script, answered, time + 1);
                 },
-                6000);
+                LATER[time - 1]);
+    }
+
+    private static int seconds(int time) {
+        int all = 0;
+        for (int i = 0; i < time; i++) all += LATER[i];
+        return all / 1000;
     }
 
     /** Starts the page over, with the music going on if it was. */
