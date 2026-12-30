@@ -32,7 +32,7 @@ import {
   shuffleKeepingFirst,
   type RepeatMode,
 } from "@/lib/queue";
-import { tellStopped, wasPlaying } from "@/lib/native";
+import { mayGoOn, tellStopped, wasPlaying } from "@/lib/native";
 import { wasRefreshed } from "@/lib/pwa";
 import { makeRadio, relatedArtists } from "@/lib/radio";
 import { Watch } from "@/lib/watch";
@@ -800,6 +800,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }
     };
     const onPlay = () => {
+      if (!decks.wanted && !mayGoOn()) {
+        note("il telefono faceva ripartire la musica senza il Bluetooth: resto in pausa");
+        decks.pause();
+        return;
+      }
       resumeSound();
       // Also when it is Android that starts it again, after a call.
       if (!decks.wanted) note("il telefono fa ripartire la musica");

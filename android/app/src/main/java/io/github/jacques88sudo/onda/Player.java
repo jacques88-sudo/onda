@@ -513,6 +513,12 @@ final class Player {
                     });
         }
 
+        /** False when Android starts the music again after the car it was heard in is gone. */
+        @JavascriptInterface
+        public boolean mayGoOn() {
+            return !playback.deserted;
+        }
+
         @JavascriptInterface
         public boolean wasPlaying() {
             return arrived();

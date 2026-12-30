@@ -14,6 +14,8 @@ interface NativeBridge {
   shared?(): string;
   /** True once, when Android closed the page while it was playing. Missing in the first versions. */
   wasPlaying?(): boolean;
+  /** Whether music that Android starts again by itself is welcome. Missing in the first versions. */
+  mayGoOn?(): boolean;
   /** The music stopped without anybody asking. Missing in the first versions. */
   stopped?(): void;
   /** Missing in the first versions. */
@@ -291,6 +293,8 @@ export async function readSongPage(url: string): Promise<string> {
 
 /** Whether the page was closed in the middle of a song, and should go on with it. */
 export const wasPlaying = () => bridge?.wasPlaying?.() ?? false;
+/** False after a call that ended away from the car: Android would go on from the phone itself. */
+export const mayGoOn = () => bridge?.mayGoOn?.() ?? true;
 /** Asks the app to start the music again if the phone turns out to be silent. */
 export const tellStopped = () => bridge?.stopped?.();
 

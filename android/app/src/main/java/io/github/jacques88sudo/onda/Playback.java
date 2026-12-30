@@ -75,7 +75,7 @@ final class Playback {
     /** What stopped the music is a call: it goes on once the call is over. */
     private boolean call;
     /** Android gives the sound back after a call even if the car has gone meanwhile. */
-    private boolean deserted;
+    volatile boolean deserted;
     /** The music was heard since the last button, and nobody but the listener stopped it. */
     boolean started;
 
@@ -488,20 +488,12 @@ final class Playback {
 
     void state(String state, double position, double seconds, double rate) {
         boolean now = state.equals("playing");
-        if (now && deserted && !playing) {
-            // Not asked for by anybody. With the screen on it may be the listener's own finger.
-            deserted = false;
-            if (!context.getSystemService(PowerManager.class).isInteractive()) {
-                remote.note("la musica ripartiva senza il Bluetooth, la fermo");
-                remote.press("pause", 0);
-                return;
-            }
-        }
         boolean changed = now != playing;
         playing = now;
         if (now) {
             heard = true;
             started = true;
+            deserted = false;
             leave("");
             // Only from the first song on: opening the app must not wait for this.
             watch();
