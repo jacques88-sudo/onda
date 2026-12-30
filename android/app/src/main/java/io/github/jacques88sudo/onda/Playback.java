@@ -432,8 +432,13 @@ final class Playback {
                     int count = quiet() ? silences + 1 : 0;
                     long seconds = (now - since) / 1000;
                     if (count == 2) {
-                        // Stopped again and again, without a call: something is wrong.
-                        if (!call && now - restarts < 60_000) return;
+                        // Stopped again right after a restart, without a call: not more than once
+                        // a minute, or a phone that keeps stopping it would never be quiet.
+                        if (!call && now - restarts < 60_000) {
+                            awake.acquire(40_000);
+                            listenFor(mine, now, 1);
+                            return;
+                        }
                         restarts = now;
                         remote.note(
                                 (call ? "chiamata finita" : "nessun altro suono")
