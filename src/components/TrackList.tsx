@@ -21,6 +21,7 @@ import { memo, useEffect, useRef, useState, type FormEvent, type RefObject } fro
 import { CoverChooser } from "@/components/CoverChooser";
 import { Cover, Equalizer } from "@/components/Cover";
 import { NameDialog } from "@/components/NameDialog";
+import { PlaceNumber } from "@/components/PlaceNumber";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import {
   AlertDialog,
@@ -111,23 +112,6 @@ interface RowActions {
   takeOut: (track: Track) => void;
   openArtist: (track: Track) => void;
   openAlbum: (track: Track) => void;
-}
-
-/** The number of the song on its record; a dash when nobody knows it. */
-function PlaceNumber({ track }: { track: Track }) {
-  const { no, disc } = placeOnRecord(track);
-  if (no === null)
-    return (
-      <span role="img" aria-label="Numero della traccia sconosciuto">
-        –
-      </span>
-    );
-  return (
-    <span aria-label={disc > 1 ? `Traccia ${no} del disco ${disc}` : `Traccia ${no}`}>
-      {no}
-      {disc > 1 && <span className="block text-center text-[10px]/3">CD {disc}</span>}
-    </span>
-  );
 }
 
 const TrackRow = memo(function TrackRow({

@@ -13,14 +13,17 @@ import {
 } from "react";
 
 import { Cover } from "@/components/Cover";
+import { PlaceNumber } from "@/components/PlaceNumber";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import { LetterRail } from "@/components/shelf/LetterShelves";
 import { SpineCanvas, useShelfScale } from "@/components/shelf/SpineCanvas";
 import { SpineCutter } from "@/components/shelf/SpineCutter";
+import { useTracks } from "@/hooks/use-library";
 import { useNear } from "@/hooks/use-near";
+import { usePlaces } from "@/hooks/use-places";
 import { useSetting } from "@/hooks/use-settings";
 import { hashOf, useSpineArt, useSpineColors } from "@/hooks/use-spine";
-import { countLabel, factsLabel } from "@/lib/music";
+import { albumIdOf, countLabel, factsLabel } from "@/lib/music";
 import { formatDuration } from "@/lib/queue";
 import { vinylPicture } from "@/lib/record-art";
 import { letterRows, sectionId, type SpineShelfOf, type Standing } from "@/lib/shelf";
@@ -143,6 +146,15 @@ function OpenRecord({
     return () => cancelAnimationFrame(frame);
   }, []);
   const { tracks, from } = record;
+  // The whole album, also when a search shows only some of its songs.
+  const { tracks: library } = useTracks();
+  const album = record.kind === "album" ? record.album : null;
+  usePlaces(
+    useMemo(
+      () => (album === null ? undefined : library.filter((t) => albumIdOf(t) === album)),
+      [library, album],
+    ),
+  );
   const at = player.current
     ? tracks.findIndex((track, i) => i >= from && track.id === player.current?.id)
     : -1;
@@ -235,7 +247,7 @@ function OpenRecord({
               onPointerDown={() => player.warm(track)}
               onClick={() => play(from + i)}
             >
-              <span>{i + 1}</span>
+              <span>{album === null ? i + 1 : <PlaceNumber track={track} />}</span>
               <span>{track.title}</span>
               <span>{formatDuration(track.duration_seconds)}</span>
             </button>
