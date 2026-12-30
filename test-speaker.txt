@@ -1,10 +1,10 @@
 ls: /sdcard/Music: No such file or directory
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3' to '/sdcard/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3': remote couldn't create file: Operation not permitted
-/tmp/Music/: 40 files pushed, 0 skipped. 24.4 MB/s (8358447 bytes in 0.326s)
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 247.9 MB/s (8358447 bytes in 0.032s)
 adb: error: failed to read copy response: EOF
 not ready Command failed: adb push /tmp/Music /sdcard/
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 2/Album è 2_/04 
-/tmp/Music/: 40 files pushed, 0 skipped. 0.8 MB/s (8358447 bytes in 10.621s)
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
+/tmp/Music/: 40 files pushed, 0 skipped. 0.7 MB/s (8358447 bytes in 11.026s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)
@@ -14,7 +14,7 @@ OK   the button, after a short pause after 0 s, in the foreground: true
 OK   quiet without the loudspeaker 
 OK   the loudspeaker is back after 2 s, in the foreground: true
 OK   goes on when the screen goes off after 0 s, in the foreground: true
-["30/12/26, 13:46:24: cartella: 40 file, non letti 0, aggiunti: 40","30/12/26, 13:46:39: cartella: 40 file, non letti 0","30/12/26, 13:47:04: Onda torna in primo piano prima di suonare","30/12/26, 13:47:43: uscita audio scollegata, pausa","30/12/26, 13:48:05: stesso Bluetooth ricollegato, la musica riprende"]
+["30/12/26, 14:05:47: cartella: 40 file, non letti 0, aggiunti: 40","30/12/26, 14:06:01: cartella: 40 file, non letti 0","30/12/26, 14:06:23: Onda torna in primo piano prima di suonare","30/12/26, 14:07:02: uscita audio scollegata, pausa","30/12/26, 14:07:24: stesso Bluetooth ricollegato, la musica riprende"]
 mHardeningOverride=0
 ## Hardening enforcement
 	android.media.audio.autoPublicVolumeApiHardening:true

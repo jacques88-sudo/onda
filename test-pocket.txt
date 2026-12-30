@@ -1,10 +1,10 @@
 ls: /sdcard/Music: No such file or directory
-mkdir: '/sdcard/Music': No such file or directory
-not ready Command failed: adb shell ls /sdcard/Music || mkdir -p /sdcard/Music
-ls: /sdcard/Music: No such file or directory
-mkdir:
-ls: /sdcard/Music: No such file or directory
-/tmp/Music/: 40 files pushed, 0 skipped. 0.4 MB/s (8358447 bytes in 19.725s)
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac' to '/sdcard/Music/Stranieri/A/Artista 6/Album è 6_/05 Brano 6.5 #100% & più.flac': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 40.3 MB/s (8358447 bytes in 0.198s)
+adb: error: failed to read copy response: EOF
+not ready Command failed: adb push /tmp/Music /sdcard/
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 6/Album è 6_/05 
+/tmp/Music/: 40 files pushed, 0 skipped. 0.5 MB/s (8358447 bytes in 17.128s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)
@@ -24,7 +24,7 @@ minute 11 in the foreground: false
 OK   goes on after a long time 1 s
 OK   and keeps going, song after song 40/40
 OK   in the foreground 
-["30/12/26, 13:46:54: cartella: 40 file, non letti 0, aggiunti: 40","30/12/26, 13:58:34: Onda torna in primo piano prima di suonare"]
+["30/12/26, 14:06:27: cartella: 40 file, non letti 0, aggiunti: 40","30/12/26, 14:18:06: Onda torna in primo piano prima di suonare"]
 mHardeningOverride=0
 ## Hardening enforcement
 	android.media.audio.autoPublicVolumeApiHardening:true
