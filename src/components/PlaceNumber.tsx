@@ -12,7 +12,9 @@ export function PlaceNumber({ track }: { track: Track }) {
   return (
     <span aria-label={disc > 1 ? `Traccia ${no} del disco ${disc}` : `Traccia ${no}`}>
       {no}
-      {disc > 1 && <span className="block text-center text-[9px]/3 whitespace-nowrap">CD {disc}</span>}
+      {disc > 1 && (
+        <span className="block text-center text-[9px]/3 whitespace-nowrap">CD {disc}</span>
+      )}
     </span>
   );
 }
