@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { useOnline, useTracks } from "@/hooks/use-library";
@@ -30,7 +30,6 @@ import {
   linksOf,
   lookUpWanted,
   ownedCheck,
-  placeSong,
   putLookedUp,
   readLines,
   readPage,
@@ -40,6 +39,7 @@ import {
   versionsIn,
   type Found,
 } from "@/lib/wanted";
+import { ArchiveError, findOriginal } from "@/lib/original";
 
 /** "Da avere": the songs still missing from the library, and the ways to change the list. */
 export function useWanted() {
@@ -70,7 +70,15 @@ export function useWanted() {
       const put = (list: Suggestion[]) =>
         list.map((song) => {
           const found = answers.get(song.id);
-          return found ? { ...song, album: found.album, cover: found.cover, placed: true } : song;
+          return found
+            ? {
+                ...song,
+                album: found.album,
+                cover: found.cover,
+                placed: true,
+                ...(found.original && { original: true }),
+              }
+            : song;
         });
       await save({ ...now, saved: put(now.saved), songs: put(now.songs) });
     },
@@ -151,7 +159,18 @@ async function readShared(text: string): Promise<Found[]> {
   return linksOf(flat).length > 0 ? [] : readLines(text);
 }
 
+/** Whether the album of a song is still to be checked. */
+export const toPlace = (song: Suggestion) =>
+  !song.original &&
+  // Asked for on that very album.
+  !(song.despite && song.album) &&
+  (song.id > 0 || (song.looked === true && song.artist !== ""));
+
 let looking = false;
+/** Times in a row the archive of the albums did not answer: after a few, the shop is enough. */
+let silent = 0;
+const SILENT = 3;
+const shopped = new Set<number>();
 /** Songs the catalogue refuses to answer about: left alone until Onda is opened again. */
 const refused = new Set<number>();
 let receiving = false;
@@ -164,6 +183,8 @@ export function useWantedInbox(): void {
   const { ready, tracks, add, change, place } = useWanted();
   const [discover] = useDiscover();
   const online = useOnline();
+  /** A round that changed nothing starts the next one too. */
+  const [round, setRound] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -255,36 +276,51 @@ export function useWantedInbox(): void {
         looking = false;
       }
       await change((saved) => putLookedUp(saved, answers));
+      setRound((n) => n + 1);
     })();
     // The list changes after every round, and that starts the next one.
-  }, [due, discover.saved, change]);
+  }, [due, discover.saved, change, round]);
 
   // The albums come after the songs, for both lists: they take several questions each.
   const unplaced = useMemo(
-    () => [...discover.saved, ...discover.songs].filter((s) => s.id > 0 && !s.placed),
+    () => [...discover.saved, ...discover.songs].filter(toPlace),
     [discover.saved, discover.songs],
   );
-  const placeable = online && ready && !due && unplaced.some((s) => !refused.has(s.id));
+  const askable = (song: Suggestion) =>
+    !refused.has(song.id) && (silent < SILENT || !shopped.has(song.id));
+  const placeable = online && ready && !due && unplaced.some(askable);
   useEffect(() => {
     if (!placeable || looking) return;
     looking = true;
     void (async () => {
       const answers = new Map<number, Suggestion>();
       try {
-        for (const song of unplaced.filter((s) => !refused.has(s.id)).slice(0, 5)) {
+        for (const song of unplaced.filter(askable).slice(0, 5)) {
           try {
-            answers.set(song.id, await placeSong(song));
+            if (silent < SILENT) answers.set(song.id, await findOriginal(song));
+            else {
+              // For now what the shop knows; the archive is asked when Onda is opened again.
+              const { original: _, ...placed } = await findOriginal(song, () =>
+                Promise.resolve({}),
+              );
+              answers.set(song.id, placed);
+              shopped.add(song.id);
+            }
           } catch (error) {
             if (!(error instanceof RefusedError)) throw error;
             refused.add(song.id);
           }
         }
-      } catch {
-        await new Promise((done) => setTimeout(done, 60_000));
+        if (silent < SILENT) silent = 0;
+      } catch (error) {
+        const archive = error instanceof ArchiveError;
+        if (archive) silent++;
+        await new Promise((done) => setTimeout(done, archive ? 20_000 : 60_000));
       } finally {
         looking = false;
       }
       await place(answers);
+      setRound((n) => n + 1);
     })();
-  }, [placeable, unplaced, place]);
+  }, [placeable, unplaced, place, round]);
 }

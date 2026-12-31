@@ -220,7 +220,10 @@ function mergeWanted(
   there: readonly SharedWanted[],
 ): SharedWanted[] {
   const known = (song: SharedWanted) =>
-    Number(song.id !== undefined) + Number(song.looked === true) + Number(song.placed === true);
+    Number(song.id !== undefined) +
+    Number(song.looked === true) +
+    Number(song.placed === true) +
+    Number(song.original === true);
   const merged = mergeList(base, here, there, wantedKey, (old, mine, theirs) => {
     if (same(mine, old)) return theirs;
     if (same(theirs, old)) return mine;

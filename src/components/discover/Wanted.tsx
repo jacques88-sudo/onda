@@ -26,7 +26,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { readHanded, useWanted } from "@/hooks/use-wanted";
+import { useOnline } from "@/hooks/use-library";
+import { readHanded, toPlace, useWanted } from "@/hooks/use-wanted";
 import type { Suggestion } from "@/lib/discover";
 import { norm } from "@/lib/lookup";
 import { countLabel } from "@/lib/music";
@@ -45,6 +46,8 @@ const noteOf = (song: Suggestion) =>
 export function Wanted({ preview }: { preview: Preview }) {
   const { songs, ready, change, add } = useWanted();
   const listening = useListenAll(preview);
+  const online = useOnline();
+  const checking = useMemo(() => (online ? songs.filter(toPlace).length : 0), [songs, online]);
   const [adding, setAdding] = useState(false);
   const [limit, setLimit] = useState(PAGE);
   const [q, setQ] = useState("");
@@ -121,6 +124,12 @@ export function Wanted({ preview }: { preview: Preview }) {
           </div>
           {(songs.length > FEW || q) && (
             <SearchField value={q} onChange={setQ} label="Cerca in Da avere" />
+          )}
+          {checking > 0 && (
+            <p className="mb-3 text-sm text-pretty text-muted-foreground">
+              Cerco l'album originale di {countLabel(checking)}. Continua da solo mentre Onda è
+              aperta.
+            </p>
           )}
           <p aria-live="polite" className="mb-2 px-1 text-sm text-muted-foreground empty:hidden">
             {wanted && (total > 0 ? countLabel(total) : "Nessun brano trovato.")}

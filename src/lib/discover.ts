@@ -45,6 +45,8 @@ export interface Suggestion {
   looked?: boolean;
   /** True once its album is the one it came out with, or the best that could be found. */
   placed?: boolean;
+  /** True once its album was checked in the archive that knows when each one came out. */
+  original?: boolean;
   /**
    * Asked for although the library has another version: the tracks there were then, by id, with
    * their seconds. Only a different one counts as the song having arrived.
@@ -106,6 +108,7 @@ function readSuggestions(value: unknown): Suggestion[] {
         ...(readTies(v["ties"]).length > 0 ? { ties: readTies(v["ties"]) } : {}),
         ...(v["looked"] === true ? { looked: true } : {}),
         ...(v["placed"] === true ? { placed: true } : {}),
+        ...(v["original"] === true ? { original: true } : {}),
         ...(isRecord(v["despite"])
           ? {
               despite: Object.fromEntries(

@@ -295,8 +295,9 @@ export function addWanted(
         because: "",
         fresh: true,
         from,
-        // Who wrote the album down knows it better than the catalogue.
+        // As written until the original is found; asked for on that very album, it stays there.
         ...(song.album ? { placed: true } : {}),
+        ...(song.album && song.despite ? { original: true } : {}),
         ...(song.despite ? { despite: song.despite } : {}),
       });
     }
@@ -354,53 +355,70 @@ export async function lookUpWanted(
   };
 }
 
-const COLLECTION =
-  /greatest|\bhits\b|\bbest of\b|\bthe best\b|\bthe very best\b|essential|collection|anthology|platinum|\bgold\b|raccolta|il meglio|i grandi successi|\blive\b|dal vivo|in concert|soundtrack|love songs|box set|hi-five|playlist|karaoke|remix/i;
+export const COLLECTION =
+  /greatest|\bsingles\b|\bsuccessi\b|antologia|opere complete|\bbox\b|\bstory\b|\bhits\b|\bbest of\b|\bthe best\b|\bthe very best\b|essential|collection|anthology|platinum|\bgold\b|raccolta|il meglio|i grandi successi|\blive\b|dal vivo|in concert|soundtrack|love songs|box set|hi-five|playlist|karaoke|remix/i;
 const EDITION =
   /\s*[([][^)\]]*(?:remaster|deluxe|expanded|edition|edizione|anniversary|version|bonus)[^)\]]*[)\]]/gi;
 /** Records opened for each song to find when they came out. */
-const RECORDS = 6;
+const RECORDS = 10;
+/** More songs than an album has: everything somebody ever did. */
+const TOO_MANY = 30;
 
 /** "Lean Into It [Expanded]" is "Lean Into It". */
 export const plainAlbum = (title: string) => title.replace(EDITION, "").trim() || title;
 
+export interface ShopRecord {
+  title: string;
+  cover: string;
+  kind: "album" | "single" | "collection";
+  date: string;
+}
+
 /**
- * The album a song came out with. The catalogue often answers with a collection: among the
- * records of the same artist that hold it, the oldest real album wins, then the oldest single.
+ * The record a song is on, for the shop. It often answers with a collection: among the records of
+ * the same artist that hold the song, the oldest real album wins, then the oldest single.
  */
-export async function placeSong(
-  song: Suggestion,
+export async function shopRecord(
+  song: Pick<Suggestion, "artist" | "title">,
   ask: (path: string) => Promise<unknown> = deezer,
-): Promise<Suggestion> {
+): Promise<ShopRecord | null> {
   const text = norm(`${song.artist} ${plain(song.title)}`);
-  const found = rows(await ask(`search?limit=40&q=${encodeURIComponent(text)}`), "data");
-  const ids = new Set<number>();
+  const found = rows(await ask(`search?limit=100&q=${encodeURIComponent(text)}`), "data");
+  const albums = new Map<number, string>();
   for (const row of found) {
     const artist = str((row["artist"] as Record<string, unknown> | undefined)?.["name"]);
-    const id = (row["album"] as Record<string, unknown> | undefined)?.["id"];
+    const album = row["album"] as Record<string, unknown> | undefined;
+    const id = album?.["id"];
     if (norm(artist) !== norm(song.artist) || plain(str(row["title"])) !== plain(song.title))
       continue;
     if (OTHER_VERSION.test(str(row["title"])) && !OTHER_VERSION.test(song.title)) continue;
-    if (typeof id === "number") ids.add(id);
+    if (typeof id === "number") albums.set(id, str(album?.["title"]));
   }
-  let best: { rank: number; date: string; title: string; cover: string } | null = null;
-  for (const id of [...ids].slice(0, RECORDS)) {
+  // The likely ones first: singles are called like the song, collections by their own words.
+  const late = (title: string) =>
+    COLLECTION.test(title) ? 2 : plain(title) === plain(song.title) ? 1 : 0;
+  const ids = [...albums].sort(([, a], [, b]) => late(a) - late(b)).slice(0, RECORDS);
+  const RANK = { album: 0, single: 1, collection: 2 };
+  let best: ShopRecord | null = null;
+  for (const [id] of ids) {
     const record = (await ask(`album/${id}`)) as Record<string, unknown>;
     const title = str(record["title"]);
-    const kind = str(record["record_type"]);
+    const type = str(record["record_type"]);
     const by = str((record["artist"] as Record<string, unknown> | undefined)?.["name"]);
     if (!title) continue;
-    const collection =
-      kind === "compile" || COLLECTION.test(title) || norm(by) !== norm(song.artist);
-    const rank = collection ? 2 : kind === "album" ? 0 : 1;
+    const many = Number(record["nb_tracks"]) > TOO_MANY;
+    const kind: ShopRecord["kind"] =
+      type === "compile" || many || COLLECTION.test(title) || norm(by) !== norm(song.artist)
+        ? "collection"
+        : type === "album"
+          ? "album"
+          : "single";
     const date = str(record["release_date"]) || "9999";
-    if (!best || rank < best.rank || (rank === best.rank && date < best.date))
-      best = { rank, date, title: plainAlbum(title), cover: str(record["cover_medium"]) };
+    const less = best ? RANK[kind] - RANK[best.kind] : -1;
+    if (!best || less < 0 || (less === 0 && date < best.date))
+      best = { title: plainAlbum(title), cover: str(record["cover_medium"]), kind, date };
   }
-  // A collection is no better than what is already written.
-  if (!best || (best.rank === 2 && song.album))
-    return { ...song, album: plainAlbum(song.album), placed: true };
-  return { ...song, album: best.title, cover: best.cover || song.cover, placed: true };
+  return best;
 }
 
 /** Writes down what the catalogue answered; a song that turns out to be there already goes. */
