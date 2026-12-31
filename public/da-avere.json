@@ -67,7 +67,12 @@
     { "artist": "Ace of Base", "title": "Life Is a Flower" },
     { "artist": "Doja Cat", "title": "Paint the Town Red" },
     { "artist": "Daft Punk", "title": "Something About Us" },
-    { "artist": "Boys Town Gang", "title": "Can't Take My Eyes Off You" }
+    { "artist": "Boys Town Gang", "title": "Can't Take My Eyes Off You" },
+    { "artist": "Patty Pravo", "title": "...E dimmi che non vuoi morire" },
+    { "artist": "Irene Grandi", "title": "Prima di partire per un lungo viaggio" },
+    { "artist": "Claudio Baglioni", "title": "Questo piccolo grande amore" },
+    { "artist": "Nena", "title": "99 Red Balloons" },
+    { "artist": "Fiordaliso", "title": "Yo no te pido la luna" }
   ],
   "anyway": [
     { "artist": "Tom Jones", "title": "It's Not Unusual", "album": "Along Came Jones" },
