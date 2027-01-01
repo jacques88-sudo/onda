@@ -1,0 +1,19 @@
+/tmp/Music/: 42 files pushed, 0 skipped. 1.5 MB/s (9902969 bytes in 6.167s)
+files 42
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+time Fri Jan  1 15:10:00 UTC 2027
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 66.8 MB/s (355668 bytes in 0.005s)
+OK   offers the clock 
+OK   shows the next song 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 80.7 MB/s (1476394 bytes in 0.017s)
+OK   keeps its covers 5f3c27c62650d3a7f9b232f75e46f433acf994e5bec6aa085c2eb6e92936abe5.jpg 700b818a1c603ec74c03870e7158feb23287b61f4348d03149a777240decce99.jpg songs.json
+time Fri Jan  1 15:14:45 UTC 2027
+OK   says the time when it strikes Fri Jan  1 15:15:05 UTC 2027
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 56.6 MB/s (1460020 bytes in 0.025s)
+OK   then the one after Fri Jan  1 15:16:02 UTC 2027
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 131.5 MB/s (1471774 bytes in 0.011s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 133.2 MB/s (1469310 bytes in 0.011s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 101.5 MB/s (298862 bytes in 0.003s)
+OK   small, it is only the record 
+ALL GOOD
