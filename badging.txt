@@ -1,4 +1,4 @@
-package: name='io.github.jacques88sudo.onda' versionCode='87' versionName='1.2.87' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+package: name='io.github.jacques88sudo.onda' versionCode='88' versionName='1.2.88' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 minSdkVersion:'30'
 targetSdkVersion:'36'
 uses-permission: name='android.permission.INTERNET'
