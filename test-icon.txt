@@ -1,0 +1,12 @@
+/tmp/Music/: 40 files pushed, 0 skipped. 1.6 MB/s (8358447 bytes in 5.118s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+STOPPED locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('main a:visible').filter({ hasText: /^Natale/ }).first()
+
+    at icon (/home/runner/work/onda/onda/android/test/app.cjs:928:6)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 5.0 MB/s (220493 bytes in 0.042s)
+1 FAILED

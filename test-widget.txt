@@ -1,0 +1,30 @@
+ls: /sdcard/Music: No such file or directory
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 8/Album è 8_/02 Brano 8.2 #100% & più.mp3' to '/sdcard/Music/Stranieri/A/Artista 8/Album è 8_/02 Brano 8.2 #100% & più.mp3': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 25.6 MB/s (8358447 bytes in 0.311s)
+adb: error: failed to read copy response: EOF
+not ready Command failed: adb push /tmp/Music /sdcard/
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 8/Album è 8_/02 
+/tmp/Music/: 40 files pushed, 0 skipped. 2.3 MB/s (8358447 bytes in 3.519s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+output {"kind":"speaker","name":"sdk_gphone64_x86_64"}
+OK   knows the loudspeaker of the phone 
+OK   knows the car 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 77.5 MB/s (231438 bytes in 0.003s)
+OK   another device is as before 
+OK   the car has its sound again 
+OK   offers the widget 
+OK   a mood plays Brano 7.1 #100% & più, Artista 7, Album è 7
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 122.7 MB/s (1238739 bytes in 0.010s)
+OK   the widget shows the song Brano 7.1 #100% & più
+OK   pauses 
+OK   plays 
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 99.9 MB/s (1072319 bytes in 0.010s)
+OK   goes to the next song 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 101.1 MB/s (1073621 bytes in 0.010s)
+OK   a touch opens Onda again 
+OK   and the music goes on Brano 8.4 #100% & più, Artista 8, Album è 8 -> Brano 8.4 #100% & più, Artista 8, Album è 8
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 243.7 MB/s (1073621 bytes in 0.004s)
+ALL GOOD

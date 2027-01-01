@@ -1,0 +1,17 @@
+ls: /sdcard/Music: No such file or directory
+/tmp/Music/: 40 files pushed, 0 skipped. 2.0 MB/s (8358447 bytes in 4.028s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+OK   keeps the site on the phone workbox-precache-v2-http://localhost:8123/onda/ 153
+OK   opens on a shared song http://localhost:8123/onda/discover?tab=wanted
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 122.9 MB/s (433932 bytes in 0.003s)
+OK   opens again without asking 40
+OK   plays 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 7.1 MB/s (239640 bytes in 0.032s)
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+OK   notices a new song when seen again 41 /sdcard/Music/Stranieri/A/Artista 8/Album è 8_/02 Brano 8.2 #100% & più.mp3
+OK   plays before changing version 
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+OK   goes on after changing version 
+ALL GOOD

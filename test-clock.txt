@@ -1,45 +1,42 @@
-ls: /sdcard/Music: No such file or directory
-/tmp/Music/: 42 files pushed, 0 skipped. 2.6 MB/s (9902969 bytes in 3.587s)
+/tmp/Music/: 42 files pushed, 0 skipped. 3.4 MB/s (9902969 bytes in 2.776s)
 files 42
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
 time Fri Jan  1 15:10:00 UTC 2027
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 37.0 MB/s (365158 bytes in 0.009s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 87.9 MB/s (365833 bytes in 0.004s)
 OK   offers the clock 
-CONSOLE Failed to load resource: the server responded with a status of 503 ()
 OK   shows the next song 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 125.9 MB/s (1477064 bytes in 0.011s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 164.4 MB/s (1468576 bytes in 0.009s)
 OK   keeps its covers 5f3c27c62650d3a7f9b232f75e46f433acf994e5bec6aa085c2eb6e92936abe5.jpg 700b818a1c603ec74c03870e7158feb23287b61f4348d03149a777240decce99.jpg songs.json
 OK   shows the song being heard Brano 2.1 #100% & più
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 212.2 MB/s (1479864 bytes in 0.007s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 72.1 MB/s (1467191 bytes in 0.019s)
 OK   goes back to the hour 
-CONSOLE Failed to load resource: the server responded with a status of 503 ()
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 72.1 MB/s (1125336 bytes in 0.015s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 184.0 MB/s (1124390 bytes in 0.006s)
 time Fri Jan  1 15:14:52 UTC 2027
-OK   sings the hour 0 then 1
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 13.2 MB/s (1222075 bytes in 0.088s)
 CONSOLE Failed to load resource: the server responded with a status of 503 ()
-OK   is silent once closed 10 s
+OK   sings the hour 0 then 1
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 32.7 MB/s (1221395 bytes in 0.036s)
+OK   is silent once closed 1 s
 OK   keeps the screen on 
-OK   lets the screen go off   Window #0 Window{bfbfd74 u0 ScreenDecorOverlayBottom}:
-  Window #1 Window{293c9ec u0 ScreenDecorOverlay}:
-  Window #2 Window{f18a6b2 u0 EdgeBackGestureHandler0}:
-  Window #3 Window{2e61cdb u0 Taskbar}:
-  Window #4 Window{21559ba u0 NotificationShade}:
-  Window #5 Window{9f74847 u0 StatusBar}:
-  Window #6 Window{5d23c66 u0 ShellDropTarget}:
-  Window #7 Window{9b81e97 u0 InputMethod}:
-  Window #8 Window{4668677 u0 io.github.jacques88sudo.onda/io.github.jacques88sudo.onda.MainActivity}:
-  Window #9 Window{6698310 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:
-  Window #10 Window{a90c456 u0 com.android.systemui.wallpapers.ImageWallpaper}:
+OK   lets the screen go off   Window #0 Window{dd948da u0 ScreenDecorOverlayBottom}:
+  Window #1 Window{8ec3dff u0 ScreenDecorOverlay}:
+  Window #2 Window{64d6730 u0 EdgeBackGestureHandler0}:
+  Window #3 Window{d1c43ea u0 Taskbar}:
+  Window #4 Window{4d17bf u0 NotificationShade}:
+  Window #5 Window{2d5f778 u0 StatusBar}:
+  Window #6 Window{9dfa59e u0 ShellDropTarget}:
+  Window #7 Window{337ae8c u0 InputMethod}:
+  Window #8 Window{5476c2b u0 io.github.jacques88sudo.onda/io.github.jacques88sudo.onda.MainActivity}:
+  Window #9 Window{10b731 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:
+  Window #10 Window{597002f u0 com.android.systemui.wallpapers.ImageWallpaper}:
 
 time Fri Jan  1 15:11:00 UTC 2027
 time Fri Jan  1 15:14:45 UTC 2027
 OK   says the time when it strikes Fri Jan  1 15:15:05 UTC 2027
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 136.6 MB/s (1461168 bytes in 0.010s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 189.1 MB/s (1453058 bytes in 0.007s)
 OK   then the one after Fri Jan  1 15:16:02 UTC 2027
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 251.0 MB/s (1472464 bytes in 0.006s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 223.9 MB/s (1479099 bytes in 0.006s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 247.7 MB/s (1457869 bytes in 0.006s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 181.4 MB/s (1465433 bytes in 0.008s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 188.4 MB/s (1473237 bytes in 0.007s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 126.7 MB/s (1453222 bytes in 0.011s)
 OK   small, it is only the record 
 ALL GOOD

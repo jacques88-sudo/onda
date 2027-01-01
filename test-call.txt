@@ -1,0 +1,96 @@
+ls: /sdcard/Music: No such file or directory
+mkdir: '/sdcard/Music': No such file or directory
+not ready Command failed: adb shell ls /sdcard/Music || mkdir -p /sdcard/Music
+ls: /sdcard/Music: No such file or directory
+mkdir:
+ls: /sdcard/Music: No such file or directory
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 8/Album è 8_/02 Brano 8.2 #100% & più.mp3' to '/sdcard/Music/Stranieri/A/Artista 8/Album è 8_/02 Brano 8.2 #100% & più.mp3': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 6.6 MB/s (8358447 bytes in 1.202s)
+adb: error: failed to read copy response: EOF
+not ready Command failed: adb push /tmp/Music /sdcard/
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 8/Album è 8_/02 
+/tmp/Music/: 40 files pushed, 0 skipped. 0.6 MB/s (8358447 bytes in 14.334s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)
+hardening 
+OK   plays 
+phone call OK
+Failed to write while dumping service audio: Broken pipe
+OK   alone: the phone rings and the music stops Mode owner token: null
+- Actual mode = MODE_RINGTONE
+- Mode owner:
+phone accept OK
+Failed to write while dumping service audio: Broken pipe
+mode Mode owner token: android.os.Binder@df70a33
+- Actual mode = MODE_RINGTONE
+- Mode owner:
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+OK   alone: quiet during the call 
+phone cancel OK
+OK   goes on after the call 2 s
+phone call OK
+OK   car: the phone rings and the music stops Mode owner token: android.os.Binder@df70a33
+- Actual mode = MODE_RINGTONE
+- Mode owner:
+phone accept OK
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+Failed to write while dumping service audio: Broken pipe
+mode Mode owner token: android.os.Binder@df70a33
+- Actual mode = MODE_IN_CALL
+- Mode owner:
+OK   car: quiet during the call 
+phone cancel OK
+OK   goes on though the car pressed pause 3 s
+phone call OK
+Failed to write while dumping service audio: Broken pipe
+OK   deaf: the phone rings and the music stops Mode owner token: android.os.Binder@df70a33
+- Actual mode = MODE_RINGTONE
+- Mode owner:
+phone accept OK
+mode Mode owner token: android.os.Binder@df70a33
+- Actual mode = MODE_IN_CALL
+- Mode owner:
+OK   deaf: quiet during the call 
+phone cancel OK
+OK   goes on by itself if Android does not 2 s
+Onda did it: false
+phone call OK
+OK   late: the phone rings and the music stops Mode owner token: null
+- Actual mode = MODE_NORMAL
+- Mode owner:
+phone accept OK
+mode Mode owner token: android.os.Binder@df70a33
+- Actual mode = MODE_IN_CALL
+- Mode owner:
+OK   late: quiet during the call 
+phone cancel OK
+OK   goes on though the car pressed pause before 5 s
+phone call OK
+OK   away: the phone rings and the music stops Mode owner token: android.os.Binder@df70a33
+- Actual mode = MODE_RINGTONE
+- Mode owner:
+phone accept OK
+mode Mode owner token: android.os.Binder@df70a33
+- Actual mode = MODE_IN_CALL
+- Mode owner:
+OK   away: quiet during the call 
+phone cancel OK
+OK   stays quiet once out of the car 
+OK   goes on back in the car 2 s
+phone call OK
+OK   paused: the phone rings and the music stops Mode owner token: null
+- Actual mode = MODE_NORMAL
+- Mode owner:
+phone accept OK
+mode Mode owner token: android.os.Binder@df70a33
+- Actual mode = MODE_IN_CALL
+- Mode owner:
+OK   paused: quiet during the call 
+phone cancel OK
+OK   stays paused if the listener paused it before 
+OK   plays again 0 s
+OK   stays paused if it is the car that pauses, without a call 
+["01/01/27, 17:57:39: cartella: 40 file, non letti 0, aggiunti: 40","01/01/27, 17:58:01: messo in pausa dal telefono a 12 s","01/01/27, 17:58:02: telefono: Android 37, primo piano sì (125), batteria ottimizzata, gruppo 10, risparmio energetico spento, altri suoni sì (musica o video), modo 1","01/01/27, 17:58:04: chiamata: la musica aspetta che finisca","01/01/27, 17:58:55: il telefono fa ripartire la musica","01/01/27, 17:59:02: messo in pausa dal telefono a 18 s","01/01/27, 17:59:02: telefono: Android 37, primo piano sì (125), batteria ottimizzata, gruppo 10, risparmio energetico spento, altri suoni sì (musica o video), modo 1","01/01/27, 17:59:06: chiamata: la musica aspetta che finisca","01/01/27, 17:59:52: il telefono fa ripartire la musica","01/01/27, 17:59:59: messo in pausa dal telefono a 4 s","01/01/27, 18:00:00: telefono: Android 37, primo piano sì (125), batteria ottimizzata, gruppo 10, risparmio energetico spento, altri suoni sì (nessuno), modo 1","01/01/27, 18:00:02: chiamata: la musica aspetta che finisca","01/01/27, 18:00:49: il telefono fa ripartire la musica","01/01/27, 18:00:58: chiamata: la musica aspetta che finisca","01/01/27, 18:01:17: chiamata finita da 4 s, la musica riprende","01/01/27, 18:01:23: messo in pausa dal telefono a 16 s","01/01/27, 18:01:24: telefono: Android 37, primo piano sì (125), batteria ottimizzata, gruppo 10, risparmio energetico spento, altri suoni sì (musica o video), modo 1","01/01/27, 18:01:26: chiamata: la musica aspetta che finisca","01/01/27, 18:01:31: Bluetooth scollegato durante l'attesa","01/01/27, 18:01:43: il telefono faceva ripartire la musica senza il Bluetooth: resto in pausa","01/01/27, 18:01:55: stesso Bluetooth ricollegato, la musica riprende"]
+ALL GOOD
