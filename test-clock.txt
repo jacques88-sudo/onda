@@ -1,19 +1,21 @@
-/tmp/Music/: 42 files pushed, 0 skipped. 1.5 MB/s (9902969 bytes in 6.167s)
+ls: /sdcard/Music: No such file or directory
+/tmp/Music/: 42 files pushed, 0 skipped. 2.6 MB/s (9902969 bytes in 3.616s)
 files 42
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
 time Fri Jan  1 15:10:00 UTC 2027
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 66.8 MB/s (355668 bytes in 0.005s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 110.5 MB/s (172953 bytes in 0.001s)
 OK   offers the clock 
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
 OK   shows the next song 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 80.7 MB/s (1476394 bytes in 0.017s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 228.0 MB/s (1475904 bytes in 0.006s)
 OK   keeps its covers 5f3c27c62650d3a7f9b232f75e46f433acf994e5bec6aa085c2eb6e92936abe5.jpg 700b818a1c603ec74c03870e7158feb23287b61f4348d03149a777240decce99.jpg songs.json
 time Fri Jan  1 15:14:45 UTC 2027
 OK   says the time when it strikes Fri Jan  1 15:15:05 UTC 2027
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 56.6 MB/s (1460020 bytes in 0.025s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 255.0 MB/s (1460863 bytes in 0.005s)
 OK   then the one after Fri Jan  1 15:16:02 UTC 2027
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 131.5 MB/s (1471774 bytes in 0.011s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 133.2 MB/s (1469310 bytes in 0.011s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 101.5 MB/s (298862 bytes in 0.003s)
-OK   small, it is only the record 
-ALL GOOD
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 212.0 MB/s (1472568 bytes in 0.007s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 202.2 MB/s (1471141 bytes in 0.007s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 125.8 MB/s (1425959 bytes in 0.011s)
+FAIL small, it is only the record 
+1 FAILED
