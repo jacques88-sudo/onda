@@ -15,6 +15,8 @@ import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Shader;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.util.SizeF;
 import android.view.View;
@@ -39,7 +41,8 @@ import java.util.Set;
 
 /**
  * A record with the hands of a clock. In its middle, the cover of the song that says what time it
- * is, or of the next one that will. The hands are moved by the phone; Onda only changes the cover.
+ * is, or of the next one that will; while Onda plays, that of the song being heard. The hands are
+ * moved by the phone; Onda only changes the cover.
  */
 public final class ClockWidget extends AppWidgetProvider {
     private static final String TURN = "io.github.jacques88sudo.onda.CLOCK";
@@ -48,6 +51,11 @@ public final class ClockWidget extends AppWidgetProvider {
     private static final float LABEL = 0.656f;
     /** The site sends the songs, and the covers that are missing. */
     private static final Object FILES = new Object();
+
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    /** Between two songs the music stops for a moment: not enough to go back to the clock. */
+    private static final int PAUSE = 1500;
+    private static Runnable waiting;
 
     private record Song(int minute, String title, String artist, String words, String cover) {}
 
@@ -198,6 +206,24 @@ public final class ClockWidget extends AppWidgetProvider {
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
+    /** The music has changed. */
+    static void follow(Context context) {
+        if (waiting != null) MAIN.removeCallbacks(waiting);
+        waiting = null;
+        if (heard() != null) {
+            refresh(context);
+            return;
+        }
+        waiting = () -> refresh(context);
+        MAIN.postDelayed(waiting, PAUSE);
+    }
+
+    /** The music being heard, if any. */
+    private static Playback heard() {
+        Playback playback = Playback.current;
+        return playback != null && playback.playing && !playback.title.isEmpty() ? playback : null;
+    }
+
     static void refresh(Context context) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         ComponentName own = new ComponentName(context, ClockWidget.class);
@@ -216,22 +242,30 @@ public final class ClockWidget extends AppWidgetProvider {
     }
 
     private static RemoteViews views(Context context, Turn turn) {
-        Bitmap label = turn == null ? null : label(context, turn.song.cover);
-        RemoteViews whole = fill(context, turn, label, true);
+        Playback heard = heard();
+        Bitmap picture = null;
+        if (heard != null) picture = heard.artwork;
+        else if (turn != null) picture = cover(context, turn.song.cover);
+        Bitmap label = picture == null ? null : label(picture);
+        RemoteViews whole = fill(context, heard, turn, label, true);
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return whole;
         // Two rows of icons high, or less, it is only the record.
         return new RemoteViews(
                 Map.of(
-                        new SizeF(40, 40), fill(context, turn, label, false),
+                        new SizeF(40, 40), fill(context, heard, turn, label, false),
                         new SizeF(140, 250), whole));
     }
 
-    private static RemoteViews fill(Context context, Turn turn, Bitmap label, boolean names) {
+    private static RemoteViews fill(
+            Context context, Playback heard, Turn turn, Bitmap label, boolean names) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_clock);
         if (label != null) views.setImageViewBitmap(R.id.cover, label);
         else views.setImageViewResource(R.id.cover, R.drawable.clock_label);
         views.setViewVisibility(R.id.names, names ? View.VISIBLE : View.GONE);
-        if (turn == null) {
+        if (heard != null) {
+            views.setTextViewText(R.id.title, heard.title);
+            views.setTextViewText(R.id.artist, heard.artist);
+        } else if (turn == null) {
             views.setTextViewText(R.id.title, context.getString(R.string.clock_title));
             views.setTextViewText(R.id.artist, context.getString(R.string.clock_empty));
         } else {
@@ -251,13 +285,14 @@ public final class ClockWidget extends AppWidgetProvider {
         return minute / 60 + (minute % 60 < 10 ? ":0" : ":") + minute % 60;
     }
 
-    /** The cover cut round, with the room of the record around it. */
-    private static Bitmap label(Context context, String cover) {
-        Bitmap picture;
+    private static Bitmap cover(Context context, String cover) {
         synchronized (FILES) {
-            picture = BitmapFactory.decodeFile(picture(context, cover).getPath());
+            return BitmapFactory.decodeFile(picture(context, cover).getPath());
         }
-        if (picture == null) return null;
+    }
+
+    /** The cover cut round, with the room of the record around it. */
+    private static Bitmap label(Bitmap picture) {
         float across = SIDE * LABEL;
         int side = Math.min(picture.getWidth(), picture.getHeight());
         Matrix place = new Matrix();

@@ -489,6 +489,7 @@ final class Playback {
         session.setMetadata(about.build());
         PlaybackService.refresh();
         Widget.refresh(context);
+        ClockWidget.follow(context);
     }
 
     void state(String state, double position, double seconds, double rate) {
@@ -529,7 +530,10 @@ final class Playback {
                                 now ? (float) rate : 0f)
                         .build());
         session.setActive(!none);
-        if (changed) Widget.refresh(context);
+        if (changed) {
+            Widget.refresh(context);
+            ClockWidget.follow(context);
+        }
         listen(now);
         PlaybackService service = PlaybackService.running;
         // Android may refuse while the app is out of sight: the music still starts.
@@ -558,6 +562,7 @@ final class Playback {
         session.release();
         if (current == this) current = null;
         Widget.refresh(context);
+        ClockWidget.refresh(context);
         context.stopService(new Intent(context, PlaybackService.class));
     }
 }
