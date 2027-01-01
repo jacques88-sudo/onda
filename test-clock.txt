@@ -1,22 +1,22 @@
-/tmp/Music/: 42 files pushed, 0 skipped. 1.7 MB/s (9902969 bytes in 5.642s)
+/tmp/Music/: 42 files pushed, 0 skipped. 1.6 MB/s (9902969 bytes in 5.852s)
 files 42
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
 time Fri Jan  1 15:10:00 UTC 2027
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 43.7 MB/s (357940 bytes in 0.008s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 27.3 MB/s (357934 bytes in 0.013s)
 OK   offers the clock 
 OK   shows the next song 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 69.7 MB/s (1477142 bytes in 0.020s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 95.0 MB/s (1468576 bytes in 0.015s)
 OK   keeps its covers 5f3c27c62650d3a7f9b232f75e46f433acf994e5bec6aa085c2eb6e92936abe5.jpg 700b818a1c603ec74c03870e7158feb23287b61f4348d03149a777240decce99.jpg songs.json
-OK   shows the song being heard Brano 2.5 #100% & più
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 120.6 MB/s (1475009 bytes in 0.012s)
+OK   shows the song being heard Brano 2.2 #100% & più
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 131.2 MB/s (1467390 bytes in 0.011s)
 OK   goes back to the hour 
 time Fri Jan  1 15:14:45 UTC 2027
 OK   says the time when it strikes Fri Jan  1 15:15:05 UTC 2027
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 149.4 MB/s (1460848 bytes in 0.009s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 202.6 MB/s (1452519 bytes in 0.007s)
 OK   then the one after Fri Jan  1 15:16:02 UTC 2027
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 106.9 MB/s (1472266 bytes in 0.013s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 151.4 MB/s (1479451 bytes in 0.009s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 138.3 MB/s (1458175 bytes in 0.010s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 177.7 MB/s (1465251 bytes in 0.008s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 124.2 MB/s (1473237 bytes in 0.011s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 153.2 MB/s (1453222 bytes in 0.009s)
 OK   small, it is only the record 
 ALL GOOD
