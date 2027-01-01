@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CleanupRouteImport } from './routes/cleanup'
+import { Route as ClockRouteImport } from './routes/clock'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as LocalRouteImport } from './routes/local'
@@ -36,6 +37,11 @@ const IndexRoute = IndexRouteImport.update({
 const CleanupRoute = CleanupRouteImport.update({
   id: '/cleanup',
   path: '/cleanup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClockRoute = ClockRouteImport.update({
+  id: '/clock',
+  path: '/clock',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DiscoverRoute = DiscoverRouteImport.update({
@@ -122,6 +128,7 @@ const PlaylistsSmartSmartIdRoute = PlaylistsSmartSmartIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cleanup': typeof CleanupRoute
+  '/clock': typeof ClockRoute
   '/discover': typeof DiscoverRoute
   '/favorites': typeof FavoritesRoute
   '/local': typeof LocalRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cleanup': typeof CleanupRoute
+  '/clock': typeof ClockRoute
   '/discover': typeof DiscoverRoute
   '/favorites': typeof FavoritesRoute
   '/local': typeof LocalRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/cleanup': typeof CleanupRoute
+  '/clock': typeof ClockRoute
   '/discover': typeof DiscoverRoute
   '/favorites': typeof FavoritesRoute
   '/local': typeof LocalRoute
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/cleanup'
+    | '/clock'
     | '/discover'
     | '/favorites'
     | '/local'
@@ -205,6 +215,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/cleanup'
+    | '/clock'
     | '/discover'
     | '/favorites'
     | '/local'
@@ -225,6 +236,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/cleanup'
+    | '/clock'
     | '/discover'
     | '/favorites'
     | '/local'
@@ -246,6 +258,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CleanupRoute: typeof CleanupRoute
+  ClockRoute: typeof ClockRoute
   DiscoverRoute: typeof DiscoverRoute
   FavoritesRoute: typeof FavoritesRoute
   LocalRoute: typeof LocalRoute
@@ -278,6 +291,13 @@ declare module '@tanstack/react-router' {
       path: '/cleanup'
       fullPath: '/cleanup'
       preLoaderRoute: typeof CleanupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clock': {
+      id: '/clock'
+      path: '/clock'
+      fullPath: '/clock'
+      preLoaderRoute: typeof ClockRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/discover': {
@@ -398,6 +418,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CleanupRoute: CleanupRoute,
+  ClockRoute: ClockRoute,
   DiscoverRoute: DiscoverRoute,
   FavoritesRoute: FavoritesRoute,
   LocalRoute: LocalRoute,

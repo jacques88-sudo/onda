@@ -1,7 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import {
   BarChart3,
+  Clock,
   Compass,
   Disc3,
   Heart,
@@ -23,6 +24,7 @@ import { usePlayerSheet } from "@/components/player/sheet";
 import { PlayerProvider, usePlayer } from "@/components/player/PlayerProvider";
 import { SettingsIcon } from "@/components/ProfilePhoto";
 import { CoversProvider, useCoverEnrichment, useOnline, useTracks } from "@/hooks/use-library";
+import { useLargeScreen } from "@/hooks/use-media";
 import { useReadyPlaylists, useWornLook } from "@/hooks/use-settings";
 import { followAccount } from "@/lib/account";
 import { countLabel, sizeLabel } from "@/lib/music";
@@ -52,6 +54,7 @@ export function Logo({ className }: { className?: string }) {
 function Sidebar() {
   const { tracks } = useTracks();
   const online = useOnline();
+  const large = useLargeScreen();
   const bytes = tracks.reduce((sum, t) => sum + t.size_bytes, 0);
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-sidebar-border bg-sidebar p-5 md:flex">
@@ -99,6 +102,14 @@ function Sidebar() {
         >
           <BarChart3 className="size-5" /> Statistiche
         </Link>
+        {large && (
+          <Link
+            to="/clock"
+            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-muted-foreground hover:bg-sidebar-accent"
+          >
+            <Clock className="size-5" /> Orologio
+          </Link>
+        )}
         <Link
           to="/settings"
           className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-muted-foreground hover:bg-sidebar-accent"
@@ -148,6 +159,7 @@ function BottomNav() {
 function Frame({ children }: { children: ReactNode }) {
   const { current } = usePlayer();
   const sheet = usePlayerSheet();
+  const alone = useLocation({ select: ({ pathname }) => pathname === "/clock" });
   useReadyPlaylists(useTracks().tracks);
   useWornLook();
   useCoverEnrichment();
@@ -159,6 +171,15 @@ function Frame({ children }: { children: ReactNode }) {
   useEffect(() => {
     void registerOffline();
   }, []);
+
+  // The clock has the whole screen for itself.
+  if (alone)
+    return (
+      <main className="min-h-dvh">
+        <FolderSync />
+        {children}
+      </main>
+    );
 
   return (
     <div className="min-h-dvh">
