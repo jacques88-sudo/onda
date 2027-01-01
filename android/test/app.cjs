@@ -830,7 +830,9 @@ async function clock(page, tracks) {
   }
   shot("75-clock-small");
   const small = screen();
-  check("small, it is only the record", /AnalogClock/.test(small) && !small.includes("Margot"));
+  // The hands read their time aloud, on the home screen and not in the bar above it.
+  const hands = /package="[^"]*launcher[^"]*" content-desc="[^"]*3:\d\d/.test(small);
+  check("small, it is only the record", hands && !small.includes("Margot"), hands ? "" : small);
 }
 
 /** Playlists with an icon of their own on the home screen: a touch opens Onda and plays them. */
