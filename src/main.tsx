@@ -7,6 +7,7 @@ import { wearLook } from "@/lib/look";
 import { getRouter } from "./router";
 import "./styles.css";
 import "./themes.css";
+import "./clock.css";
 
 wearLook();
 

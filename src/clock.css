@@ -1,0 +1,50 @@
+/* The clock: a record with hands. Its wax and hands are the same in every look, as on the shelf. */
+@property --ck-c { syntax: "<color>"; inherits: true; initial-value: #46506b; }
+.ck-page {
+  --ck-cream: #f4efe7; --ck-hand: #ff8a3c; --ck-wax: #121015; --ck-day: oklch(0.6 0.09 215);
+  position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(330px, 1fr); grid-template-rows: minmax(0, 1fr); gap: clamp(24px, 4vw, 76px); align-items: center;
+  height: 100dvh; padding: clamp(16px, 3vh, 40px) clamp(20px, 3.4vw, 64px) clamp(16px, 3vh, 40px) clamp(64px, 5vw, 84px);
+  background: radial-gradient(70% 85% at 30% 45%, color-mix(in oklab, var(--ck-c) 52%, var(--background)), transparent), color-mix(in oklab, var(--ck-c) 18%, var(--background));
+  transition: --ck-c 1.2s;
+}
+.ck-corner { position: absolute; z-index: 1; left: 12px; top: 12px; display: grid; gap: 4px; }
+.ck-clock { position: relative; width: min(100%, 100dvh - 64px); aspect-ratio: 1; margin: auto; border-radius: 50%; container-type: inline-size; }
+.ck-clock::before { content: ""; position: absolute; inset: 4%; border-radius: 50%; background: var(--ck-c); filter: blur(46px); opacity: 0.35; transition: opacity 1s; }
+.ck-clock[data-playing="true"]::before { inset: -1%; opacity: 0.95; }
+.ck-wax { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from -14deg, #fff0 0, #ffffff38 24deg, #fff0 54deg 172deg, #ffffff2b 204deg, #fff0 234deg), repeating-radial-gradient(closest-side, #1d1a21 0 0.42%, var(--ck-wax) 0.5% 0.9%); box-shadow: inset 0 0 0 2px #ffffff14, 0 2.4cqw 6cqw #0007; }
+.ck-label { position: absolute; inset: 31%; overflow: hidden; border-radius: 50%; background: color-mix(in oklab, var(--ck-c) 75%, black 12%); box-shadow: 0 0 0 0.5cqw #0b0a0d; transition: inset 0.9s cubic-bezier(0.3, 1.2, 0.4, 1); }
+.ck-label > img { position: absolute; left: 50%; top: 17%; width: 26%; translate: -50%; }
+.ck-label > b { position: absolute; inset: 70% 0 auto; color: var(--ck-cream); font: 700 2.7cqw/1 var(--font-display); text-align: center; }
+.ck-clock[data-playing="true"] .ck-label { inset: 21%; animation: ck-turn 7s linear infinite; }
+@keyframes ck-turn { to { rotate: 360deg; } }
+.ck-clock svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ck-clock .ck-label svg { inset: 0; width: 38%; height: 38%; }
+.ck-clock text { fill: var(--ck-cream); font: 600 23px var(--font-display); text-anchor: middle; dominant-baseline: central; }
+.ck-shade { stroke: #0008; stroke-linecap: round; }
+.ck-ring { stroke: var(--primary); opacity: 0; transition: opacity 0.4s; }
+.ck-clock[data-playing="true"] .ck-ring { opacity: 1; }
+.ck-side { display: flex; flex-direction: column; height: 100%; min-width: 0; padding-block: clamp(0px, 2vh, 26px); }
+.ck-now { display: flex; flex-direction: column; justify-content: flex-end; min-height: clamp(150px, 24vh, 220px); padding-bottom: 20px; }
+.ck-now h1 { font: 700 clamp(38px, 4.2vw, 76px)/1 var(--font-display); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; text-wrap: balance; }
+.ck-now p { margin-top: 12px; color: color-mix(in oklab, var(--foreground) 82%, transparent); font-size: 18px; }
+.ck-now b { color: var(--foreground); font-weight: 600; }
+.ck-side h2 { padding: 14px 0 6px; border-top: 1px solid color-mix(in oklab, var(--foreground) 15%, transparent); font: 700 18px/1.3 var(--font-display); }
+.ck-list { flex: 1; min-height: 0; margin-inline: -10px; padding-bottom: 18px; overflow-y: auto; mask: linear-gradient(black calc(100% - 22px), transparent); scrollbar-width: thin; }
+.ck-list button { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 58px; padding: 6px 10px; border-radius: 12px; text-align: left; }
+.ck-list button:hover, .ck-list [aria-current] { background: color-mix(in oklab, var(--foreground) 9%, transparent); }
+.ck-list time { font: 700 20px var(--font-display); font-variant-numeric: tabular-nums; }
+.ck-list b, .ck-list small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-list b { font-weight: 600; }
+.ck-list small, .ck-list i { color: color-mix(in oklab, var(--foreground) 82%, transparent); font-size: 14px; font-style: normal; }
+.ck-list [data-marked="true"] { color: var(--foreground); font-weight: 700; }
+@media (max-width: 860px) {
+  .ck-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; height: auto; min-height: 100dvh; padding: 64px 20px 24px; }
+  .ck-corner { grid-auto-flow: column; }
+  .ck-clock { width: min(100%, 520px); }
+  .ck-side { height: auto; }
+  .ck-list { overflow: visible; mask: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ck-page, .ck-clock::before, .ck-label { transition: none; }
+  .ck-clock[data-playing="true"] .ck-label { animation: none; }
+}

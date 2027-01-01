@@ -65,6 +65,7 @@ const PAGES = [
   ["playlist-vuota", "/playlists/p3"],
   ["playlist-recenti", "/playlists/auto/recent"],
   ["statistiche", "/stats"],
+  ["orologio", "/clock"],
   ["pulizia", "/cleanup"],
   ["impostazioni", "/settings"],
   ["inesistente", "/non-esiste"],
@@ -254,7 +255,7 @@ for (const [theme, art] of [
       look: { theme, art },
     });
 const LOOKS = ["home", "scaffale-filtro", "scopri", "playlist", "impostazioni", "lettore"];
-const AT_DESK = ["lettore", "lettore-testo", "lettore-suono"];
+const AT_DESK = ["lettore", "lettore-testo", "lettore-suono", "orologio"];
 /** Every page on one device. */
 async function visit(run) {
   const context = await device(run);
