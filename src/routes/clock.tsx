@@ -199,7 +199,11 @@ function ClockPage() {
                     <button
                       type="button"
                       aria-current={now || undefined}
-                      onClick={() => start(song, true)}
+                      onClick={() => {
+                        start(song, true);
+                        // On a phone the list is below the record.
+                        scrollTo({ top: 0, behavior: "smooth" });
+                      }}
                     >
                       <time>{timeLabel(song.minute)}</time>
                       <span>

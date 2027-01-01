@@ -37,12 +37,22 @@
 .ck-list b { font-weight: 600; }
 .ck-list small, .ck-list i { color: color-mix(in oklab, var(--foreground) 82%, transparent); font-size: 14px; font-style: normal; }
 .ck-list [data-marked="true"] { color: var(--foreground); font-weight: 700; }
-@media (max-width: 860px) {
-  .ck-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; height: auto; min-height: 100dvh; padding: 64px 20px 24px; }
-  .ck-corner { grid-auto-flow: column; }
-  .ck-clock { width: min(100%, 520px); }
+@media (max-width: 860px) and (orientation: portrait) {
+  .ck-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 20px; align-content: start; height: auto; min-height: 100dvh; padding: calc(64px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); background: radial-gradient(130% 620px at 50% 250px, color-mix(in oklab, var(--ck-c) 52%, var(--background)), transparent), color-mix(in oklab, var(--ck-c) 18%, var(--background)); }
+  .ck-corner { grid-auto-flow: column; top: calc(10px + env(safe-area-inset-top)); }
+  .ck-clock { width: min(100%, 520px, 100dvh - 380px); min-width: 200px; }
   .ck-side { height: auto; }
+  .ck-now { min-height: 148px; }
   .ck-list { overflow: visible; mask: none; }
+}
+/* A phone lying on its side, as by the bed: the songs are further down. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .ck-page { grid-template-columns: auto minmax(0, 1fr); gap: 32px; padding: 12px calc(20px + env(safe-area-inset-right)) 12px calc(68px + env(safe-area-inset-left)); }
+  .ck-corner { left: calc(12px + env(safe-area-inset-left)); }
+  .ck-clock { width: min(100dvh - 24px, 46vw); }
+  .ck-side { overflow-y: auto; scrollbar-width: none; }
+  .ck-now { flex: none; min-height: 158px; }
+  .ck-list { flex: none; overflow: visible; mask: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ck-page, .ck-clock::before, .ck-label { transition: none; }

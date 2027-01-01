@@ -7,6 +7,7 @@ import { CLIP, leadOf, songDue, type ClockSettings, type ClockSong } from "@/lib
 import { FileMissingError, FolderLockedError, getTrackFile } from "@/lib/folder";
 import { heardOf } from "@/lib/hear";
 import { volumeFor } from "@/lib/loudness";
+import { keepAwake, playableUrl } from "@/lib/native";
 
 export interface Clip {
   song: ClockSong;
@@ -72,7 +73,7 @@ export function useClock(songs: readonly ClockSong[], { on, quiet }: ClockSettin
         try {
           const file = await getTrackFile(song.track, tried);
           if (over) return;
-          url = URL.createObjectURL(file);
+          url = playableUrl(file);
           audio.volume = 0;
           audio.src = url;
           // What opening the file took is made up for, or the words would come late.
@@ -126,7 +127,12 @@ function reason(error: unknown, song: ClockSong): string {
 /** Keeps the screen awake: with the screen off the page sleeps, and so does the clock. */
 export function useAwake(on: boolean): void {
   useEffect(() => {
-    if (!on || !("wakeLock" in navigator)) return;
+    if (!on) return;
+    if (keepAwake) {
+      keepAwake(true);
+      return () => keepAwake?.(false);
+    }
+    if (!("wakeLock" in navigator)) return;
     let lock: WakeLockSentinel | undefined;
     let live = true;
     const ask = () => {

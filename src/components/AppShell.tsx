@@ -207,6 +207,13 @@ function Frame({ children }: { children: ReactNode }) {
               className="size-11 rounded-full [&_svg]:size-5.5"
             />
             <Link
+              to="/clock"
+              aria-label="Apri l'orologio"
+              className="flex size-11 items-center justify-center rounded-full hover:bg-accent"
+            >
+              <Clock className="size-5" />
+            </Link>
+            <Link
               to="/favorites"
               aria-label="Apri i preferiti"
               className="flex size-11 items-center justify-center rounded-full hover:bg-accent"
