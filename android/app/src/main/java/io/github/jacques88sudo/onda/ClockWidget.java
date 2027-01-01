@@ -219,11 +219,11 @@ public final class ClockWidget extends AppWidgetProvider {
         Bitmap label = turn == null ? null : label(context, turn.song.cover);
         RemoteViews whole = fill(context, turn, label, true);
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return whole;
-        // Small, it is only the record.
+        // Two rows of icons high, or less, it is only the record.
         return new RemoteViews(
                 Map.of(
                         new SizeF(40, 40), fill(context, turn, label, false),
-                        new SizeF(140, 190), whole));
+                        new SizeF(140, 250), whole));
     }
 
     private static RemoteViews fill(Context context, Turn turn, Bitmap label, boolean names) {
