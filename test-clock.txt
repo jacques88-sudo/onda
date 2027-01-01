@@ -1,22 +1,33 @@
-/tmp/Music/: 42 files pushed, 0 skipped. 1.6 MB/s (9902969 bytes in 5.852s)
+ls: /sdcard/Music: No such file or directory
+/tmp/Music/: 42 files pushed, 0 skipped. 4.8 MB/s (9902969 bytes in 1.981s)
 files 42
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
 time Fri Jan  1 15:10:00 UTC 2027
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 27.3 MB/s (357934 bytes in 0.013s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 25.8 MB/s (174141 bytes in 0.006s)
 OK   offers the clock 
 OK   shows the next song 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 95.0 MB/s (1468576 bytes in 0.015s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 62.6 MB/s (1477064 bytes in 0.022s)
 OK   keeps its covers 5f3c27c62650d3a7f9b232f75e46f433acf994e5bec6aa085c2eb6e92936abe5.jpg 700b818a1c603ec74c03870e7158feb23287b61f4348d03149a777240decce99.jpg songs.json
-OK   shows the song being heard Brano 2.2 #100% & più
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 131.2 MB/s (1467390 bytes in 0.011s)
+OK   shows the song being heard Brano 2.5 #100% & più
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 73.0 MB/s (1480514 bytes in 0.019s)
 OK   goes back to the hour 
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 136.7 MB/s (1124691 bytes in 0.008s)
+OK   keeps the screen on 
+time Fri Jan  1 15:14:52 UTC 2027
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+OK   sings the hour 0 then 1
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 29.0 MB/s (1225362 bytes in 0.040s)
+FAIL lets the screen go off 
+FAIL is silent once closed 1
+time Fri Jan  1 15:11:00 UTC 2027
 time Fri Jan  1 15:14:45 UTC 2027
 OK   says the time when it strikes Fri Jan  1 15:15:05 UTC 2027
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 202.6 MB/s (1452519 bytes in 0.007s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 155.6 MB/s (1461027 bytes in 0.009s)
 OK   then the one after Fri Jan  1 15:16:02 UTC 2027
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 177.7 MB/s (1465251 bytes in 0.008s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 124.2 MB/s (1473237 bytes in 0.011s)
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 153.2 MB/s (1453222 bytes in 0.009s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 159.1 MB/s (1472464 bytes in 0.009s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 146.7 MB/s (1472918 bytes in 0.010s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 124.7 MB/s (1457869 bytes in 0.011s)
 OK   small, it is only the record 
-ALL GOOD
+2 FAILED
