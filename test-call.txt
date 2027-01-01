@@ -1,0 +1,90 @@
+ls: /sdcard/Music: No such file or directory
+/tmp/Music/: 40 files pushed, 0 skipped. 0.4 MB/s (8358447 bytes in 18.489s)
+not ready spawnSync adb ETIMEDOUT
+/tmp/Music/: 40 files pushed, 0 skipped. 2.1 MB/s (8358447 bytes in 3.835s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)
+hardening 
+OK   plays 
+phone call OK
+Failed to write while dumping service audio: Broken pipe
+OK   alone: the phone rings and the music stops Mode owner token: android.os.Binder@c734d4a
+- Actual mode = MODE_RINGTONE
+- Mode owner:
+phone accept OK
+Failed to write while dumping service audio: Broken pipe
+mode Mode owner token: android.os.Binder@c734d4a
+- Actual mode = MODE_RINGTONE
+- Mode owner:
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+OK   alone: quiet during the call 
+phone cancel OK
+OK   goes on after the call 2 s
+phone call OK
+OK   car: the phone rings and the music stops Mode owner token: android.os.Binder@c734d4a
+- Actual mode = MODE_RINGTONE
+- Mode owner:
+phone accept OK
+mode Mode owner token: android.os.Binder@c734d4a
+- Actual mode = MODE_IN_CALL
+- Mode owner:
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+OK   car: quiet during the call 
+phone cancel OK
+OK   goes on though the car pressed pause 2 s
+phone call OK
+Failed to write while dumping service audio: Broken pipe
+OK   deaf: the phone rings and the music stops Mode owner token: android.os.Binder@c734d4a
+- Actual mode = MODE_RINGTONE
+- Mode owner:
+phone accept OK
+Failed to write while dumping service audio: Broken pipe
+mode Mode owner token: android.os.Binder@c734d4a
+- Actual mode = MODE_IN_CALL
+- Mode owner:
+OK   deaf: quiet during the call 
+phone cancel OK
+OK   goes on by itself if Android does not 2 s
+Onda did it: false
+phone call OK
+Failed to write while dumping service audio: Broken pipe
+OK   late: the phone rings and the music stops Mode owner token: null
+- Actual mode = MODE_NORMAL
+- Mode owner:
+phone accept OK
+mode Mode owner token: android.os.Binder@c734d4a
+- Actual mode = MODE_IN_CALL
+- Mode owner:
+OK   late: quiet during the call 
+phone cancel OK
+OK   goes on though the car pressed pause before 5 s
+phone call OK
+OK   away: the phone rings and the music stops Mode owner token: android.os.Binder@c734d4a
+- Actual mode = MODE_RINGTONE
+- Mode owner:
+phone accept OK
+Failed to write while dumping service audio: Broken pipe
+mode Mode owner token: android.os.Binder@c734d4a
+- Actual mode = MODE_IN_CALL
+- Mode owner:
+OK   away: quiet during the call 
+phone cancel OK
+OK   stays quiet once out of the car 
+OK   goes on back in the car 2 s
+phone call OK
+OK   paused: the phone rings and the music stops Mode owner token: null
+- Actual mode = MODE_NORMAL
+- Mode owner:
+phone accept OK
+mode Mode owner token: android.os.Binder@c734d4a
+- Actual mode = MODE_IN_CALL
+- Mode owner:
+OK   paused: quiet during the call 
+phone cancel OK
+OK   stays paused if the listener paused it before 
+OK   plays again 0 s
+OK   stays paused if it is the car that pauses, without a call 
+["01/01/27, 22:29:44: cartella: 40 file, non letti 0, aggiunti: 40","01/01/27, 22:30:04: messo in pausa dal telefono a 11 s","01/01/27, 22:30:04: telefono: Android 37, primo piano sì (125), batteria ottimizzata, gruppo 10, risparmio energetico spento, altri suoni sì (musica o video), modo 1","01/01/27, 22:30:06: chiamata: la musica aspetta che finisca","01/01/27, 22:30:57: il telefono fa ripartire la musica","01/01/27, 22:31:04: messo in pausa dal telefono a 17 s","01/01/27, 22:31:04: telefono: Android 37, primo piano sì (125), batteria ottimizzata, gruppo 10, risparmio energetico spento, altri suoni sì (musica o video), modo 1","01/01/27, 22:31:08: chiamata: la musica aspetta che finisca","01/01/27, 22:31:54: il telefono fa ripartire la musica","01/01/27, 22:32:00: messo in pausa dal telefono a 3 s","01/01/27, 22:32:00: telefono: Android 37, primo piano sì (125), batteria ottimizzata, gruppo 10, risparmio energetico spento, altri suoni sì (musica o video), modo 1","01/01/27, 22:32:02: chiamata: la musica aspetta che finisca","01/01/27, 22:32:50: il telefono fa ripartire la musica","01/01/27, 22:33:00: chiamata: la musica aspetta che finisca","01/01/27, 22:33:18: chiamata finita da 4 s, la musica riprende","01/01/27, 22:33:25: messo in pausa dal telefono a 16 s","01/01/27, 22:33:25: telefono: Android 37, primo piano sì (125), batteria ottimizzata, gruppo 10, risparmio energetico spento, altri suoni sì (musica o video), modo 1","01/01/27, 22:33:28: chiamata: la musica aspetta che finisca","01/01/27, 22:33:33: Bluetooth scollegato durante l'attesa","01/01/27, 22:33:45: il telefono faceva ripartire la musica senza il Bluetooth: resto in pausa","01/01/27, 22:33:57: stesso Bluetooth ricollegato, la musica riprende"]
+ALL GOOD

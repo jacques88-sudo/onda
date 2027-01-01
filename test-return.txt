@@ -1,0 +1,32 @@
+ls: /sdcard/Music: No such file or directory
+/tmp/Music/: 40 files pushed, 0 skipped. 0.6 MB/s (8358447 bytes in 14.432s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+OK   plays 37 true
+OK   stops 
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+minute 1 in the foreground: true
+minute 2 in the foreground: true
+minute 3 in the foreground: true
+minute 4 in the foreground: true
+minute 5 in the foreground: true
+minute 6 in the foreground: true
+minute 7 in the foreground: true
+minute 8 in the foreground: true
+minute 9 in the foreground: true
+minute 10 in the foreground: true
+minute 11 in the foreground: false
+OK   goes on after a long time 2 s
+OK   and keeps going, song after song 40/40
+OK   in the foreground 
+["01/01/27, 22:27:47: cartella: 40 file, non letti 0, aggiunti: 40","01/01/27, 22:28:29: uscita audio scollegata, pausa","01/01/27, 22:39:28: stesso Bluetooth ricollegato, la musica riprende"]
+mHardeningOverride=0
+## Hardening enforcement
+01-01 22:39:28:490 AudioHardening focus request for req 1 would be ignored for io.github.jacques88sudo.onda (10234), android.media.AudioManager@e770a32org.chromium.content.browser.AudioFocusDelegate@276c383, level: full usage: 1 exemption: 6
+01-01 22:39:28:501 AudioHardening background playback would be muted for io.github.jacques88sudo.onda (10234), level: full, reason: 6, usage: USAGE_MEDIA
+	android.media.audio.autoPublicVolumeApiHardening:true
+	android.media.audio.Flags.registerVolumeCallbackApiHardening:true
+ALL GOOD

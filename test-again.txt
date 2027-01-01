@@ -1,0 +1,23 @@
+ls: /sdcard/Music: No such file or directory
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3' to '/sdcard/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 15.3 MB/s (8358447 bytes in 0.522s)
+adb: error: failed to read copy response: EOF
+not ready Command failed: adb push /tmp/Music /sdcard/
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 2/Album è 2_/04 
+/tmp/Music/: 40 files pushed, 0 skipped. 1.2 MB/s (8358447 bytes in 6.390s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+OK   keeps the site on the phone workbox-precache-v2-http://localhost:8123/onda/ 153
+OK   opens on a shared song http://localhost:8123/onda/discover?tab=wanted
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 173.9 MB/s (409289 bytes in 0.002s)
+OK   opens again without asking 40
+OK   plays 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 12.5 MB/s (240584 bytes in 0.018s)
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+OK   notices a new song when seen again 41 /sdcard/Music/Stranieri/A/Artista 2/Album è 2_/04 Brano 2.4 #100% & più.mp3
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+OK   plays before changing version 
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+OK   goes on after changing version 
+ALL GOOD
