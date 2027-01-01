@@ -1,10 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronLeft, Maximize } from "lucide-react";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
+
+import { toast } from "sonner";
 
 import { ClockFace } from "@/components/ClockFace";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import { Button } from "@/components/ui/button";
+import {
+  canFloat,
+  clockWindow,
+  closeClockWindow,
+  onClockWindow,
+  openClockWindow,
+} from "@/lib/clock-window";
 import { useAwake, useClock } from "@/hooks/use-clock";
 import { useCoverColor } from "@/hooks/use-cover-color";
 import { useTracks } from "@/hooks/use-library";
@@ -49,6 +58,7 @@ function ClockPage() {
   const { clip, start, stop } = useClock(songs, settings);
   const now = useMinute();
   useAwake(on);
+  const floating = useSyncExternalStore(onClockWindow, clockWindow) !== null;
   const color = useCoverColor(clip?.song.track.cover_id);
 
   const next = nextSong(songs, now, quiet);
@@ -153,6 +163,21 @@ function ClockPage() {
               >
                 Silenzio dalle 23 alle 8
               </Button>
+              {canFloat() && (
+                <Button
+                  variant="secondary"
+                  className="h-11 rounded-full px-5"
+                  onClick={() =>
+                    floating
+                      ? closeClockWindow()
+                      : void openClockWindow().catch(() =>
+                          toast.error("Il browser non ha aperto la finestrella."),
+                        )
+                  }
+                >
+                  {floating ? "Chiudi la finestrella" : "Finestrella"}
+                </Button>
+              )}
             </div>
             <p className="pb-4 text-sm text-foreground/80" role="status">
               {!on

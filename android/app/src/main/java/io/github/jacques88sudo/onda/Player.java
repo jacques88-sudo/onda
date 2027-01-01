@@ -573,6 +573,24 @@ final class Player {
             main.post(() -> Widget.offer(activity == null ? app : activity));
         }
 
+        @JavascriptInterface
+        public void addClock() {
+            main.post(() -> ClockWidget.offer(activity == null ? app : activity));
+        }
+
+        /** The songs that say a time, as JSON; answers with the covers still to be sent. */
+        @JavascriptInterface
+        public String clockSongs(String json) {
+            return ClockWidget.keep(app, json);
+        }
+
+        /** An empty name says that they have all been sent. */
+        @JavascriptInterface
+        public void clockCover(String cover, String base64) {
+            if (cover.isEmpty()) ClockWidget.refresh(app);
+            else ClockWidget.keepCover(app, cover, Base64.decode(base64, Base64.DEFAULT));
+        }
+
         /** The playlist whose icon was touched, once. */
         @JavascriptInterface
         public String opened() {

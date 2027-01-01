@@ -31,6 +31,10 @@ interface NativeBridge {
   output?(): string;
   /** Offers to put the widget on the home screen. Missing in the first versions. */
   addWidget?(): void;
+  /** The clock on the home screen: its songs as JSON, then the covers it says it lacks. */
+  addClock?(): void;
+  clockSongs?(json: string): string;
+  clockCover?(cover: string, base64: string): void;
   /** A playlist with an icon on the home screen. Missing in the first versions. */
   takesIcons?(): boolean;
   addIcon?(list: string, name: string, base64: string): void;
@@ -311,6 +315,21 @@ export const currentOutput = () => bridge?.output?.() ?? "";
 
 export const hasWidget = bridge?.addWidget !== undefined;
 export const addWidget = () => bridge?.addWidget?.();
+
+export const hasClockWidget = bridge?.addClock !== undefined;
+export const addClock = () => bridge?.addClock?.();
+/** Hands the songs over, then only the covers the phone does not have yet. */
+export async function giveClock(
+  songs: readonly { cover: string }[],
+  picture: (cover: string) => Promise<Blob | null>,
+): Promise<void> {
+  const lacks = JSON.parse(bridge?.clockSongs?.(JSON.stringify(songs)) ?? "[]") as string[];
+  for (const cover of lacks) {
+    const found = await picture(cover);
+    if (found) bridge?.clockCover?.(cover, await toBase64(found));
+  }
+  if (lacks.length > 0) bridge?.clockCover?.("", "");
+}
 
 /** Whether the home screen of this phone can hold the icon of a playlist. */
 export const takesIcons = bridge?.takesIcons?.() ?? false;

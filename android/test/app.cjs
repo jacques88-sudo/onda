@@ -756,6 +756,85 @@ async function call(page, tracks) {
   log(await page.evaluate(() => localStorage.getItem("onda-diary")));
 }
 
+/** Two songs that say the time, which only the part about the clock adds to the music. */
+function sayTheTime() {
+  const make = (artist, title, seconds, color) => {
+    const dir = path.join(music, "Stranieri", artist[0], artist, title);
+    fs.mkdirSync(dir, { recursive: true });
+    const ff = (...args) => execFileSync("ffmpeg", ["-v", "error", "-y", ...args]);
+    ff("-f", "lavfi", "-i", `color=s=500x500:c=${color}`, "-frames:v", "1", "/tmp/said.jpg");
+    ff(
+      ...["-f", "lavfi", "-i", `sine=duration=${seconds}`, "-i", "/tmp/said.jpg"],
+      ...["-map", "0", "-map", "1", "-c:v", "copy", "-disposition:v", "attached_pic"],
+      ...["-metadata", `title=${title}`, "-metadata", `artist=${artist}`],
+      ...["-metadata", `album=${title}`, "-b:a", "32k", path.join(dir, "01.mp3")],
+    );
+  };
+  make("Craig David", "7 Days", 235, "0x2050e0");
+  make("Ascanio", "Margot", 150, "0x20a040");
+}
+
+/** The clock on the home screen: its cover changes at the minute a song says. */
+async function clock(page, tracks) {
+  await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
+  for (let i = 0; i < 90 && (await tracks(page)).length < 42; i++) await wait(1000);
+  const says = async (text, seconds) => {
+    for (let i = 0; i < seconds; i++) {
+      if (screen().includes(text)) return `${i} s`;
+      await wait(1000);
+    }
+    return "";
+  };
+  // The hour of a phone with no network stays where it is put.
+  sh("settings put global auto_time 0; settings put global auto_time_zone 0");
+  const set = (time) => log("time", sh(`su 0 toybox date ${time}`).trim());
+  set("010115102027.00");
+  await page.evaluate(() => {
+    history.pushState({}, "", "/onda/settings");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await page.getByRole("button", { name: "Metti l'orologio" }).click();
+  await wait(2000);
+  shot("70-clock-offer");
+  check("offers the clock", await tap(/text="(Add to home screen|Add automatically|Add)"/i, 20));
+  await wait(3000);
+  sh("input keyevent 3");
+  check("shows the next song", await says("alle 15:15, Craig David", 30));
+  shot("71-clock-next");
+  const kept = sh(`run-as ${APP} ls files/clock`).trim();
+  check("keeps its covers", (kept.match(/\.jpg/g) ?? []).length === 2, kept.replace(/\s+/g, " "));
+
+  // Closed by Android, as it will be most of the time: the alarm is enough.
+  sh(`run-as ${APP} kill -9 ${sh(`pidof ${APP}`).trim()}`);
+  set("010115142027.45");
+  await wait(18000);
+  check("says the time when it strikes", await says("Quarter past three", 12), sh("date").trim());
+  shot("72-clock-now");
+  await wait(45000);
+  check("then the one after", await says("alle 16:00, Ascanio", 25), sh("date").trim());
+  shot("73-clock-after");
+
+  // Made small, as by hand.
+  const box = screen().match(/text="Margot"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+  if (box) {
+    const bottom = Number(box[4]);
+    const middle = (Number(box[1]) + Number(box[3])) >> 1;
+    sh(`input swipe ${middle} ${bottom - 200} ${middle} ${bottom - 200} 1200`);
+    await wait(1500);
+    shot("74-clock-held");
+    // The handle is on the edge of the widget, just below the names.
+    sh(`input swipe ${middle} ${bottom + 22} ${middle} ${bottom - 330} 1500`);
+    await wait(1500);
+    sh("input tap 540 1500");
+    await wait(2000);
+  }
+  shot("75-clock-small");
+  const small = screen();
+  // The hands read their time aloud.
+  const hands = /package="io\.github[^"]*" content-desc="15:\d\d"/.test(small);
+  check("small, it is only the record", hands && !small.includes("Margot"), hands ? "" : small);
+}
+
 /** Playlists with an icon of their own on the home screen: a touch opens Onda and plays them. */
 async function icon(page, tracks) {
   await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
@@ -989,6 +1068,7 @@ async function published() {
   if (part === "published") return published();
   server.listen(8123);
   adb("reverse", "tcp:8123", "tcp:8123");
+  if (part === "clock") sayTheTime();
   await fill();
   adb("install", "-r", "android/app/build/outputs/apk/debug/app-debug.apk");
   adb("logcat", "-c");
@@ -1029,6 +1109,7 @@ async function published() {
   if (part === "widget") return widget(page, tracks);
   if (part === "mac") return fromMac(page, tracks);
   if (part === "icon") return icon(page, tracks);
+  if (part === "clock") return clock(page, tracks);
   if (part === "speaker") return speaker(page, tracks, reopen);
   if (part === "restricted" || part === "saver") return speaker(page, tracks, reopen, part);
   if (part === "call" || part === "talk") return call(page, tracks);

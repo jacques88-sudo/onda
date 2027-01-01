@@ -16,6 +16,7 @@ import { useEffect, type ReactNode } from "react";
 
 import logo from "@/assets/logo.svg";
 import logoLight from "@/assets/logo-light.svg";
+import { ClockWindow } from "@/components/ClockWindow";
 import { FolderSync } from "@/components/FolderSync";
 import { ImportButton } from "@/components/ImportButton";
 import { usePhoneIcons } from "@/components/PhoneIcon";
@@ -24,6 +25,7 @@ import { usePlayerSheet } from "@/components/player/sheet";
 import { PlayerProvider, usePlayer } from "@/components/player/PlayerProvider";
 import { SettingsIcon } from "@/components/ProfilePhoto";
 import { CoversProvider, useCoverEnrichment, useOnline, useTracks } from "@/hooks/use-library";
+import { useClockWidget } from "@/hooks/use-clock-widget";
 import { useLargeScreen } from "@/hooks/use-media";
 import { useReadyPlaylists, useWornLook } from "@/hooks/use-settings";
 import { followAccount } from "@/lib/account";
@@ -165,6 +167,7 @@ function Frame({ children }: { children: ReactNode }) {
   useCoverEnrichment();
   useWantedInbox();
   usePhoneIcons();
+  useClockWidget();
   const queryClient = useQueryClient();
   useEffect(() => followAccount(queryClient), [queryClient]);
 
@@ -234,6 +237,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <CoversProvider>
       <PlayerProvider>
         <Frame>{children}</Frame>
+        <ClockWindow />
       </PlayerProvider>
     </CoversProvider>
   );
