@@ -799,7 +799,7 @@ async function clock(page, tracks, detach) {
   check("offers the clock", await tap(/text="(Add to home screen|Add automatically|Add)"/i, 20));
   await wait(3000);
   sh("input keyevent 3");
-  check("shows the next song", await says("alle 15:15, Craig David", 30));
+  check("shows the next song", await says("Prossima, alle 15:15", 30));
   shot("71-clock-next");
   const kept = sh(`run-as ${APP} ls files/clock`).trim();
   check("keeps its covers", (kept.match(/\.jpg/g) ?? []).length === 2, kept.replace(/\s+/g, " "));
@@ -823,7 +823,7 @@ async function clock(page, tracks, detach) {
   check("shows the song being heard", named, heard);
   shot("71-clock-music");
   sh("cmd media_session dispatch pause");
-  check("goes back to the hour", await says("alle 15:15, Craig David", 20));
+  check("goes back to the hour", await says("Prossima, alle 15:15", 20));
 
   // The page of the clock, which keeps the screen on and sings by itself.
   sh(`am start -W -n ${APP}/.MainActivity`);
@@ -867,19 +867,19 @@ async function clock(page, tracks, detach) {
   check("says the time when it strikes", await says("Quarter past three", 12), sh("date").trim());
   shot("72-clock-now");
   await wait(45000);
-  check("then the one after", await says("alle 16:00, Ascanio", 25), sh("date").trim());
+  check("then the one after", await says("Prossima, alle 16:00", 25), sh("date").trim());
   shot("73-clock-after");
 
   // Made small, as by hand.
-  const box = screen().match(/text="Margot"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+  const box = screen().match(/text="Ascanio"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
   if (box) {
     const bottom = Number(box[4]);
     const middle = (Number(box[1]) + Number(box[3])) >> 1;
     sh(`input swipe ${middle} ${bottom - 200} ${middle} ${bottom - 200} 1200`);
     await wait(1500);
     shot("74-clock-held");
-    // The handle is on the edge of the widget, just below the names.
-    sh(`input swipe ${middle} ${bottom + 22} ${middle} ${bottom - 330} 1500`);
+    // The handle is on the edge of the widget, a little below the names.
+    sh(`input swipe ${middle} ${bottom + 34} ${middle} ${bottom - 620} 1500`);
     await wait(1500);
     sh("input tap 540 1500");
     await wait(2000);
