@@ -1,31 +1,45 @@
-/tmp/Music/: 42 files pushed, 0 skipped. 3.6 MB/s (9902969 bytes in 2.618s)
+/tmp/Music/: 42 files pushed, 0 skipped. 2.7 MB/s (9902969 bytes in 3.504s)
 files 42
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
 time Fri Jan  1 15:10:00 UTC 2027
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 100.5 MB/s (317468 bytes in 0.003s)
-slow phone <node index="0" text="Pixel Launcher isn't responding" resource-id="android:id/alertTitle" class="android.widget.TextView" package="android" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[133,1072][947,1135]" />
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 175.7 MB/s (357028 bytes in 0.002s)
 OK   offers the clock 
-CONSOLE Failed to load resource: net::ERR_NAME_NOT_RESOLVED
-FAIL shows the next song 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 83.7 MB/s (1378912 bytes in 0.016s)
+OK   shows the next song 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 75.1 MB/s (1468613 bytes in 0.019s)
 OK   keeps its covers 5f3c27c62650d3a7f9b232f75e46f433acf994e5bec6aa085c2eb6e92936abe5.jpg 700b818a1c603ec74c03870e7158feb23287b61f4348d03149a777240decce99.jpg songs.json
-CONSOLE Failed to load resource: the server responded with a status of 503 ()
-FAIL shows the song being heard Brano 2.5 #100% & più
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 241.1 MB/s (1379381 bytes in 0.005s)
-CONSOLE Failed to load resource: the server responded with a status of 503 ()
-CONSOLE Failed to load resource: the server responded with a status of 503 ()
-FAIL goes back to the hour 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 42.8 MB/s (1121927 bytes in 0.025s)
+OK   shows the song being heard Brano 2.4 #100% & più
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 146.2 MB/s (1466681 bytes in 0.010s)
+OK   goes back to the hour 
+FAIL leaves the screen alone 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 16.7 MB/s (1124383 bytes in 0.064s)
 OK   keeps the screen on 
 time Fri Jan  1 15:14:52 UTC 2027
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
 OK   sings the hour 0 then 1
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 20.4 MB/s (1224338 bytes in 0.057s)
-FAIL lets the screen go off 8 s
-OK   is silent once closed 0
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 26.7 MB/s (1222918 bytes in 0.044s)
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+FAIL lets the screen go off   Window #0 Window{80deab1 u0 ScreenDecorOverlayBottom}:
+  Window #1 Window{d6d723c u0 ScreenDecorOverlay}:
+  Window #2 Window{9c3ac2d u0 EdgeBackGestureHandler0}:
+  Window #3 Window{be15e53 u0 Taskbar}:
+  Window #4 Window{935c86 u0 NotificationShade}:
+  Window #5 Window{e1e3a3f u0 StatusBar}:
+  Window #6 Window{53bd2ef u0 ShellDropTarget}:
+  Window #7 Window{29ed5a7 u0 InputMethod}:
+  Window #8 Window{52703db u0 io.github.jacques88sudo.onda/io.github.jacques88sudo.onda.MainActivity}:
+      fl=KEEP_SCREEN_ON LAYOUT_IN_SCREEN LAYOUT_INSET_DECOR SPLIT_TOUCH HARDWARE_ACCELERATED DRAWS_SYSTEM_BAR_BACKGROUNDS
+  Window #9 Window{82f89f9 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:
+  Window #10 Window{ef2cf45 u0 com.android.systemui.wallpapers.ImageWallpaper}:
+
+FAIL is silent once closed 1
 time Fri Jan  1 15:11:00 UTC 2027
 time Fri Jan  1 15:14:45 UTC 2027
-FAIL says the time when it strikes Fri Jan  1 15:15:39 UTC 2027
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 266.8 MB/s (1379393 bytes in 0.005s)
-STUCK
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 140.0 MB/s (1379602 bytes in 0.009s)
+OK   says the time when it strikes Fri Jan  1 15:15:04 UTC 2027
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 184.6 MB/s (1451734 bytes in 0.008s)
+OK   then the one after Fri Jan  1 15:16:02 UTC 2027
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 202.5 MB/s (1464426 bytes in 0.007s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 148.7 MB/s (1472531 bytes in 0.009s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 130.8 MB/s (1452519 bytes in 0.011s)
+OK   small, it is only the record 
+3 FAILED
