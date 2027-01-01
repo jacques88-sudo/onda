@@ -822,15 +822,15 @@ async function clock(page, tracks) {
     sh(`input swipe ${middle} ${bottom - 200} ${middle} ${bottom - 200} 1200`);
     await wait(1500);
     shot("74-clock-held");
-    for (const up of [40, 60, 80]) {
-      sh(`input swipe ${middle} ${bottom + up} ${middle} ${bottom - 330} 1000`);
-      await wait(1200);
-    }
-    sh("input tap 540 2000");
+    // The handle is on the edge of the widget, just below the names.
+    sh(`input swipe ${middle} ${bottom + 22} ${middle} ${bottom - 330} 1500`);
+    await wait(1500);
+    sh("input tap 540 1500");
     await wait(2000);
   }
   shot("75-clock-small");
-  check("small, it is only the record", box && !screen().includes("Margot"));
+  const small = screen();
+  check("small, it is only the record", /AnalogClock/.test(small) && !small.includes("Margot"));
 }
 
 /** Playlists with an icon of their own on the home screen: a touch opens Onda and plays them. */
