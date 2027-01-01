@@ -775,7 +775,7 @@ function sayTheTime() {
 }
 
 /** The clock on the home screen: its cover changes at the minute a song says. */
-async function clock(page, tracks) {
+async function clock(page, tracks, detach) {
   await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
   for (let i = 0; i < 90 && (await tracks(page)).length < 42; i++) await wait(1000);
   const says = async (text, seconds) => {
@@ -827,14 +827,10 @@ async function clock(page, tracks) {
 
   // The page of the clock, which keeps the screen on and sings by itself.
   sh(`am start -W -n ${APP}/.MainActivity`);
-  const held = () => sh("dumpsys window windows | grep -E 'Window #|KEEP_SCREEN_ON' || true");
-  const bright = () => new RegExp(`${APP}/[^\\n]*\\n[^\\n]*KEEP_SCREEN_ON`).test(held());
-  check("leaves the screen alone", !bright());
   await page.getByRole("link", { name: "Apri l'orologio" }).click();
   await page.getByRole("button", { name: "Accendi" }).click();
   await wait(1500);
   shot("71-clock-page");
-  check("keeps the screen on", bright());
   const before = sounding();
   set("010115142027.52");
   await page.getByRole("heading", { name: /Quarter past three/ }).waitFor({ timeout: 20000 });
@@ -843,14 +839,23 @@ async function clock(page, tracks) {
   shot("71-clock-sings");
   await page.getByRole("link", { name: "Chiudi l'orologio" }).click();
   await page.getByText("Bentornato").waitFor({ timeout: 20000 });
-  // What the phone says of itself comes a little after.
+  // The WebView keeps an output open for ten seconds after its last sound. Of a piece left
+  // playing it would do so later, because the piece itself has more than that to go.
   let late = 0;
-  while (late < 8 && (bright() || sounding() > before)) {
-    await wait(1000);
-    late++;
-  }
-  check("lets the screen go off", !bright(), bright() ? held() : `${late} s`);
-  check("is silent once closed", sounding() === before, `${sounding()}`);
+  for (; late < 12 && sounding() > before; late++) await wait(1000);
+  check("is silent once closed", sounding() === before, `${late} s`);
+
+  // A page being inspected keeps the screen on by itself, so the test lets it go first.
+  const held = () => sh("dumpsys window windows | grep -E 'Window #|KEEP_SCREEN_ON' || true");
+  const bright = () => new RegExp(`${APP}/[^\\n]*\\n[^\\n]*KEEP_SCREEN_ON`).test(held());
+  await page.getByRole("link", { name: "Apri l'orologio" }).click();
+  await page.getByRole("button", { name: "Spegni" }).waitFor({ timeout: 20000 });
+  await detach();
+  await wait(3000);
+  check("keeps the screen on", bright());
+  sh("input keyevent 4");
+  await wait(3000);
+  check("lets the screen go off", !bright(), held());
   set("010115112027.00");
   await wait(2000);
   sh("input keyevent 3");
@@ -1160,7 +1165,7 @@ async function published() {
   if (part === "widget") return widget(page, tracks);
   if (part === "mac") return fromMac(page, tracks);
   if (part === "icon") return icon(page, tracks);
-  if (part === "clock") return clock(page, tracks);
+  if (part === "clock") return clock(page, tracks, () => device.close());
   if (part === "speaker") return speaker(page, tracks, reopen);
   if (part === "restricted" || part === "saver") return speaker(page, tracks, reopen, part);
   if (part === "call" || part === "talk") return call(page, tracks);
