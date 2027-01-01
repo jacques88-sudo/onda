@@ -35,6 +35,8 @@ interface NativeBridge {
   addClock?(): void;
   clockSongs?(json: string): string;
   clockCover?(cover: string, base64: string): void;
+  /** Keeps the screen on while the clock is open. Missing in the first versions. */
+  awake?(on: boolean): void;
   /** A playlist with an icon on the home screen. Missing in the first versions. */
   takesIcons?(): boolean;
   addIcon?(list: string, name: string, base64: string): void;
@@ -318,6 +320,8 @@ export const addWidget = () => bridge?.addWidget?.();
 
 export const hasClockWidget = bridge?.addClock !== undefined;
 export const addClock = () => bridge?.addClock?.();
+/** Missing outside the app, where the browser is asked instead. */
+export const keepAwake = bridge?.awake && ((on: boolean) => bridge.awake?.(on));
 /** Hands the songs over, then only the covers the phone does not have yet. */
 export async function giveClock(
   songs: readonly { cover: string }[],

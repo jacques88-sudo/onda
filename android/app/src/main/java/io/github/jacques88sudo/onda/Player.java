@@ -21,6 +21,7 @@ import android.util.Log;
 import android.view.ContextThemeWrapper;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ServiceWorkerClient;
@@ -576,6 +577,17 @@ final class Player {
         @JavascriptInterface
         public void addClock() {
             main.post(() -> ClockWidget.offer(activity == null ? app : activity));
+        }
+
+        /** With the screen off the page sleeps, and the clock with it. */
+        @JavascriptInterface
+        public void awake(boolean on) {
+            main.post(
+                    () -> {
+                        if (activity == null) return;
+                        int flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+                        activity.getWindow().setFlags(on ? flag : 0, flag);
+                    });
         }
 
         /** The songs that say a time, as JSON; answers with the covers still to be sent. */

@@ -804,6 +804,9 @@ async function clock(page, tracks) {
   const kept = sh(`run-as ${APP} ls files/clock`).trim();
   check("keeps its covers", (kept.match(/\.jpg/g) ?? []).length === 2, kept.replace(/\s+/g, " "));
 
+  const sounding = () =>
+    (sh("dumpsys audio | grep 'AudioPlaybackConfiguration' || true").match(/state:started/g) ?? [])
+      .length;
   // The music of Onda takes its place, and gives it back.
   sh(`am start -W -n ${APP}/.MainActivity`);
   await page.evaluate(() => {
@@ -821,6 +824,28 @@ async function clock(page, tracks) {
   shot("71-clock-music");
   sh("cmd media_session dispatch pause");
   check("goes back to the hour", await says("alle 15:15, Craig David", 20));
+
+  // The page of the clock, which keeps the screen on and sings by itself.
+  sh(`am start -W -n ${APP}/.MainActivity`);
+  await page.getByRole("link", { name: "Apri l'orologio" }).click();
+  await page.getByRole("button", { name: "Accendi" }).click();
+  await wait(1500);
+  shot("71-clock-page");
+  const bright = () => /KEEP_SCREEN_ON/.test(sh(`dumpsys window windows | grep -A12 ${APP}/`));
+  check("keeps the screen on", bright());
+  const before = sounding();
+  set("010115142027.52");
+  await page.getByRole("heading", { name: /Quarter past three/ }).waitFor({ timeout: 20000 });
+  await wait(3000);
+  check("sings the hour", sounding() > before, `${before} then ${sounding()}`);
+  shot("71-clock-sings");
+  await page.getByRole("link", { name: "Chiudi l'orologio" }).click();
+  await wait(1500);
+  check("lets the screen go off", !bright());
+  check("is silent once closed", sounding() === before, `${sounding()}`);
+  set("010115112027.00");
+  await wait(2000);
+  sh("input keyevent 3");
 
   // Closed by Android, as it will be most of the time: the alarm is enough.
   sh(`run-as ${APP} kill -9 ${sh(`pidof ${APP}`).trim()}`);
