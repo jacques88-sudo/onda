@@ -840,8 +840,14 @@ async function clock(page, tracks) {
   check("sings the hour", sounding() > before, `${before} then ${sounding()}`);
   shot("71-clock-sings");
   await page.getByRole("link", { name: "Chiudi l'orologio" }).click();
-  await wait(1500);
-  check("lets the screen go off", !bright());
+  await page.getByText("Bentornato").waitFor({ timeout: 20000 });
+  // What the phone says of itself comes a little after.
+  let late = 0;
+  while (late < 8 && (bright() || sounding() > before)) {
+    await wait(1000);
+    late++;
+  }
+  check("lets the screen go off", !bright(), `${late} s`);
   check("is silent once closed", sounding() === before, `${sounding()}`);
   set("010115112027.00");
   await wait(2000);
