@@ -827,11 +827,13 @@ async function clock(page, tracks) {
 
   // The page of the clock, which keeps the screen on and sings by itself.
   sh(`am start -W -n ${APP}/.MainActivity`);
+  const held = () => sh("dumpsys window windows | grep -E 'Window #|KEEP_SCREEN_ON' || true");
+  const bright = () => new RegExp(`${APP}/[^\\n]*\\n[^\\n]*KEEP_SCREEN_ON`).test(held());
+  check("leaves the screen alone", !bright());
   await page.getByRole("link", { name: "Apri l'orologio" }).click();
   await page.getByRole("button", { name: "Accendi" }).click();
   await wait(1500);
   shot("71-clock-page");
-  const bright = () => /KEEP_SCREEN_ON/.test(sh(`dumpsys window windows | grep -A12 ${APP}/`));
   check("keeps the screen on", bright());
   const before = sounding();
   set("010115142027.52");
@@ -847,7 +849,7 @@ async function clock(page, tracks) {
     await wait(1000);
     late++;
   }
-  check("lets the screen go off", !bright(), `${late} s`);
+  check("lets the screen go off", !bright(), bright() ? held() : `${late} s`);
   check("is silent once closed", sounding() === before, `${sounding()}`);
   set("010115112027.00");
   await wait(2000);
