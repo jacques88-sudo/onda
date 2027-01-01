@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A record without a cover. Its room is the same as in clock_dial. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <path
+        android:fillColor="#46506b"
+        android:pathData="M34.4,100a65.6,65.6 0,1 0,131.2 0a65.6,65.6 0,1 0,-131.2 0z" />
+</vector>

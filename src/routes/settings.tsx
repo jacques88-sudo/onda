@@ -1,7 +1,9 @@
 import {
+  addClock,
   addWidget,
   appVersion,
   askForCar,
+  hasClockWidget,
   hasWidget,
   isNative,
   meetsCar,
@@ -18,6 +20,7 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronUp,
+  Clock,
   Copy,
   FileArchive,
   FolderSearch,
@@ -479,6 +482,20 @@ function WidgetCard() {
   );
 }
 
+function ClockWidgetCard() {
+  if (!hasClockWidget) return null;
+  return (
+    <Card
+      title="Widget dell'orologio"
+      text="Un disco con le lancette e la copertina della canzone che dice l'ora. Tienilo premuto e trascina i bordi per farlo più grande o più piccolo: da piccolo resta solo il disco."
+    >
+      <Button className="justify-self-start" onClick={addClock}>
+        <Clock /> Metti l'orologio
+      </Button>
+    </Card>
+  );
+}
+
 function DiaryCard() {
   async function copy() {
     const lines = readDiary();
@@ -600,6 +617,7 @@ function SettingsPage() {
       <LyricsCard />
       <CarCard />
       <WidgetCard />
+      <ClockWidgetCard />
       <DiaryCard />
       <HomeCard />
       <Version />

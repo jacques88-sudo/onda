@@ -1,7 +1,7 @@
 /* The clock: a record with hands. Its wax and hands are the same in every look, as on the shelf. */
 @property --ck-c { syntax: "<color>"; inherits: true; initial-value: #46506b; }
+.ck-page, .ck-mini { --ck-cream: #f4efe7; --ck-hand: #ff8a3c; --ck-wax: #121015; --ck-day: oklch(0.6 0.09 215); }
 .ck-page {
-  --ck-cream: #f4efe7; --ck-hand: #ff8a3c; --ck-wax: #121015; --ck-day: oklch(0.6 0.09 215);
   position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(330px, 1fr); grid-template-rows: minmax(0, 1fr); gap: clamp(24px, 4vw, 76px); align-items: center;
   height: 100dvh; padding: clamp(16px, 3vh, 40px) clamp(20px, 3.4vw, 64px) clamp(16px, 3vh, 40px) clamp(64px, 5vw, 84px);
   background: radial-gradient(70% 85% at 30% 45%, color-mix(in oklab, var(--ck-c) 52%, var(--background)), transparent), color-mix(in oklab, var(--ck-c) 18%, var(--background));
@@ -48,3 +48,14 @@
   .ck-page, .ck-clock::before, .ck-label { transition: none; }
   .ck-clock[data-playing="true"] .ck-label { animation: none; }
 }
+/* The little window above the others. Small, it is only the record. */
+.ck-mini { display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; width: 100%; height: 100dvh; padding: 10px; background: var(--ck-wax); color: #fff; cursor: pointer; }
+.ck-mini .ck-clock { display: block; flex: none; width: min(100%, 100dvh - 82px); margin: 0; }
+.ck-mini .ck-clock::before { display: none; }
+.ck-mini .ck-wax { box-shadow: inset 0 0 0 1px #ffffff1f; }
+.ck-mini .ck-label { inset: 16%; }
+.ck-names { max-width: 100%; text-align: center; }
+.ck-names > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-names b { font: 700 17px/1.25 var(--font-display); }
+.ck-names span { color: #ddd8d0; font-size: 14px; }
+@media (max-height: 239px) { .ck-names { display: none; } .ck-mini .ck-clock { width: min(100%, 100dvh - 16px); } .ck-mini { padding: 8px; } }

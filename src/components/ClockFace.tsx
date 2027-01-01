@@ -13,7 +13,8 @@ const secondsOf = (now: Date) =>
 /** Half a turn at most, whichever way is shorter. */
 const shortWay = (seconds: number) => ((((seconds + 21_600) % 43_200) + 43_200) % 43_200) - 21_600;
 
-const Dial = ({ minutes }: { minutes: number[] }) => (
+/** With few numbers, farther out, there is room for a larger cover. */
+export const Dial = ({ minutes = [], few = false }: { minutes?: number[]; few?: boolean }) => (
   <>
     {Array.from({ length: 60 }, (_, i) => (
       <path
@@ -27,9 +28,11 @@ const Dial = ({ minutes }: { minutes: number[] }) => (
       />
     ))}
     {Array.from({ length: 12 }, (_, i) => {
+      if (few && i % 3 !== 2) return null;
       const angle = ((i + 1) * Math.PI) / 6;
+      const far = few ? 155 : 141;
       return (
-        <text key={i} x={200 + 141 * Math.sin(angle)} y={200 - 141 * Math.cos(angle)}>
+        <text key={i} x={200 + far * Math.sin(angle)} y={200 - far * Math.cos(angle)}>
           {i + 1}
         </text>
       );
@@ -47,7 +50,7 @@ const Dial = ({ minutes }: { minutes: number[] }) => (
   </>
 );
 
-const Hand = ({ path, width }: { path: string; width: number }) => (
+export const Hand = ({ path, width }: { path: string; width: number }) => (
   <>
     <path d={path} className="ck-shade" strokeWidth={width + 2} transform="translate(2 3)" />
     <path d={path} stroke={CREAM} strokeWidth={width} strokeLinecap="round" />
