@@ -1,0 +1,26 @@
+/tmp/Music/: 40 files pushed, 0 skipped. 1.2 MB/s (8358447 bytes in 6.487s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+OK   asks to meet the car 
+OK   knows it can 
+OK   tells its version Versione dell'app: 1.2.90
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 95.6 MB/s (278365 bytes in 0.003s)
+OK   the car pauses 
+OK   goes on after the pause of the car 
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+OK   is closed 4047 -> 
+OK   the car opens Onda 
+OK   quiet until the sound is there 
+OK   goes on by itself after being closed Brano 8.4 #100% & più, Artista 8, Album è 8 -> Brano 8.4 #100% & più, Artista 8, Album è 8
+OK   with the same song 
+OK   and keeps going 
+OK   stays in the foreground 
+OK   pauses 
+OK   is closed 5463 -> 
+OK   the play button opens Onda Brano 8.4 #100% & più, Artista 8, Album è 8
+OK   the window joins the music true true true true true true
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 17.3 MB/s (227067 bytes in 0.013s)
+OK   and shows Onda 1 s
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 90.6 MB/s (196006 bytes in 0.002s)
+ALL GOOD
