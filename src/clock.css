@@ -54,6 +54,7 @@
 .ck-mini .ck-clock::before { display: none; }
 .ck-mini .ck-wax { box-shadow: inset 0 0 0 1px #ffffff1f; }
 .ck-mini .ck-label { inset: 16%; }
+.ck-mini .ck-shade { stroke: #000c; transform: none; }
 .ck-names { max-width: 100%; text-align: center; }
 .ck-names > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ck-names b { font: 700 17px/1.25 var(--font-display); }

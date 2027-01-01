@@ -50,9 +50,9 @@ export const Dial = ({ minutes = [], few = false }: { minutes?: number[]; few?: 
   </>
 );
 
-export const Hand = ({ path, width }: { path: string; width: number }) => (
+export const Hand = ({ path, width, edge = 2 }: { path: string; width: number; edge?: number }) => (
   <>
-    <path d={path} className="ck-shade" strokeWidth={width + 2} transform="translate(2 3)" />
+    <path d={path} className="ck-shade" strokeWidth={width + edge} transform="translate(2 3)" />
     <path d={path} stroke={CREAM} strokeWidth={width} strokeLinecap="round" />
   </>
 );

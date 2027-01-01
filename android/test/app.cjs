@@ -804,6 +804,24 @@ async function clock(page, tracks) {
   const kept = sh(`run-as ${APP} ls files/clock`).trim();
   check("keeps its covers", (kept.match(/\.jpg/g) ?? []).length === 2, kept.replace(/\s+/g, " "));
 
+  // The music of Onda takes its place, and gives it back.
+  sh(`am start -W -n ${APP}/.MainActivity`);
+  await page.evaluate(() => {
+    history.pushState({}, "", "/onda/local");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  const song = page.locator("main li button").filter({ hasText: /Brano 2/ });
+  await song.first().click();
+  for (let i = 0; i < 15 && !playing(); i++) await wait(1000);
+  await wait(3000);
+  sh("input keyevent 3");
+  const heard = session().about.split(",")[0];
+  const named = /^Brano/.test(heard) && (await says(heard.replaceAll("&", "&amp;"), 20));
+  check("shows the song being heard", named, heard);
+  shot("71-clock-music");
+  sh("cmd media_session dispatch pause");
+  check("goes back to the hour", await says("alle 15:15, Craig David", 20));
+
   // Closed by Android, as it will be most of the time: the alarm is enough.
   sh(`run-as ${APP} kill -9 ${sh(`pidof ${APP}`).trim()}`);
   set("010115142027.45");
