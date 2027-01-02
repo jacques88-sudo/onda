@@ -262,7 +262,23 @@ public final class ClockWidget extends AppWidgetProvider {
         return playback.playing || recent ? playback : null;
     }
 
+    static boolean hears() {
+        return heard() != null;
+    }
+
+    /** What is over the locked screen, if there is music. */
+    static RemoteViews lock(Context context) {
+        Playback heard = heard();
+        if (heard == null) return null;
+        Bitmap label = label(heard.artwork, songs(context));
+        RemoteViews views = fill(context, R.layout.lock_clock, heard, null, label);
+        int color = heard.artwork == null ? PLAIN : color(heard.artwork);
+        views.setImageViewBitmap(R.id.ground, ground(color));
+        return views;
+    }
+
     static void refresh(Context context) {
+        LockClock.refresh();
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         ComponentName own = new ComponentName(context, ClockWidget.class);
         if (manager == null || manager.getAppWidgetIds(own).length == 0) return;
@@ -285,12 +301,14 @@ public final class ClockWidget extends AppWidgetProvider {
         if (heard != null) cover = heard.artwork;
         else if (turn != null) cover = cover(context, turn.song.cover);
         Bitmap label = label(cover, songs);
-        RemoteViews whole = whole(context, heard, turn, label);
+        RemoteViews whole = fill(context, R.layout.widget_clock, heard, turn, label);
+        whole.setOnClickPendingIntent(android.R.id.background, PlaybackService.open(context));
         // Before Android 12 a picture would hide the round corners, and there is only one size.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return whole;
         Bitmap ground = ground(cover == null ? PLAIN : color(cover));
         whole.setImageViewBitmap(R.id.ground, ground);
-        RemoteViews low = whole(context, heard, turn, label);
+        RemoteViews low = fill(context, R.layout.widget_clock, heard, turn, label);
+        low.setOnClickPendingIntent(android.R.id.background, PlaybackService.open(context));
         low.setImageViewBitmap(R.id.ground, ground);
         low.setViewVisibility(R.id.keys, View.GONE);
         RemoteViews small = new RemoteViews(context.getPackageName(), R.layout.widget_clock_small);
@@ -304,9 +322,9 @@ public final class ClockWidget extends AppWidgetProvider {
                         new SizeF(210, 300), whole));
     }
 
-    private static RemoteViews whole(
-            Context context, Playback heard, Turn turn, Bitmap label) {
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_clock);
+    private static RemoteViews fill(
+            Context context, int layout, Playback heard, Turn turn, Bitmap label) {
+        RemoteViews views = new RemoteViews(context.getPackageName(), layout);
         String about = "";
         String title = context.getString(R.string.clock_title);
         String artist = context.getString(R.string.clock_empty);
@@ -330,7 +348,6 @@ public final class ClockWidget extends AppWidgetProvider {
         views.setTextViewText(R.id.title, title);
         views.setTextViewText(R.id.artist, artist);
         views.setImageViewBitmap(R.id.cover, label);
-        views.setOnClickPendingIntent(android.R.id.background, PlaybackService.open(context));
         boolean playing = heard != null && heard.playing;
         views.setImageViewResource(R.id.play, playing ? R.drawable.ic_pause : R.drawable.ic_play);
         views.setContentDescription(R.id.play, playing ? "Pausa" : "Riproduci");

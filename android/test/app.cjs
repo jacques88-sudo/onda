@@ -900,6 +900,103 @@ async function clock(page, tracks, detach) {
   check("small, it is only the record", hands && !small.includes("Margot"), hands ? "" : small);
 }
 
+/** The clock over the locked screen, while there is music. */
+async function lock(page, tracks) {
+  await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
+  for (let i = 0; i < 90 && (await tracks(page)).length < 40; i++) await wait(1000);
+  const until = async (test, seconds) => {
+    for (let i = 0; i < seconds; i++) {
+      if (await test()) return `${i} s`;
+      await wait(1000);
+    }
+    return "";
+  };
+  const go = (to) =>
+    page.evaluate((where) => {
+      history.pushState({}, "", where);
+      dispatchEvent(new PopStateEvent("popstate"));
+    }, to);
+  const top = () =>
+    sh("dumpsys activity activities | grep -E 'topResumedActivity|ResumedActivity' || true");
+  const there = () => /LockClock/.test(top());
+  const locked = () =>
+    /mDreamingLockscreen=true|isKeyguardShowing=true|mKeyguardShowing=true/.test(
+      sh("dumpsys window | grep -E 'mDreamingLockscreen|eyguardShowing' || true"),
+    );
+  const sleep = async () => {
+    sh("input keyevent 223");
+    await wait(3000);
+  };
+  const wake = async () => {
+    sh("input keyevent 224");
+    await wait(2500);
+  };
+  sh("locksettings set-pin 1234");
+  await go("/onda/settings");
+  await page.getByLabel("Mostra l'orologio").click();
+  check("asks for the permission", await tap(/permission_allow_button"/, 15));
+  const ready = () => page.getByLabel("Mostra l'orologio").getAttribute("aria-checked");
+  check("is on", await until(async () => (await ready()) === "true", 10));
+  shot("80-lock-settings");
+
+  await sleep();
+  await wake();
+  check("without music the phone has its own", !there() && locked(), top());
+  shot("81-lock-own");
+  sh("input keyevent 82");
+  await wait(1000);
+  sh("input text 1234");
+  sh("input keyevent 66");
+  await wait(2000);
+
+  sh(`am start -W -n ${APP}/.MainActivity`);
+  await go("/onda/local");
+  await page
+    .locator("main li button")
+    .filter({ hasText: /Brano 2/ })
+    .first()
+    .click();
+  check("plays", await until(playing, 15));
+  await sleep();
+  check(
+    "leaves the screen off",
+    !/mWakefulness=Awake/.test(sh("dumpsys power | grep mWakefulness=")),
+  );
+  await wake();
+  check("comes over the locked screen", there() && locked(), top());
+  shot("82-lock-clock");
+  const ui = screen();
+  const song = session().about.split(",")[0];
+  check("says the song", ui.replaceAll("&amp;", "&").includes(song), song);
+  await sleep();
+  await wake();
+  check("is still there the next time", there() && playing(), top());
+  check("pauses", (await tap(/content-desc="Pausa"/, 5)) && (await until(() => !playing(), 10)));
+  await wait(1500);
+  shot("83-lock-paused");
+  check("plays again", (await tap(/content-desc="Riproduci"/, 5)) && (await until(playing, 10)));
+  const before = session().about;
+  check(
+    "goes to the next song",
+    (await tap(/content-desc="Successivo"/, 5)) &&
+      (await until(() => playing() && session().about !== before, 10)),
+  );
+  sh("input swipe 540 1500 540 500 200");
+  await wait(2000);
+  shot("84-lock-code");
+  sh("input text 1234");
+  sh("input keyevent 66");
+  check("a finger up and the code open the phone", await until(() => !locked() && !there(), 10));
+  shot("85-lock-open");
+
+  await sleep();
+  await wake();
+  check("comes back", there(), top());
+  check("stops", (await tap(/content-desc="Stop"/, 5)) && (await until(() => !playing(), 10)));
+  check("and gives the screen back", await until(() => !there() && locked(), 10), top());
+  shot("86-lock-stopped");
+}
+
 /** Playlists with an icon of their own on the home screen: a touch opens Onda and plays them. */
 async function icon(page, tracks) {
   await page.getByText("Scaffale", { exact: true }).last().waitFor({ timeout: 60000 });
@@ -1172,6 +1269,7 @@ async function published() {
   if (part === "long") return long(page, tracks);
   if (part === "car") return car(page, tracks);
   if (part === "widget") return widget(page, tracks);
+  if (part === "lock") return lock(page, tracks);
   if (part === "mac") return fromMac(page, tracks);
   if (part === "icon") return icon(page, tracks);
   if (part === "clock") return clock(page, tracks, () => device.close());

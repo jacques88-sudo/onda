@@ -579,6 +579,20 @@ final class Player {
             main.post(() -> ClockWidget.offer(activity == null ? app : activity));
         }
 
+        @JavascriptInterface
+        public boolean lockClock() {
+            return LockClock.on(app);
+        }
+
+        @JavascriptInterface
+        public void setLockClock(boolean on) {
+            LockClock.want(app, on);
+            main.post(
+                    () -> {
+                        if (on && activity != null) activity.askForLock();
+                    });
+        }
+
         /** With the screen off the page sleeps, and the clock with it. */
         @JavascriptInterface
         public void awake(boolean on) {

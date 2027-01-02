@@ -25,6 +25,8 @@ public final class MainActivity extends Activity {
     private static final int ASK_MUSIC = 1;
     private static final int PICK_FILES = 2;
     private static final int ASK_CAR = 3;
+    private static final int ASK_LOCK = 4;
+    private static final String LOCK = "android.permission.POST_NOTIFICATIONS";
 
     private FrameLayout frame;
     private Player player;
@@ -32,6 +34,7 @@ public final class MainActivity extends Activity {
     /** Android shows its request only a couple of times: after that the way is the settings. */
     private boolean asked;
     private boolean askedCar;
+    private boolean askedLock;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -150,9 +153,23 @@ public final class MainActivity extends Activity {
         requestPermissions(new String[] {Player.CAR}, ASK_CAR);
     }
 
+    /** What the clock needs to come over the locked screen; each is asked for once. */
+    void askForLock() {
+        if (!LockClock.mayTell(this)) {
+            if (askedLock && !shouldShowRequestPermissionRationale(LOCK)) openSettings();
+            else requestPermissions(new String[] {LOCK}, ASK_LOCK);
+            askedLock = true;
+        } else if (!LockClock.mayCover(this)) {
+            Uri own = Uri.fromParts("package", getPackageName(), null);
+            startActivity(
+                    new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).setData(own));
+        }
+    }
+
     @Override
     public void onRequestPermissionsResult(int request, String[] names, int[] answers) {
         boolean yes = answers.length > 0 && answers[0] == PackageManager.PERMISSION_GRANTED;
+        if (request == ASK_LOCK && yes) askForLock();
         if (request == ASK_MUSIC) player.allowed(yes);
     }
 
