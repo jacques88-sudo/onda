@@ -17,13 +17,26 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: App
-        run: |
-          npm pack --silent @fontsource-variable/bricolage-grotesque@5.3.2 --pack-destination "$RUNNER_TEMP"
-          tar -xzf "$RUNNER_TEMP"/fontsource-variable-bricolage-grotesque-*.tgz -C "$RUNNER_TEMP"
-          mac/build.sh "1.0.$GITHUB_RUN_NUMBER" "$RUNNER_TEMP/package/files/bricolage-grotesque-latin-wght-normal.woff2"
+        run: mac/build.sh "1.0.$GITHUB_RUN_NUMBER" "$PWD/node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2"
       - name: Try
         run: set -o pipefail; mac/try.sh 2>&1 | tee mac/out/try.txt
+      # The real Onda in the real Chrome, with the real clock.
+      - name: Try with Onda
+        if: success() || failure()
+        env:
+          BASE_PATH: /onda/
+        run: |
+          set -o pipefail
+          npm run build
+          defaults write io.github.jacques88sudo.onda.orologio size large
+          killall OrologioOnda; sleep 1; open "mac/out/Orologio di Onda.app"; sleep 3
+          node mac/onda.mjs 2>&1 | tee mac/out/onda.txt
       - if: always()
         uses: actions/upload-artifact@v5
         with:
@@ -31,7 +44,7 @@ jobs:
           path: |
             mac/out/*.zip
             mac/out/*.png
-            mac/out/try.txt
+            mac/out/*.txt
 
   # On a branch of its own, as for Android: this is where the app is picked up.
   keep:

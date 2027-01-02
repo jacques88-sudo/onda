@@ -5,12 +5,15 @@ import { useTracks } from "@/hooks/use-library";
 import { clockSongs, type ClockSong } from "@/lib/clock";
 import { getCover } from "@/lib/db";
 import { toCoverJpeg } from "@/lib/import";
-import { albumOf, artistOf } from "@/lib/music";
+import { albumOf, artistOf, type Track } from "@/lib/music";
 import { giveClock, hasClockWidget } from "@/lib/native";
 
 /** Side of the covers, as large as the label of the record can be on a phone. */
 const SIDE = 480;
 const PLAIN = "plain-";
+
+/** The cover of a song, or the colours that stand in for it. */
+export const coverName = (track: Track) => track.cover_id ?? `${PLAIN}${hueOf(albumOf(track))}`;
 
 /** What the clock on the home screen shows of each song. */
 export const widgetSongs = (songs: readonly ClockSong[]) =>
@@ -19,7 +22,7 @@ export const widgetSongs = (songs: readonly ClockSong[]) =>
     title: track.title,
     artist: artistOf(track),
     words,
-    cover: track.cover_id ?? `${PLAIN}${hueOf(albumOf(track))}`,
+    cover: coverName(track),
   }));
 
 /** The colours that stand in for a cover, as in Cover. */
@@ -35,7 +38,7 @@ async function plain(hue: number): Promise<Blob | null> {
   return canvas.convertToBlob({ type: "image/jpeg" });
 }
 
-async function picture(cover: string): Promise<Blob | null> {
+export async function clockPicture(cover: string): Promise<Blob | null> {
   if (cover.startsWith(PLAIN)) return plain(Number(cover.slice(PLAIN.length)));
   const blob = await getCover(cover);
   return blob ? toCoverJpeg(blob, SIDE) : null;
@@ -52,7 +55,7 @@ export function useClockWidget(): void {
     if (!songs) return;
     // While the folder is read the library changes many times.
     const timer = setTimeout(() => {
-      giveClock(JSON.parse(songs) as ReturnType<typeof widgetSongs>, picture).catch(
+      giveClock(JSON.parse(songs) as ReturnType<typeof widgetSongs>, clockPicture).catch(
         () => undefined,
       );
     }, 2000);
