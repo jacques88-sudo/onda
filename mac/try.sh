@@ -8,6 +8,25 @@ check() { if [ "$2" = "$3" ]; then echo "OK   $1"; else echo "FAIL $1: $2, not $
 code() { curl -s -m 5 -o /dev/null -w '%{http_code}' "$@"; }
 shot() { sleep 3; screencapture -x "$1.png"; }
 
+# A hand on the mouse.
+cat > /tmp/hand.swift <<'S'
+import CoreGraphics
+import Foundation
+let n = CommandLine.arguments.dropFirst().compactMap(Double.init)
+func send(_ kind: CGEventType, _ x: Double, _ y: Double) {
+    CGEvent(mouseEventSource: nil, mouseType: kind, mouseCursorPosition: CGPoint(x: x, y: y), mouseButton: .left)!
+        .post(tap: .cghidEventTap)
+    usleep(60000)
+}
+send(.mouseMoved, n[0], n[1])
+send(.leftMouseDown, n[0], n[1])
+for step in 1...10 where n[0] != n[2] || n[1] != n[3] {
+    let part = Double(step) / 10
+    send(.leftMouseDragged, n[0] + (n[2] - n[0]) * part, n[1] + (n[3] - n[1]) * part)
+}
+send(.leftMouseUp, n[2], n[3])
+S
+swiftc /tmp/hand.swift -o /tmp/hand
 sw_vers
 open "Orologio di Onda.app"
 for _ in $(seq 20); do [ "$(code -H "$onda" $at/hello)" = 200 ] && break; sleep 1; done
@@ -37,9 +56,15 @@ check "keeps the cover" "$(code -H "$onda" --data-binary @blue.jpg $at/cover/blu
 check "not a path" "$(code --path-as-is -H "$onda" --data-binary @blue.jpg $at/cover/../x)" 400
 check "not another file" "$(code -H "$onda" -d hello $at/cover/hello)" 400
 shot 2-hour
-curl -s -H "$onda" -d '{"heard":{"title":"Titolo del brano","artist":"Artista","cover":"red"}}' $at/news; echo
+curl -s -H "$onda" -d '{"heard":{"title":"Titolo del brano","artist":"Artista","cover":"red","paused":false}}' $at/news; echo
 code -H "$onda" --data-binary @red.jpg $at/cover/red; echo
 shot 3-music
+# The clock rests on the Dock, 704 down this screen, and its keys are 38 above its edge.
+curl -s -m 20 -H "$onda" $at/order > order.txt &
+asked=$!; sleep 1
+/tmp/hand 162 666 162 666; wait $asked
+check "says which key" "$(cat order.txt)" '{"order":"pause"}'
+shot 3-paused
 check "nothing more to ask" "$(curl -s -H "$onda" -d '{"heard":null}' $at/news)" '{"lacks":[]}'
 shot 4-after
 
@@ -50,30 +75,17 @@ shot 5-small
 ps -o %cpu,rss,comm -p "$(pgrep OrologioOnda)"
 
 # A hand on the small clock, which is 164 wide at the left edge: it is moved, then pressed.
-cat > /tmp/hand.swift <<'S'
-import CoreGraphics
-import Foundation
-let n = CommandLine.arguments.dropFirst().compactMap(Double.init)
-func send(_ kind: CGEventType, _ x: Double, _ y: Double) {
-    CGEvent(mouseEventSource: nil, mouseType: kind, mouseCursorPosition: CGPoint(x: x, y: y), mouseButton: .left)!
-        .post(tap: .cghidEventTap)
-    usleep(60000)
-}
-send(.mouseMoved, n[0], n[1])
-send(.leftMouseDown, n[0], n[1])
-for step in 1...10 where n[0] != n[2] || n[1] != n[3] {
-    let part = Double(step) / 10
-    send(.leftMouseDragged, n[0] + (n[2] - n[0]) * part, n[1] + (n[3] - n[1]) * part)
-}
-send(.leftMouseUp, n[2], n[3])
-S
-swiftc /tmp/hand.swift -o /tmp/hand
 corner() { defaults read io.github.jacques88sudo.onda.orologio corner; }
 before=$(corner 2>/dev/null)
 /tmp/hand 98 492 398 392; sleep 1
 echo "corner: $before, then $(corner)"
 check "moves with the mouse" "$(corner)" "{318, 444}"
-/tmp/hand 398 392 398 392; sleep 4
+curl -s -m 20 -H "$onda" $at/order > order.txt &
+asked=$!; sleep 1
+/tmp/hand 400 406 400 406; wait $asked
+check "small, its keys come under the mouse" "$(cat order.txt)" '{"order":"play"}'
+shot 6-keys
+/tmp/hand 400 340 400 340; sleep 4
 check "a click opens the page" "$(pgrep -x Safari > /dev/null && echo yes)" yes
 killall Safari
 open -a TextEdit; shot 6-under

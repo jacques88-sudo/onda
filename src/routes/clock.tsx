@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronLeft, Maximize } from "lucide-react";
+import { ChevronLeft, Maximize, Pause, Play, SkipBack, SkipForward, Square } from "lucide-react";
 import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
 
 import { toast } from "sonner";
@@ -55,7 +55,7 @@ function ClockPage() {
   const [raw, save] = useSetting(CLOCK_KEY);
   const settings = useMemo(() => normalizeClock(raw), [raw]);
   const { on, quiet } = settings;
-  const { playing } = usePlayer();
+  const { current, playing, toggle, stop: stopMusic, next: skip, prev } = usePlayer();
   const { clip, start, stop } = useClock(songs, settings);
   const now = useMinute();
   useAwake(on);
@@ -138,6 +138,26 @@ function ClockPage() {
             )}
           </p>
         </div>
+        {current && (
+          <div className="ck-keys" role="group" aria-label="La musica di Onda">
+            <p>
+              <b>{current.title}</b>
+              <span>{artistOf(current)}</span>
+            </p>
+            <Button variant="ghost" size="icon" aria-label="Precedente" onClick={() => prev()}>
+              <SkipBack className="fill-current" />
+            </Button>
+            <Button size="icon" aria-label={playing ? "Pausa" : "Riproduci"} onClick={toggle}>
+              {playing ? <Pause className="fill-current" /> : <Play className="fill-current" />}
+            </Button>
+            <Button variant="ghost" size="icon" aria-label="Stop" onClick={stopMusic}>
+              <Square className="fill-current" />
+            </Button>
+            <Button variant="ghost" size="icon" aria-label="Successivo" onClick={skip}>
+              <SkipForward className="fill-current" />
+            </Button>
+          </div>
+        )}
         {songs.length > 0 && (
           <>
             <div className="flex flex-wrap gap-2.5 pb-4">

@@ -136,7 +136,7 @@ public final class Widget extends AppWidgetProvider {
     }
 
     /** A touch on the widget may open Onda without its window, as the button of the car does. */
-    private static PendingIntent key(Context context, String press, int code) {
+    static PendingIntent key(Context context, String press, int code) {
         return PendingIntent.getForegroundService(
                 context,
                 code,

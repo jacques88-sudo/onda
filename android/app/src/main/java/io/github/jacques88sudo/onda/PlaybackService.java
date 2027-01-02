@@ -101,11 +101,17 @@ public final class PlaybackService extends Service {
                     playback.session.getController().getTransportControls();
             switch (press) {
                 case "toggle" -> {
+                    ClockWidget.pressed();
                     if (playback.playing) keys.pause();
                     else keys.play();
                 }
                 case "play" -> keys.play();
                 case "pause" -> keys.pause();
+                case "stop" -> {
+                    keys.pause();
+                    keys.seekTo(0);
+                    ClockWidget.stop(this);
+                }
                 case "next" -> keys.skipToNext();
                 default -> keys.skipToPrevious();
             }

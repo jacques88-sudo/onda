@@ -822,8 +822,17 @@ async function clock(page, tracks, detach) {
   const named = /^Brano/.test(heard) && (await says(heard.replaceAll("&", "&amp;"), 20));
   check("shows the song being heard", named, heard);
   shot("71-clock-music");
-  sh("cmd media_session dispatch pause");
-  check("goes back to the hour", await says("Prossima, alle 15:15", 20));
+  const press = (name) => tap(new RegExp(`content-desc="${name}"`), 10);
+  check("pauses", (await press("Pausa")) && (await says("In pausa", 10)) && !playing());
+  shot("71-clock-paused");
+  await press("Riproduci");
+  check("plays", (await says("In ascolto", 10)) && playing());
+  const first = session().about;
+  await press("Successivo");
+  for (let i = 0; i < 10 && session().about === first; i++) await wait(1000);
+  check("goes to the next song", session().about !== first && playing(), session().about);
+  await press("Stop");
+  check("goes back to the hour", (await says("Prossima, alle 15:15", 10)) && !playing());
 
   // The page of the clock, which keeps the screen on and sings by itself.
   sh(`am start -W -n ${APP}/.MainActivity`);
