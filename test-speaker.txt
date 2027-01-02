@@ -1,5 +1,15 @@
 ls: /sdcard/Music: No such file or directory
-/tmp/Music/: 40 files pushed, 0 skipped. 0.3 MB/s (8358447 bytes in 26.755s)
+mkdir: '/sdcard/Music': No such file or directory
+not ready Command failed: adb shell ls /sdcard/Music || mkdir -p /sdcard/Music
+ls: /sdcard/Music: No such file or directory
+mkdir:
+ls: /sdcard/Music: No such file or directory
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 8/Album è 8_/02 Brano 8.2 #100% & più.mp3' to '/sdcard/Music/Stranieri/A/Artista 8/Album è 8_/02 Brano 8.2 #100% & più.mp3': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 14.2 MB/s (8358447 bytes in 0.563s)
+adb: error: failed to read copy response: EOF
+not ready Command failed: adb push /tmp/Music /sdcard/
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 8/Album è 8_/02 
+/tmp/Music/: 40 files pushed, 0 skipped. 0.5 MB/s (8358447 bytes in 16.475s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)
@@ -11,7 +21,7 @@ OK   the loudspeaker is back after 2 s, in the foreground: true
 CONSOLE Failed to load resource: the server responded with a status of 503 ()
 CONSOLE Failed to load resource: the server responded with a status of 503 ()
 OK   goes on when the screen goes off after 0 s, in the foreground: true
-["01/01/27, 22:28:42: cartella: 40 file, non letti 0, aggiunti: 40","01/01/27, 22:28:59: cartella: 40 file, non letti 0","01/01/27, 22:29:21: Onda torna in primo piano prima di suonare","01/01/27, 22:30:01: uscita audio scollegata, pausa","01/01/27, 22:30:23: stesso Bluetooth ricollegato, la musica riprende"]
+["02/01/27, 08:46:09: cartella: 40 file, non letti 0, aggiunti: 40","02/01/27, 08:46:31: cartella: 40 file, non letti 0","02/01/27, 08:46:53: Onda torna in primo piano prima di suonare","02/01/27, 08:47:33: uscita audio scollegata, pausa","02/01/27, 08:47:55: stesso Bluetooth ricollegato, la musica riprende"]
 mHardeningOverride=0
 ## Hardening enforcement
 	android.media.audio.autoPublicVolumeApiHardening:true
