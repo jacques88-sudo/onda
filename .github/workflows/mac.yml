@@ -49,7 +49,8 @@ jobs:
   # On a branch of its own, as for Android: this is where the app is picked up.
   keep:
     needs: build
-    if: always()
+    # Also when a try failed, for its pictures; not when a newer push took its place.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
