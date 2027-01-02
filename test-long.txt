@@ -1,0 +1,19 @@
+/tmp/Music/: 40 files pushed, 0 skipped. 2.3 MB/s (8358447 bytes in 3.543s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+OK   plays on, song after song, with the screen off 8 songs, silent 0
+CONSOLE Failed to load resource: the server responded with a status of 404 (Not Found)
+OK   starts again after broken sound ["02/01/27, 14:11:59: cartella: 40 file, non letti 0, aggiunti: 40","02/01/27, 14:14:38: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1"]
+OK   stops when paused from outside 
+OK   goes on if nothing else is heard ["02/01/27, 14:11:59: cartella: 40 file, non letti 0, aggiunti: 40","02/01/27, 14:14:38: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1","02/01/27, 14:14:42: messo in pausa dal telefono a 3 s","02/01/27, 14:14:42: telefono: Android 35, primo piano sì (125), batteria ottimizzata, gruppo 10, risparmio energetico spento, altri suoni sì (musica o video), modo 0","02/01/27, 14:14:56: nessun altro suono da 14 s, la musica riprende"]
+OK   stays quiet with the car off PAUSED
+OK   goes on when the car is back ["02/01/27, 14:11:59: cartella: 40 file, non letti 0, aggiunti: 40","02/01/27, 14:14:38: audio interrotto (errore 4 MEDIA_ELEMENT_ERROR: Format error) a 0 s, tentativo 1","02/01/27, 14:14:42: messo in pausa dal telefono a 3 s","02/01/27, 14:14:42: telefono: Android 35, primo piano sì (125), batteria ottimizzata, gruppo 10, risparmio energetico spento, altri suoni sì (musica o video), modo 0","02/01/27, 14:14:56: nessun altro suono da 14 s, la musica riprende","02/01/27, 14:15:01: uscita audio scollegata, pausa","02/01/27, 14:15:15: stesso Bluetooth ricollegato, la musica riprende"]
+OK   stays paused if the listener paused it PAUSED
+OK   goes on after the page is lost Brano 6.3 #100% & più, Artista 6, Album è 6
+OK   and keeps going Brano 6.3 #100% & più, Artista 6, Album è 6
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 13.0 MB/s (244165 bytes in 0.018s)
+ALL GOOD

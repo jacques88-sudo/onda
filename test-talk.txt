@@ -1,0 +1,29 @@
+ls: /sdcard/Music: No such file or directory
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 8/Album è 8_/02 Brano 8.2 #100% & più.mp3' to '/sdcard/Music/Stranieri/A/Artista 8/Album è 8_/02 Brano 8.2 #100% & più.mp3': remote couldn't create file: Operation not permitted
+/tmp/Music/: 40 files pushed, 0 skipped. 5.4 MB/s (8358447 bytes in 1.481s)
+adb: error: failed to read copy response: EOF
+not ready Command failed: adb push /tmp/Music /sdcard/
+adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 8/Album è 8_/02 
+/tmp/Music/: 40 files pushed, 0 skipped. 0.4 MB/s (8358447 bytes in 20.179s)
+files 40
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 145.0.7632.218)
+hardening 
+OK   plays 
+phone call OK
+OK   long: the phone rings and the music stops Mode owner token: android.os.Binder@7795d3e
+- Actual mode = MODE_RINGTONE
+- Mode owner:
+phone accept OK
+Failed to write while dumping service audio: Broken pipe
+mode Mode owner token: android.os.Binder@7795d3e
+- Actual mode = MODE_RINGTONE
+- Mode owner:
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+OK   long: quiet during the call 
+phone cancel OK
+OK   goes on after a long call 2 s
+["02/01/27, 14:13:50: cartella: 40 file, non letti 0, aggiunti: 40","02/01/27, 14:14:11: messo in pausa dal telefono a 13 s","02/01/27, 14:14:11: telefono: Android 37, primo piano sì (125), batteria ottimizzata, gruppo 10, risparmio energetico spento, altri suoni sì (musica o video), modo 1","02/01/27, 14:14:13: chiamata: la musica aspetta che finisca","02/01/27, 14:25:50: il telefono fa ripartire la musica"]
+ALL GOOD

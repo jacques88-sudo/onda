@@ -1,44 +1,38 @@
-ls: /sdcard/Music: No such file or directory
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 8/Album è 8_/02 Brano 8.2 #100% & più.mp3' to '/sdcard/Music/Stranieri/A/Artista 8/Album è 8_/02 Brano 8.2 #100% & più.mp3': remote couldn't create file: Operation not permitted
-/tmp/Music/: 40 files pushed, 0 skipped. 51.2 MB/s (8358447 bytes in 0.156s)
-adb: error: failed to read copy response: EOF
-not ready Command failed: adb push /tmp/Music /sdcard/
-adb: error: failed to copy '/tmp/Music/Stranieri/A/Artista 8/Album è 8_/02 
-/tmp/Music/: 40 files pushed, 0 skipped. 1.3 MB/s (8358447 bytes in 6.103s)
+/tmp/Music/: 40 files pushed, 0 skipped. 6.3 MB/s (8358447 bytes in 1.260s)
 files 40
 webview Current WebView Update Service state
   Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
 OK   asks for the permission 
 OK   is on 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 34.7 MB/s (265297 bytes in 0.007s)
-OK   without music the phone has its own   ResumedActivity: ActivityRecord{4ed45a u0 io.github.jacques88sudo.onda/.MainActivity t8}
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 28.8 MB/s (264827 bytes in 0.009s)
+OK   without music the phone has its own   ResumedActivity: ActivityRecord{f7e6327 u0 io.github.jacques88sudo.onda/.MainActivity t8}
 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 141.6 MB/s (1362908 bytes in 0.009s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 77.9 MB/s (1375913 bytes in 0.017s)
 OK   plays 
 OK   leaves the screen off 
-OK   comes over the locked screen     topResumedActivity=ActivityRecord{ad1fa31 u0 io.github.jacques88sudo.onda/.LockClock t9}
-  ResumedActivity: ActivityRecord{ad1fa31 u0 io.github.jacques88sudo.onda/.LockClock t9}
+OK   comes over the locked screen     topResumedActivity=ActivityRecord{31847d3 u0 io.github.jacques88sudo.onda/.LockClock t9}
+  ResumedActivity: ActivityRecord{31847d3 u0 io.github.jacques88sudo.onda/.LockClock t9}
 
-OK   is drawn 3186 ms after the screen
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 166.6 MB/s (656098 bytes in 0.004s)
-OK   says the song Brano 2.4 #100% & più
-OK   is still there the next time     topResumedActivity=ActivityRecord{ad1fa31 u0 io.github.jacques88sudo.onda/.LockClock t9}
-  ResumedActivity: ActivityRecord{ad1fa31 u0 io.github.jacques88sudo.onda/.LockClock t9}
+OK   is drawn 6888 ms after the screen
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 83.4 MB/s (660227 bytes in 0.008s)
+OK   says the song Brano 2.5 #100% & più
+OK   is still there the next time     topResumedActivity=ActivityRecord{31847d3 u0 io.github.jacques88sudo.onda/.LockClock t9}
+  ResumedActivity: ActivityRecord{31847d3 u0 io.github.jacques88sudo.onda/.LockClock t9}
 
-CONSOLE Failed to load resource: the server responded with a status of 503 ()
 OK   pauses 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 57.9 MB/s (655758 bytes in 0.011s)
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 158.3 MB/s (651264 bytes in 0.004s)
 OK   plays again 
 OK   goes to the next song 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 9.1 MB/s (80348 bytes in 0.008s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 64.6 MB/s (80363 bytes in 0.001s)
 OK   a finger up and the code open the phone 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 81.3 MB/s (308795 bytes in 0.004s)
-OK   comes back     topResumedActivity=ActivityRecord{5ad9275 u0 io.github.jacques88sudo.onda/.LockClock t10}
-  ResumedActivity: ActivityRecord{5ad9275 u0 io.github.jacques88sudo.onda/.LockClock t10}
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 21.3 MB/s (302857 bytes in 0.014s)
+OK   comes back     topResumedActivity=ActivityRecord{13167bb u0 io.github.jacques88sudo.onda/.LockClock t10}
+  ResumedActivity: ActivityRecord{13167bb u0 io.github.jacques88sudo.onda/.LockClock t10}
 
 CONSOLE Failed to load resource: the server responded with a status of 503 ()
 OK   stops 
-OK   and gives the screen back   ResumedActivity: ActivityRecord{4ed45a u0 io.github.jacques88sudo.onda/.MainActivity t8}
+OK   and gives the screen back   ResumedActivity: ActivityRecord{f7e6327 u0 io.github.jacques88sudo.onda/.MainActivity t8}
 
-/data/local/tmp/s.png: 1 file pulled, 0 skipped. 98.5 MB/s (1156458 bytes in 0.011s)
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 210.4 MB/s (1174045 bytes in 0.005s)
 ALL GOOD
