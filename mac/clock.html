@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="it">
+  <meta charset="utf-8" />
+  <title>Orologio di Onda</title>
+  <style>
+    /* Drawn as in ClockFace and clock.css of the site. */
+    @font-face { font-family: B; src: url(font.woff2); font-weight: 200 800; }
+    @property --c { syntax: "<color>"; inherits: true; initial-value: #46506b; }
+    :root { --cream: #f4efe7; --hand: #ff8a3c; --wax: #121015; --dark: #17131b; transition: --c 0.8s; }
+    * { box-sizing: border-box; margin: 0; }
+    html, body { height: 100%; background: transparent; overflow: hidden; cursor: default; user-select: none; -webkit-user-select: none; }
+    body { display: flex; flex-direction: column; align-items: center; padding: 14px 14px 16px; border-radius: 24px; color: #fff; text-align: center; font: 15px/1.3 -apple-system, sans-serif;
+      background: radial-gradient(95% 75% at 50% 42%, color-mix(in srgb, var(--c) 80%, var(--dark)), color-mix(in srgb, var(--c) 30%, var(--dark))); }
+    .clock { position: relative; flex: none; width: min(100%, 100vh - 96px); aspect-ratio: 1; container-type: inline-size; }
+    .wax { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from -14deg, #fff0 0, #ffffff38 24deg, #fff0 54deg 172deg, #ffffff2b 204deg, #fff0 234deg), repeating-radial-gradient(closest-side, #1d1a21 0 0.42%, var(--wax) 0.5% 0.9%); box-shadow: inset 0 0 0 1px #ffffff1f, 0 4px 14px #0007; }
+    .label { position: absolute; inset: 21%; border-radius: 50%; background: var(--c) center / cover; box-shadow: 0 0 0 0.5cqw #0b0a0d; }
+    svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; }
+    text { fill: var(--cream); font: 600 23px B; text-anchor: middle; dominant-baseline: central; }
+    .names { width: 100%; margin-top: auto; }
+    .names > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #about, #artist { color: #ffffffe6; font-size: 13px; }
+    #title { font: 700 20px/1.25 B; }
+    /* Small, it is only the record. */
+    @media (max-height: 260px) {
+      body { padding: 3px; background: none; }
+      .clock { width: 100%; }
+      .wax { box-shadow: inset 0 0 0 1px #ffffff1f; }
+      .names { display: none; }
+    }
+  </style>
+  <body>
+    <div class="clock" role="img" aria-label="Orologio">
+      <div class="wax"></div>
+      <div class="label" id="label"></div>
+      <svg viewBox="0 0 400 400" id="face">
+        <g id="marks"></g>
+        <g id="dots" fill="var(--hand)"></g>
+        <g id="h"><path d="M200 222V104" stroke="#0009" stroke-width="15" /><path d="M200 222V104" stroke="var(--cream)" stroke-width="11" /></g>
+        <g id="m"><path d="M200 226V46" stroke="#0009" stroke-width="11" /><path d="M200 226V46" stroke="var(--cream)" stroke-width="7" /></g>
+        <g id="s"><path d="M200 238V34" stroke="var(--hand)" stroke-width="2.6" /><rect x="195" y="24" width="10" height="20" rx="3" fill="var(--hand)" /></g>
+        <circle cx="200" cy="200" r="9" fill="var(--hand)" />
+        <circle cx="200" cy="200" r="3.5" fill="var(--wax)" />
+      </svg>
+    </div>
+    <div class="names"><p id="about"></p><p id="title"></p><p id="artist"></p></div>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let marks = "";
+      for (let i = 0; i < 60; i++)
+        marks += `<path d="${i % 5 ? "M200 16V21" : "M200 14V27"}" stroke="var(--cream)" stroke-opacity="${i % 5 ? 0.35 : 0.9}" stroke-width="${i % 5 ? 1.3 : 3}" transform="rotate(${i * 6} 200 200)"/>`;
+      for (let i = 1; i <= 12; i++) {
+        const angle = (i * Math.PI) / 6;
+        marks += `<text x="${200 + 141 * Math.sin(angle)}" y="${200 - 141 * Math.cos(angle)}">${i}</text>`;
+      }
+      $("marks").innerHTML = marks;
+
+      let songs = [];
+      let heard = null;
+      let shown = "";
+
+      // The song of a minute, as songAt and nextSong in clock.ts.
+      const day = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+      const minuteOf = (d) => d.getHours() * 60 + d.getMinutes();
+      const at = (d) => {
+        const same = songs.filter((song) => song.minute === minuteOf(d));
+        return same[day(d) % same.length];
+      };
+      function next(now) {
+        const left = Math.min(...songs.map((song) => ((song.minute - minuteOf(now) + 1439) % 1440) + 1));
+        return Number.isFinite(left) ? at(new Date(now.getTime() + left * 60000)) : undefined;
+      }
+      const label = (minute) => `${Math.floor(minute / 60)}:${String(minute % 60).padStart(2, "0")}`;
+
+      function what(now) {
+        if (heard) return ["In ascolto", heard.title, heard.artist, heard.cover];
+        const sung = at(now);
+        const song = sung ?? next(now);
+        if (!song) return ["", "Orologio musicale", "Apri Onda per riempirlo", ""];
+        const about = sung ? `“${song.words}”` : `Prossima, alle ${label(song.minute)}`;
+        return [about, song.title, song.artist, song.cover];
+      }
+
+      /** The colour of a cover: the vivid parts count more than the grey ones. */
+      function colorOf(image) {
+        const canvas = new OffscreenCanvas(16, 16);
+        const context = canvas.getContext("2d");
+        context.drawImage(image, 0, 0, 16, 16);
+        const { data } = context.getImageData(0, 0, 16, 16);
+        const sum = [0, 0, 0];
+        let all = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const rgb = [data[i], data[i + 1], data[i + 2]];
+          const top = Math.max(...rgb);
+          const vivid = top ? (top - Math.min(...rgb)) / top : 0;
+          const weight = 0.02 + (vivid * vivid * top) / 255;
+          rgb.forEach((part, k) => (sum[k] += part * weight));
+          all += weight;
+        }
+        const mean = sum.map((part) => part / all);
+        // Neither so light that the white names are lost on it, nor so dark that it says nothing.
+        const top = Math.max(...mean, 1);
+        const scale = Math.max(90, Math.min(158, top)) / top;
+        return `rgb(${mean.map((part) => Math.round(part * scale)).join(" ")})`;
+      }
+
+      let asked = 0;
+      async function dress(cover) {
+        const mine = ++asked;
+        const image = new Image();
+        image.src = `cover/${cover}?${Date.now()}`;
+        const found = cover !== "" && (await image.decode().then(() => true, () => false));
+        if (mine !== asked) return;
+        $("label").style.backgroundImage = found ? `url("${image.src}")` : "";
+        document.documentElement.style.setProperty("--c", found ? colorOf(image) : "#46506b");
+      }
+
+      function draw() {
+        const now = new Date();
+        const seconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        $("h").setAttribute("transform", `rotate(${(seconds / 120) % 360} 200 200)`);
+        $("m").setAttribute("transform", `rotate(${(seconds / 10) % 360} 200 200)`);
+        $("s").setAttribute("transform", `rotate(${(seconds * 6) % 360} 200 200)`);
+        const [about, title, artist, cover] = what(now);
+        const key = JSON.stringify([about, title, artist, cover]);
+        if (key === shown) return;
+        shown = key;
+        $("about").textContent = about;
+        $("title").textContent = title;
+        $("artist").textContent = artist;
+        void dress(cover);
+      }
+
+      // Called by the app with what Onda said.
+      window.show = (state) => {
+        songs = state.songs ?? [];
+        heard = state.heard ?? null;
+        $("dots").innerHTML = [...new Set(songs.map((song) => song.minute % 720))]
+          .map((minute) => `<circle cx="200" cy="34.5" r="3.4" transform="rotate(${Number(minute) / 2} 200 200)"/>`)
+          .join("");
+        // A cover may have arrived for the same song.
+        shown = "";
+        draw();
+      };
+      function tick() {
+        draw();
+        setTimeout(tick, 1000 - (Date.now() % 1000));
+      }
+      tick();
+      fetch("state.json").then((answer) => answer.json()).then(window.show);
+    </script>
+  </body>
+</html>

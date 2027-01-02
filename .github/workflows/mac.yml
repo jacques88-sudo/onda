@@ -1,0 +1,56 @@
+name: Orologio per Mac
+
+on:
+  push:
+    paths: ["mac/**", ".github/workflows/mac.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: App
+        run: |
+          npm pack --silent @fontsource-variable/bricolage-grotesque@5.3.2 --pack-destination "$RUNNER_TEMP"
+          tar -xzf "$RUNNER_TEMP"/fontsource-variable-bricolage-grotesque-*.tgz -C "$RUNNER_TEMP"
+          mac/build.sh "1.0.$GITHUB_RUN_NUMBER" "$RUNNER_TEMP/package/files/bricolage-grotesque-latin-wght-normal.woff2"
+      - name: Try
+        run: set -o pipefail; mac/try.sh 2>&1 | tee mac/out/try.txt
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: mac
+          path: |
+            mac/out/*.zip
+            mac/out/*.png
+            mac/out/try.txt
+
+  # On a branch of its own, as for Android: this is where the app is picked up.
+  keep:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v6
+        with:
+          name: mac
+          path: /tmp/out
+      - run: |
+          git fetch origin mac-build && git switch mac-build || git switch --orphan mac-build
+          git rm -rqf . || true
+          cp -r /tmp/out/. .
+          echo "$GITHUB_SHA $GITHUB_RUN_NUMBER" > build-of.txt
+          git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Build $GITHUB_RUN_NUMBER"
+          git push origin mac-build
