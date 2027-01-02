@@ -1,0 +1,23 @@
+/tmp/Music/: 42 files pushed, 0 skipped. 1.3 MB/s (9902969 bytes in 7.299s)
+files 42
+webview Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+time Fri Jan  1 15:10:00 UTC 2027
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 49.5 MB/s (362951 bytes in 0.007s)
+slow phone <node index="0" text="Pixel Launcher isn't responding" resource-id="android:id/alertTitle" class="android.widget.TextView" package="android" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[133,1072][947,1135]" />
+OK   offers the clock 
+CONSOLE Failed to load resource: net::ERR_NAME_NOT_RESOLVED
+FAIL shows the next song 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 81.0 MB/s (1378912 bytes in 0.016s)
+OK   keeps its covers 5f3c27c62650d3a7f9b232f75e46f433acf994e5bec6aa085c2eb6e92936abe5.jpg 700b818a1c603ec74c03870e7158feb23287b61f4348d03149a777240decce99.jpg songs.json
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+FAIL shows the song being heard Brano 2.2 #100% & più
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 202.1 MB/s (1379381 bytes in 0.007s)
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+FAIL pauses 
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 236.4 MB/s (1379398 bytes in 0.006s)
+CONSOLE Failed to load resource: the server responded with a status of 503 ()
+FAIL plays 
+OK   goes to the next song Brano 1.3 #100% & più, Artista 1, Album è 1
+STUCK
+/data/local/tmp/s.png: 1 file pulled, 0 skipped. 213.0 MB/s (1379515 bytes in 0.006s)
