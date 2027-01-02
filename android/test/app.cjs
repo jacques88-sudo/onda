@@ -964,13 +964,20 @@ async function lock(page, tracks) {
   );
   await wake();
   check("comes over the locked screen", there() && locked(), top());
+  // A black screen is a small file: the clock has to be drawn, not only be there.
+  const drawn = () => {
+    sh("screencap -p /data/local/tmp/s.png");
+    return Number(sh("stat -c %s /data/local/tmp/s.png")) > 200000;
+  };
+  const since = Date.now();
+  check("is drawn", await until(drawn, 15), `${2500 + Date.now() - since} ms after the screen`);
   shot("82-lock-clock");
   const ui = screen();
   const song = session().about.split(",")[0];
   check("says the song", ui.replaceAll("&amp;", "&").includes(song), song);
   await sleep();
   await wake();
-  check("is still there the next time", there() && playing(), top());
+  check("is still there the next time", there() && playing() && drawn(), top());
   check("pauses", (await tap(/content-desc="Pausa"/, 5)) && (await until(() => !playing(), 10)));
   await wait(1500);
   shot("83-lock-paused");
@@ -987,6 +994,7 @@ async function lock(page, tracks) {
   sh("input text 1234");
   sh("input keyevent 66");
   check("a finger up and the code open the phone", await until(() => !locked() && !there(), 10));
+  await wait(1500);
   shot("85-lock-open");
 
   await sleep();
