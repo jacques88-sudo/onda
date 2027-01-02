@@ -1,6 +1,6 @@
-page: Failed to load resource: the server responded with a status of 503 ()
 GET http://127.0.0.1:47615/hello 
 [ 'Spento. Accendilo e le canzoni partono alla loro ora.' ] L'orologio sulla scrivania è collegato a Onda.
+page: Failed to load resource: the server responded with a status of 503 ()
 POST http://127.0.0.1:47615/news {"heard":null,"songs":[{"minute":915,"title":"7 Days","artist":"Craig David","words":"Quarter past three","cover":"c2"},
 POST http://127.0.0.1:47615/cover/c2 
 POST http://127.0.0.1:47615/cover/plain-358 
