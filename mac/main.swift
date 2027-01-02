@@ -225,13 +225,23 @@ final class Files: NSObject, WKURLSchemeHandler {
 final class Glass: NSView {
     var clicked: () -> Void = {}
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    private var from: (mouse: NSPoint, window: NSPoint)?
+    private var dragged = false
     override func mouseDown(with event: NSEvent) {
         guard let window else { return }
-        let before = window.frame.origin
-        window.performDrag(with: event)
-        DispatchQueue.main.async {
-            if NSEvent.pressedMouseButtons == 0, window.frame.origin == before { self.clicked() }
-        }
+        from = (NSEvent.mouseLocation, window.frame.origin)
+        dragged = false
+    }
+    override func mouseDragged(with event: NSEvent) {
+        guard let window, let from else { return }
+        let now = NSEvent.mouseLocation
+        let by = NSPoint(x: now.x - from.mouse.x, y: now.y - from.mouse.y)
+        // A hand is never perfectly still on a click.
+        dragged = dragged || hypot(by.x, by.y) > 4
+        if dragged { window.setFrameOrigin(NSPoint(x: from.window.x + by.x, y: from.window.y + by.y)) }
+    }
+    override func mouseUp(with event: NSEvent) {
+        if !dragged { clicked() }
     }
 }
 

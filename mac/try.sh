@@ -48,6 +48,34 @@ defaults write io.github.jacques88sudo.onda.orologio size small
 open "Orologio di Onda.app"; sleep 3
 shot 5-small
 ps -o %cpu,rss,comm -p "$(pgrep OrologioOnda)"
+
+# A hand on the small clock, which is 164 wide at the left edge: it is moved, then pressed.
+cat > /tmp/hand.swift <<'S'
+import CoreGraphics
+import Foundation
+let n = CommandLine.arguments.dropFirst().compactMap(Double.init)
+func send(_ kind: CGEventType, _ x: Double, _ y: Double) {
+    CGEvent(mouseEventSource: nil, mouseType: kind, mouseCursorPosition: CGPoint(x: x, y: y), mouseButton: .left)!
+        .post(tap: .cghidEventTap)
+    usleep(60000)
+}
+send(.mouseMoved, n[0], n[1])
+send(.leftMouseDown, n[0], n[1])
+for step in 1...10 where n[0] != n[2] || n[1] != n[3] {
+    let part = Double(step) / 10
+    send(.leftMouseDragged, n[0] + (n[2] - n[0]) * part, n[1] + (n[3] - n[1]) * part)
+}
+send(.leftMouseUp, n[2], n[3])
+S
+swiftc /tmp/hand.swift -o /tmp/hand
+corner() { defaults read io.github.jacques88sudo.onda.orologio corner; }
+before=$(corner 2>/dev/null)
+/tmp/hand 98 492 398 392; sleep 1
+echo "corner: $before, then $(corner)"
+check "moves with the mouse" "$(corner)" "{316, 458}"
+/tmp/hand 398 392 398 392; sleep 4
+check "a click opens the page" "$(pgrep -x Safari > /dev/null && echo yes)" yes
+killall Safari
 open -a TextEdit; shot 6-under
 [ -s 3-music.png ] || { echo "FAIL no pictures"; failed=1; }
 exit $failed
