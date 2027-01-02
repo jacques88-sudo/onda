@@ -15,7 +15,7 @@ OK   not another file
 204
 OK   nothing more to ask
  %CPU    RSS COMM
-  0.0  64752 /Users/runner/work/onda/onda/mac/out/Orologio di Onda.app/Contents/MacOS/OrologioOnda
+  0.0  64608 /Users/runner/work/onda/onda/mac/out/Orologio di Onda.app/Contents/MacOS/OrologioOnda
 corner: , then {318, 444}
 OK   moves with the mouse
 OK   a click opens the page
