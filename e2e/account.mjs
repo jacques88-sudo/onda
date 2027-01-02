@@ -86,7 +86,7 @@ async function answer(route) {
     rows.set(sub, mine);
     const ask = url.searchParams;
     if (request.method() === "GET") {
-      const only = ask.get("part")?.match(/[a-z]+(?=[,)])/g);
+      const only = ask.get("part")?.match(/[a-z]+(?=[,)]|$)/g);
       const names = ask
         .get("select")
         .split(",")
@@ -100,6 +100,10 @@ async function answer(route) {
     }
     const row = request.postDataJSON();
     if (request.method() === "POST") {
+      if (ask.get("on_conflict")) {
+        mine.set(row.part, row);
+        return reply(201);
+      }
       if (mine.has(row.part)) return reply(409, { code: "23505", message: "duplicate" });
       mine.set(row.part, row);
       return reply(201);
@@ -114,9 +118,10 @@ async function answer(route) {
 
 /* ---------- the two devices ---------- */
 
-async function device(edit) {
+async function device(edit, userAgent) {
   const context = await browser.newContext({
-    viewport: { width: 400, height: 850 },
+    ...(userAgent ? { userAgent } : {}),
+    viewport: userAgent ? { width: 400, height: 850 } : { width: 1280, height: 800 },
     deviceScaleFactor: 2,
     colorScheme: "dark",
     locale: "it-IT",
@@ -137,7 +142,11 @@ async function device(edit) {
 }
 /** The same songs, with the ids and the order of another device, and nothing chosen by hand. */
 const other = (lib) => ({
-  tracks: lib.tracks.map((t) => ({ ...t, id: `m-${t.id}`, liked: false })).reverse(),
+  tracks: [
+    // Only the first ones are kept in the app: the same on both.
+    ...lib.tracks.slice(0, 12).reverse(),
+    ...lib.tracks.slice(12).reverse(),
+  ].map((t) => ({ ...t, id: `m-${t.id}`, liked: false })),
   playlists: [],
   plays: [],
   history: [],
@@ -171,7 +180,10 @@ const read = (page, store) =>
   );
 const total = (plays) => plays.reduce((sum, p) => sum + p.count, 0);
 
-const phone = await device((lib) => lib);
+const phone = await device(
+  (lib) => lib,
+  "Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0 Mobile Safari/537.36",
+);
 const mac = await device(other);
 if (shots)
   await phone
@@ -236,6 +248,73 @@ await phone.getByText("Senza internet").waitFor();
 unreachable = false;
 await phone.context().setOffline(false);
 await updated(phone);
+
+// A song begun on the phone goes on from there on the computer, and the phone falls silent.
+const sound = (page) =>
+  page.evaluate(() => {
+    const on = [...document.querySelectorAll("audio")].find((a) => !a.paused);
+    return on ? on.currentTime : null;
+  });
+const offer = (page) => page.getByRole("region", { name: "Riprendi la musica" });
+await mac.goto(base);
+await phone.goto(`${base}playlists/p1`);
+await phone
+  .getByRole("button", { name: /^riproduci/i })
+  .first()
+  .click();
+await phone.waitForTimeout(9000);
+await offer(mac).getByText("In ascolto sul telefono").waitFor({ timeout: 20_000 });
+if (shots) await mac.screenshot({ path: `${shots}/riprendi-mac.png` });
+await offer(mac)
+  .getByRole("button", { name: /^riprendi da/i })
+  .click();
+await mac.waitForTimeout(1500);
+assert.ok((await sound(mac)) > 7, `riparte da ${await sound(mac)}`);
+await phone.getByText("La musica continua sul computer").waitFor({ timeout: 20_000 });
+assert.equal(await sound(phone), null);
+const begun = () =>
+  phone.getByRole("region", { name: "Lettore" }).getByText(/\S/).first().innerText();
+const song = await begun();
+
+// And back: paused on the computer, with the phone opened again later.
+await phone.goto("about:blank");
+await mac.getByRole("button", { name: "Pausa" }).first().click();
+await mac.waitForTimeout(1500);
+const row = JSON.parse(rows.get("id-io@esempio.it").get("listening").data);
+assert.equal(row.playing, false);
+await phone.goto(base);
+await offer(phone).getByText("Continua dal computer").waitFor();
+if (shots) await phone.screenshot({ path: `${shots}/riprendi-telefono.png` });
+await offer(phone)
+  .getByRole("button", { name: /^riprendi da/i })
+  .click();
+await phone.waitForTimeout(1000);
+assert.ok(Math.abs((await sound(phone)) - row.position) < 3, "riprende dal punto giusto");
+assert.equal(await begun(), song);
+await phone.getByRole("button", { name: "Pausa" }).first().click();
+
+// Said no once, it is not offered again; a song that is not here is only named.
+await mac.reload();
+await offer(mac).getByRole("button", { name: "Non ora" }).click();
+await mac.reload();
+await mac.waitForTimeout(3000);
+assert.equal(await offer(mac).count(), 0);
+const mine = rows.get("id-io@esempio.it");
+const unknown = {
+  ...JSON.parse(mine.get("listening").data),
+  run: "x",
+  title: "Mai vista",
+  index: 0,
+};
+unknown.songs = [JSON.stringify(["Mai vista", "Nessuno", "", 99, 1])];
+mine.set("listening", {
+  part: "listening",
+  version: Date.now() + 1,
+  data: JSON.stringify(unknown),
+});
+await mac.reload();
+await offer(mac).getByText("Questo brano non è sul computer").waitFor();
+await phone.goto(`${base}settings`);
 
 // Leaving takes nothing away.
 await phone.getByRole("button", { name: "Esci" }).click();
