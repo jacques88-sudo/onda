@@ -880,15 +880,19 @@ async function clock(page, tracks, detach) {
   shot("73-clock-after");
 
   // Made small, as by hand.
-  const box = screen().match(/text="Ascanio"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
+  const ui = screen();
+  const box = ui.match(/text="Ascanio"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);
   if (box) {
     const bottom = Number(box[4]);
     const middle = (Number(box[1]) + Number(box[3])) >> 1;
     sh(`input swipe ${middle} ${bottom - 200} ${middle} ${bottom - 200} 1200`);
     await wait(1500);
     shot("74-clock-held");
-    // The handle is on the edge of the widget, a little below the names.
-    sh(`input swipe ${middle} ${bottom + 34} ${middle} ${bottom - 620} 1500`);
+    // The handle is on the lower edge of the widget, below the keys.
+    const parts = [...ui.matchAll(/package="io\.github[^>]*bounds="\[\d+,\d+\]\[\d+,(\d+)\]"/g)];
+    const edge = Math.max(...parts.map((part) => Number(part[1])));
+    log("edge", edge, "names", bottom);
+    sh(`input swipe ${middle} ${edge} ${middle} ${edge - 654} 1500`);
     await wait(1500);
     sh("input tap 540 1500");
     await wait(2000);
