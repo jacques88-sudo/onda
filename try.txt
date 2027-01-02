@@ -16,7 +16,7 @@ OK   not another file
 OK   says which key
 OK   nothing more to ask
  %CPU    RSS COMM
-  0.0  64736 /Users/runner/work/onda/onda/mac/out/Orologio di Onda.app/Contents/MacOS/OrologioOnda
+  0.0  64960 /Users/runner/work/onda/onda/mac/out/Orologio di Onda.app/Contents/MacOS/OrologioOnda
 corner: , then {318, 444}
 OK   moves with the mouse
 OK   small, its keys come under the mouse
