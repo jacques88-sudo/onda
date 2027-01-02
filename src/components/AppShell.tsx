@@ -20,12 +20,14 @@ import { ClockWindow } from "@/components/ClockWindow";
 import { FolderSync } from "@/components/FolderSync";
 import { ImportButton } from "@/components/ImportButton";
 import { usePhoneIcons } from "@/components/PhoneIcon";
+import { ContinueHere } from "@/components/player/ContinueHere";
 import { NowPlaying, PlayerBar } from "@/components/player/PlayerUI";
 import { usePlayerSheet } from "@/components/player/sheet";
 import { PlayerProvider, usePlayer } from "@/components/player/PlayerProvider";
 import { SettingsIcon } from "@/components/ProfilePhoto";
 import { CoversProvider, useCoverEnrichment, useOnline, useTracks } from "@/hooks/use-library";
 import { useClockWidget } from "@/hooks/use-clock-widget";
+import { useListening } from "@/hooks/use-listening";
 import { useDeskClock } from "@/hooks/use-desk-clock";
 import { useLargeScreen } from "@/hooks/use-media";
 import { useReadyPlaylists, useWornLook } from "@/hooks/use-settings";
@@ -169,6 +171,7 @@ function Frame({ children }: { children: ReactNode }) {
   useWantedInbox();
   usePhoneIcons();
   useClockWidget();
+  const listening = useListening();
   useDeskClock();
   const queryClient = useQueryClient();
   useEffect(() => followAccount(queryClient), [queryClient]);
@@ -234,6 +237,7 @@ function Frame({ children }: { children: ReactNode }) {
         <FolderSync />
         {children}
       </main>
+      <ContinueHere listening={listening} />
       <PlayerBar sheet={sheet} />
       <BottomNav />
       <NowPlaying sheet={sheet} />

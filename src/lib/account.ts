@@ -168,6 +168,14 @@ export async function signOut(): Promise<void> {
   }
 }
 
+/** The database as seen by whoever is in; null without an account or a connection. */
+export async function onlineAccount(): Promise<SupabaseClient | null> {
+  if (view.status !== "in" || !navigator.onLine) return null;
+  const online = await connect();
+  const { data } = await online.auth.getSession();
+  return data.session ? online : null;
+}
+
 /* ---------- the exchange ---------- */
 
 let queries: QueryClient | null = null;

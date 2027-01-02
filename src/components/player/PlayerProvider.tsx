@@ -100,7 +100,8 @@ interface PlayerApi extends Omit<QueueState, "source" | "nonce"> {
   playTracks: (
     tracks: Track[],
     startIndex?: number,
-    options?: { shuffle?: boolean; more?: More },
+    /** `at`: seconds into the first track. */
+    options?: { shuffle?: boolean; more?: More; at?: number },
   ) => void;
   /** Goes on from a track with others of the library close to it. */
   startRadio: (track: Track) => void;
@@ -199,6 +200,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       more.current = options?.more ?? null;
       const shuffle = options?.shuffle ?? stateRef.current.shuffle;
       const start = Math.min(Math.max(startIndex, 0), list.length - 1);
+      pendingSeek.current = options?.at ? { id: list[start]!.id, position: options.at } : null;
       update({
         source: list,
         queue: shuffle ? shuffleKeepingFirst(list, start) : list,
