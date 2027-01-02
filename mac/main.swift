@@ -321,7 +321,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, WKNavigationDe
         // At first under two rows of widgets, in the corner where macOS puts them.
         let corner =
             memory.string(forKey: "corner").map(NSPointFromString)
-            ?? NSPoint(x: screen.minX + 16, y: screen.maxY - 410)
+            ?? NSPoint(x: screen.minX + 18, y: screen.maxY - 424)
         var box = NSRect(x: corner.x, y: corner.y - size.size.height, width: size.size.width, height: size.size.height)
         let room = (NSScreen.screens.first { $0.frame.intersects(box) })?.visibleFrame ?? screen
         box.origin.x = max(room.minX, min(box.minX, room.maxX - box.width))
