@@ -28,6 +28,7 @@ import { SettingsIcon } from "@/components/ProfilePhoto";
 import { CoversProvider, useCoverEnrichment, useOnline, useTracks } from "@/hooks/use-library";
 import { useClockWidget } from "@/hooks/use-clock-widget";
 import { useListening } from "@/hooks/use-listening";
+import { useDeskClock } from "@/hooks/use-desk-clock";
 import { useLargeScreen } from "@/hooks/use-media";
 import { useReadyPlaylists, useWornLook } from "@/hooks/use-settings";
 import { followAccount } from "@/lib/account";
@@ -171,6 +172,7 @@ function Frame({ children }: { children: ReactNode }) {
   usePhoneIcons();
   useClockWidget();
   const listening = useListening();
+  useDeskClock();
   const queryClient = useQueryClient();
   useEffect(() => followAccount(queryClient), [queryClient]);
 

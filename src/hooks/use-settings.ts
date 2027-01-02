@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
-import { getSetting, setSetting } from "@/lib/db";
+import { getSetting, setSetting, timesWritten } from "@/lib/db";
 import { LOOK, normalizeLook, wearLook, type Look } from "@/lib/look";
 import type { Track } from "@/lib/music";
 import { LOVED_ARTISTS, normalizeLoved, toggleLoved } from "@/lib/loved-artists";
@@ -30,7 +30,14 @@ export function useSetting(key: string): [unknown, (value: unknown) => Promise<v
   const queryClient = useQueryClient();
   const { data } = useQuery({
     queryKey: ["settings", key],
-    queryFn: async () => (await getSetting(key)) ?? null,
+    queryFn: async () => {
+      // A choice saved during the reading would be hidden by what was there before it.
+      for (;;) {
+        const writes = timesWritten(key);
+        const value = (await getSetting(key)) ?? null;
+        if (timesWritten(key) === writes) return value;
+      }
+    },
     staleTime: Infinity,
     gcTime: Infinity,
     networkMode: "always",

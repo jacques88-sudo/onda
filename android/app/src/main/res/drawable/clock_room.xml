@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nothing to see: the size that the hands are measured against, as large as clock_dial. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <size android:width="1080px" android:height="1080px" />
+    <solid android:color="#00000000" />
+</shape>

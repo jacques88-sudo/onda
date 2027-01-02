@@ -11,8 +11,10 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.RadialGradient;
 import android.graphics.Shader;
 import android.os.Build;
 import android.os.Handler;
@@ -40,15 +42,19 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * A record with the hands of a clock. In its middle, the cover of the song that says what time it
+ * The clock of Onda on the home screen, drawn as in ClockFace. In the middle of the record, the cover of the song that says what time it
  * is, or of the next one that will; while Onda plays, that of the song being heard. The hands are
  * moved by the phone; Onda only changes the cover.
  */
 public final class ClockWidget extends AppWidgetProvider {
     private static final String TURN = "io.github.jacques88sudo.onda.CLOCK";
-    /** The label of the record, as wide as the hole of clock_dial within its picture. */
-    private static final int SIDE = 600;
-    private static final float LABEL = 0.656f;
+    /** The picture over clock_dial, and in parts of its side: the record, and its label. */
+    private static final int SIDE = 800;
+    private static final float RECORD = 1040f / 1080;
+    private static final float LABEL = 0.58f * RECORD;
+    /** Without a cover. */
+    private static final int PLAIN = 0xff46506b;
+    private static final int DARK = 0xff17131b;
     /** The site sends the songs, and the covers that are missing. */
     private static final Object FILES = new Object();
 
@@ -230,7 +236,7 @@ public final class ClockWidget extends AppWidgetProvider {
         if (manager == null || manager.getAppWidgetIds(own).length == 0) return;
         List<Song> songs = songs(context);
         Turn turn = turn(songs);
-        manager.updateAppWidget(own, views(context, turn));
+        manager.updateAppWidget(own, views(context, turn, songs));
         if (turn == null) return;
         AlarmManager alarms = context.getSystemService(AlarmManager.class);
         // Never wakes the phone up: with the screen off nobody is looking, and it is done after.
@@ -241,43 +247,47 @@ public final class ClockWidget extends AppWidgetProvider {
         }
     }
 
-    private static RemoteViews views(Context context, Turn turn) {
+    private static RemoteViews views(Context context, Turn turn, List<Song> songs) {
         Playback heard = heard();
-        Bitmap picture = null;
-        if (heard != null) picture = heard.artwork;
-        else if (turn != null) picture = cover(context, turn.song.cover);
-        Bitmap label = picture == null ? null : label(picture);
-        RemoteViews whole = fill(context, heard, turn, label, true);
+        Bitmap cover = null;
+        if (heard != null) cover = heard.artwork;
+        else if (turn != null) cover = cover(context, turn.song.cover);
+        Bitmap label = label(cover, songs);
+        RemoteViews whole = whole(context, heard, turn);
+        whole.setImageViewBitmap(R.id.cover, label);
+        whole.setOnClickPendingIntent(android.R.id.background, PlaybackService.open(context));
+        // Before Android 12 a picture would hide the round corners, and there is only one size.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return whole;
+        whole.setImageViewBitmap(R.id.ground, ground(cover == null ? PLAIN : color(cover)));
+        RemoteViews small = new RemoteViews(context.getPackageName(), R.layout.widget_clock_small);
+        small.setImageViewBitmap(R.id.cover, label);
+        small.setOnClickPendingIntent(android.R.id.background, PlaybackService.open(context));
         // Two rows of icons high, or less, it is only the record.
-        return new RemoteViews(
-                Map.of(
-                        new SizeF(40, 40), fill(context, heard, turn, label, false),
-                        new SizeF(140, 250), whole));
+        return new RemoteViews(Map.of(new SizeF(40, 40), small, new SizeF(140, 250), whole));
     }
 
-    private static RemoteViews fill(
-            Context context, Playback heard, Turn turn, Bitmap label, boolean names) {
+    private static RemoteViews whole(Context context, Playback heard, Turn turn) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_clock);
-        if (label != null) views.setImageViewBitmap(R.id.cover, label);
-        else views.setImageViewResource(R.id.cover, R.drawable.clock_label);
-        views.setViewVisibility(R.id.names, names ? View.VISIBLE : View.GONE);
+        String about = "";
+        String title = context.getString(R.string.clock_title);
+        String artist = context.getString(R.string.clock_empty);
         if (heard != null) {
-            views.setTextViewText(R.id.title, heard.title);
-            views.setTextViewText(R.id.artist, heard.artist);
-        } else if (turn == null) {
-            views.setTextViewText(R.id.title, context.getString(R.string.clock_title));
-            views.setTextViewText(R.id.artist, context.getString(R.string.clock_empty));
-        } else {
+            about = context.getString(R.string.clock_heard);
+            title = heard.title;
+            artist = heard.artist;
+        } else if (turn != null) {
             Song song = turn.song;
-            views.setTextViewText(R.id.title, song.title);
-            views.setTextViewText(
-                    R.id.artist,
-                    (turn.now ? "“" + song.words + "”" : "alle " + hour(song.minute))
-                            + ", "
-                            + song.artist);
+            about =
+                    turn.now
+                            ? "“" + song.words + "”"
+                            : context.getString(R.string.clock_next, hour(song.minute));
+            title = song.title;
+            artist = song.artist;
         }
-        views.setOnClickPendingIntent(android.R.id.background, PlaybackService.open(context));
+        views.setTextViewText(R.id.about, about);
+        views.setViewVisibility(R.id.about, about.isEmpty() ? View.GONE : View.VISIBLE);
+        views.setTextViewText(R.id.title, title);
+        views.setTextViewText(R.id.artist, artist);
         return views;
     }
 
@@ -291,22 +301,86 @@ public final class ClockWidget extends AppWidgetProvider {
         }
     }
 
-    /** The cover cut round, with the room of the record around it. */
-    private static Bitmap label(Bitmap picture) {
-        float across = SIDE * LABEL;
-        int side = Math.min(picture.getWidth(), picture.getHeight());
-        Matrix place = new Matrix();
-        place.setTranslate((side - picture.getWidth()) / 2f, (side - picture.getHeight()) / 2f);
-        place.postScale(across / side, across / side);
-        place.postTranslate((SIDE - across) / 2, (SIDE - across) / 2);
-        BitmapShader shader =
-                new BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-        shader.setLocalMatrix(place);
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        paint.setShader(shader);
+    /** The cover cut round in the middle, and a dot at each time that a song says. */
+    private static Bitmap label(Bitmap cover, List<Song> songs) {
         Bitmap out = Bitmap.createBitmap(SIDE, SIDE, Bitmap.Config.ARGB_8888);
-        new Canvas(out).drawCircle(SIDE / 2f, SIDE / 2f, across / 2, paint);
+        Canvas canvas = new Canvas(out);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        float middle = SIDE / 2f;
+        float across = SIDE * LABEL;
+        paint.setColor(0xff0b0a0d);
+        canvas.drawCircle(middle, middle, across / 2 + SIDE * 0.005f, paint);
+        paint.setColor(PLAIN);
+        if (cover != null) {
+            int side = Math.min(cover.getWidth(), cover.getHeight());
+            Matrix place = new Matrix();
+            place.setTranslate((side - cover.getWidth()) / 2f, (side - cover.getHeight()) / 2f);
+            place.postScale(across / side, across / side);
+            place.postTranslate((SIDE - across) / 2, (SIDE - across) / 2);
+            BitmapShader shader =
+                    new BitmapShader(cover, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            shader.setLocalMatrix(place);
+            paint.setShader(shader);
+        }
+        canvas.drawCircle(middle, middle, across / 2, paint);
+        paint.setShader(null);
+        paint.setColor(0xffff8a3c);
+        Set<Integer> minutes = new HashSet<>();
+        for (Song song : songs) minutes.add(song.minute % 720);
+        // As in Dial, whose record is 400 wide.
+        float unit = SIDE * RECORD / 400;
+        for (int minute : minutes) {
+            double angle = Math.toRadians(minute / 2.0);
+            float far = 165.5f * unit;
+            canvas.drawCircle(
+                    middle + far * (float) Math.sin(angle),
+                    middle - far * (float) Math.cos(angle),
+                    3.4f * unit,
+                    paint);
+        }
         return out;
+    }
+
+    /** The colour of a cover: the vivid parts count more than the grey ones. */
+    private static int color(Bitmap cover) {
+        Bitmap few = Bitmap.createScaledBitmap(cover, 16, 16, true);
+        int[] dots = new int[256];
+        few.getPixels(dots, 0, 16, 0, 0, 16, 16);
+        float[] hsv = new float[3];
+        float red = 0;
+        float green = 0;
+        float blue = 0;
+        float all = 0;
+        for (int dot : dots) {
+            Color.colorToHSV(dot, hsv);
+            float weight = 0.02f + hsv[1] * hsv[1] * hsv[2];
+            red += Color.red(dot) * weight;
+            green += Color.green(dot) * weight;
+            blue += Color.blue(dot) * weight;
+            all += weight;
+        }
+        Color.RGBToHSV((int) (red / all), (int) (green / all), (int) (blue / all), hsv);
+        // Neither so light that the white names are lost on it, nor so dark that it says nothing.
+        hsv[2] = Math.max(0.35f, Math.min(0.62f, hsv[2]));
+        return Color.HSVToColor(hsv);
+    }
+
+    /** The colour around the record, fading away from it; the home screen stretches it. */
+    private static Bitmap ground(int color) {
+        Bitmap out = Bitmap.createBitmap(200, 240, Bitmap.Config.ARGB_8888);
+        Paint paint = new Paint(Paint.DITHER_FLAG);
+        paint.setShader(
+                new RadialGradient(
+                        100, 100, 175, blend(color, 0.8f), blend(color, 0.3f), Shader.TileMode.CLAMP));
+        new Canvas(out).drawPaint(paint);
+        return out;
+    }
+
+    private static int blend(int color, float much) {
+        return Color.rgb(
+                Math.round(Color.red(color) * much + Color.red(DARK) * (1 - much)),
+                Math.round(Color.green(color) * much + Color.green(DARK) * (1 - much)),
+                Math.round(Color.blue(color) * much + Color.blue(DARK) * (1 - much)));
     }
 
     /** Asks the phone to put it on the home screen; the listener only has to say yes. */

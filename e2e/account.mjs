@@ -81,6 +81,8 @@ async function answer(route) {
   if (url.pathname === "/auth/v1/logout") return reply(204);
   if (url.pathname === "/rest/v1/shared_parts") {
     const token = request.headers()["authorization"].split(".")[1];
+    // Asked just while leaving the account: only the public key is there.
+    if (!token) return reply(401, { code: "42501", message: "permission denied" });
     const { sub } = JSON.parse(Buffer.from(token, "base64url").toString());
     const mine = rows.get(sub) ?? new Map();
     rows.set(sub, mine);

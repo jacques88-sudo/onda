@@ -5,6 +5,7 @@ import { Dial, Hand } from "@/components/ClockFace";
 import { Cover } from "@/components/Cover";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import { useTracks } from "@/hooks/use-library";
+import { useSteady } from "@/hooks/use-steady";
 import { clockSongs, nextSong, songAt, timeLabel } from "@/lib/clock";
 import { clockWindow, onClockWindow } from "@/lib/clock-window";
 import { albumOf, artistOf } from "@/lib/music";
@@ -16,20 +17,6 @@ import { albumOf, artistOf } from "@/lib/music";
 export function ClockWindow() {
   const shown = useSyncExternalStore(onClockWindow, clockWindow);
   return shown && createPortal(<Record home={shown} />, shown.document.body);
-}
-
-/** Between two songs the music stops for a moment: not enough to go back to the clock. */
-function useSteady(playing: boolean): boolean {
-  const [steady, setSteady] = useState(playing);
-  useEffect(() => {
-    if (playing) {
-      setSteady(true);
-      return;
-    }
-    const timer = setTimeout(() => setSteady(false), 1500);
-    return () => clearTimeout(timer);
-  }, [playing]);
-  return steady;
 }
 
 function Record({ home }: { home: Window }) {
