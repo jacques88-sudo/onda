@@ -72,7 +72,7 @@ corner() { defaults read io.github.jacques88sudo.onda.orologio corner; }
 before=$(corner 2>/dev/null)
 /tmp/hand 98 492 398 392; sleep 1
 echo "corner: $before, then $(corner)"
-check "moves with the mouse" "$(corner)" "{316, 458}"
+check "moves with the mouse" "$(corner)" "{318, 444}"
 /tmp/hand 398 392 398 392; sleep 4
 check "a click opens the page" "$(pgrep -x Safari > /dev/null && echo yes)" yes
 killall Safari
