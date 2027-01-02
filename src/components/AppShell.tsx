@@ -26,6 +26,7 @@ import { PlayerProvider, usePlayer } from "@/components/player/PlayerProvider";
 import { SettingsIcon } from "@/components/ProfilePhoto";
 import { CoversProvider, useCoverEnrichment, useOnline, useTracks } from "@/hooks/use-library";
 import { useClockWidget } from "@/hooks/use-clock-widget";
+import { useDeskClock } from "@/hooks/use-desk-clock";
 import { useLargeScreen } from "@/hooks/use-media";
 import { useReadyPlaylists, useWornLook } from "@/hooks/use-settings";
 import { followAccount } from "@/lib/account";
@@ -168,6 +169,7 @@ function Frame({ children }: { children: ReactNode }) {
   useWantedInbox();
   usePhoneIcons();
   useClockWidget();
+  useDeskClock();
   const queryClient = useQueryClient();
   useEffect(() => followAccount(queryClient), [queryClient]);
 

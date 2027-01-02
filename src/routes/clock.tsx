@@ -19,6 +19,7 @@ import { useCoverColor } from "@/hooks/use-cover-color";
 import { useTracks } from "@/hooks/use-library";
 import { useSetting } from "@/hooks/use-settings";
 import { CLOCK_KEY, clockSongs, nextSong, normalizeClock, timeLabel, waitLabel } from "@/lib/clock";
+import { canHaveDeskClock, joinDeskClock } from "@/lib/desk-clock";
 import { getTrackFile } from "@/lib/folder";
 import { artistOf } from "@/lib/music";
 import { cn } from "@/lib/utils";
@@ -176,6 +177,24 @@ function ClockPage() {
                   }
                 >
                   {floating ? "Chiudi la finestrella" : "Finestrella"}
+                </Button>
+              )}
+              {canHaveDeskClock() && (
+                <Button
+                  variant="secondary"
+                  className="h-11 rounded-full px-5"
+                  onClick={() =>
+                    void joinDeskClock().then(
+                      () => toast.success("L'orologio sulla scrivania è collegato a Onda."),
+                      () =>
+                        toast.error("Non trovo l'orologio sulla scrivania.", {
+                          description:
+                            "Apri l'app Orologio di Onda e, se il browser chiede il permesso, premi Consenti.",
+                        }),
+                    )
+                  }
+                >
+                  Sulla scrivania
                 </Button>
               )}
             </div>

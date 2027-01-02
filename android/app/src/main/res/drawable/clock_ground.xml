@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Under the colours of the cover: gives them its corners. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#17131b" />
+    <corners android:radius="28dp" />
+</shape>
