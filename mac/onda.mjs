@@ -89,9 +89,43 @@ await page.getByRole("link", { name: "Tutti i brani" }).click();
 await page.locator("main li button").filter({ hasText: /\S/ }).first().click();
 await page.waitForTimeout(2500);
 picture("9-playing.png");
-await page.getByRole("button", { name: "Pausa" }).first().click();
+// The keys of the clock, pressed by the hand that try.sh made, where it left the clock.
+if (process.platform === "darwin") {
+  const press = (x) => execFileSync("/tmp/hand", [x, 666, x, 666].map(String));
+  const sounds = (wanted) =>
+    page.waitForFunction(
+      (on) => [...document.querySelectorAll("audio")].some((audio) => !audio.paused) === on,
+      wanted,
+      { timeout: 8000 },
+    );
+  const title = () => page.evaluate(() => navigator.mediaSession.metadata?.title);
+  const hide =
+    'tell application "System Events" to set visible of (every process whose name is "Google Chrome" or name is "TextEdit") to false';
+  execFileSync("osascript", ["-e", hide]);
+  await page.waitForTimeout(1500);
+  await sounds(true);
+  press(462);
+  await sounds(false);
+  console.log("OK the clock pauses Onda");
+  await page.waitForTimeout(3000);
+  picture("10-paused.png");
+  press(462);
+  await sounds(true);
+  console.log("OK and lets it go on");
+  const before = await title();
+  press(574);
+  await page.waitForFunction((old) => navigator.mediaSession.metadata?.title !== old, before, {
+    timeout: 8000,
+  });
+  console.log("OK and goes to the next", before, await title());
+  await page.waitForTimeout(3000);
+  picture("11-next.png");
+  press(518);
+  await sounds(false);
+  console.log("OK and stops it");
+} else await page.getByRole("button", { name: "Pausa" }).first().click();
 await page.waitForTimeout(3500);
-picture("10-paused.png");
+picture("12-stopped.png");
 await browser.close();
 await server.close();
 process.exit(0);

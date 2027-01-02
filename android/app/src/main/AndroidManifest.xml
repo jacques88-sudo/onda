@@ -13,6 +13,10 @@
     <!-- Asked only in Impostazioni: to notice the car coming back while Onda is closed. -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
+    <!-- Asked only in Impostazioni: the clock over the locked screen comes as an alarm does. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+
     <!-- The clock on the home screen changes its cover at the minute a song says. -->
     <uses-permission
         android:name="android.permission.USE_EXACT_ALARM"
@@ -47,6 +51,15 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".LockClock"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|fontScale"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/Lock" />
 
         <service
             android:name=".PlaybackService"

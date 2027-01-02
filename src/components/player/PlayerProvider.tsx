@@ -106,6 +106,8 @@ interface PlayerApi extends Omit<QueueState, "source" | "nonce"> {
   /** Goes on from a track with others of the library close to it. */
   startRadio: (track: Track) => void;
   toggle: () => void;
+  /** Silent, and back to the start of the track. */
+  stop: () => void;
   next: () => void;
   /** Back to the start of the track, or to the one before; `always` goes to the one before. */
   prev: (always?: boolean) => void;
@@ -335,17 +337,21 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   );
   const jumpTo = useCallback((index: number) => goTo(index), [goTo]);
 
+  const stop = useCallback(() => {
+    decksRef.current?.pause();
+    decksRef.current?.seek(0);
+    setPlaying(false);
+  }, []);
+
   const next = useCallback(() => {
     const s = stateRef.current;
     const target = nextIndex(s.index, s.queue.length, s.repeat === "one" ? "all" : s.repeat);
     if (target === null) {
-      decksRef.current?.pause();
-      decksRef.current?.seek(0);
-      setPlaying(false);
+      stop();
       return;
     }
     goTo(target);
-  }, [goTo]);
+  }, [goTo, stop]);
 
   const prev = useCallback(
     (always = false) => {
@@ -961,6 +967,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       playTracks,
       startRadio,
       toggle,
+      stop,
       next,
       prev,
       seek,
@@ -984,6 +991,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       playTracks,
       startRadio,
       toggle,
+      stop,
       next,
       prev,
       seek,

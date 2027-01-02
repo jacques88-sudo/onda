@@ -28,6 +28,11 @@
 .ck-now h1 { font: 700 clamp(38px, 4.2vw, 76px)/1 var(--font-display); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; text-wrap: balance; }
 .ck-now p { margin-top: 12px; color: color-mix(in oklab, var(--foreground) 82%, transparent); font-size: 18px; }
 .ck-now b { color: var(--foreground); font-weight: 600; }
+.ck-keys { display: flex; align-items: center; gap: 4px; margin-bottom: 16px; padding: 8px 8px 8px 16px; border-radius: 18px; background: color-mix(in oklab, var(--foreground) 9%, transparent); }
+.ck-keys > p { flex: 1; min-width: 0; margin-right: 6px; }
+.ck-keys > p > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-keys span { font-size: 14px; }
+.ck-keys button { flex: none; width: 44px; height: 44px; border-radius: 50%; }
 .ck-side h2 { padding: 14px 0 6px; border-top: 1px solid color-mix(in oklab, var(--foreground) 15%, transparent); font: 700 18px/1.3 var(--font-display); }
 .ck-list { flex: 1; min-height: 0; margin-inline: -10px; padding-bottom: 18px; overflow-y: auto; mask: linear-gradient(black calc(100% - 22px), transparent); scrollbar-width: thin; }
 .ck-list button { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 58px; padding: 6px 10px; border-radius: 12px; text-align: left; }

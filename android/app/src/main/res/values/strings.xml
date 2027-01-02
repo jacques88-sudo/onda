@@ -6,7 +6,10 @@
     <string name="clock_name">Orologio di Onda</string>
     <string name="clock_title">Orologio musicale</string>
     <string name="clock_heard">In ascolto</string>
+    <string name="clock_paused">In pausa</string>
     <string name="clock_next">Prossima, alle %1$s</string>
+    <string name="lock_name">Orologio sul telefono bloccato</string>
+    <string name="lock_open">Scorri in su per sbloccare</string>
     <string name="clock_empty">Apri Onda per riempirlo</string>
     <string name="clock_about">L’ora su un disco, con la copertina della canzone che la nomina</string>
 </resources>

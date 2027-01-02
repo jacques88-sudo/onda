@@ -99,6 +99,9 @@ final class Store {
 final class Server {
     private let store: Store
     private var listener: NWListener?
+    /// The pages of Onda that wait to be told which key was pressed.
+    private var waiting: [NWConnection] = []
+    private var early: (order: String, until: Date)?
     private static let limit = 3_000_000
 
     init(_ store: Store) { self.store = store }
@@ -129,11 +132,50 @@ final class Server {
             guard let self else { return line.cancel() }
             let all = before + (data ?? Data())
             if let (status, body, origin) = self.answer(all) {
+                if status.isEmpty { return self.hold(line) }
                 return self.say(line, status, body, origin)
             }
             if done || error != nil || all.count > Self.limit { return line.cancel() }
             self.read(line, all)
         }
+    }
+
+    /// Left without an answer until a key is pressed, or for a while: the page then asks again.
+    private func hold(_ line: NWConnection) {
+        if let early, early.until > Date() {
+            self.early = nil
+            return give(line, early.order)
+        }
+        waiting.append(line)
+        line.receive(minimumIncompleteLength: 1, maximumLength: 1) { [weak self] _, _, _, _ in
+            // Nothing more is said on this line: the page has gone.
+            if self?.drop(line) == true { line.cancel() }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 25) { [weak self] in
+            if self?.drop(line) == true { self?.give(line, nil) }
+        }
+    }
+
+    private func drop(_ line: NWConnection) -> Bool {
+        guard let at = waiting.firstIndex(where: { $0 === line }) else { return false }
+        waiting.remove(at: at)
+        return true
+    }
+
+    private func give(_ line: NWConnection, _ order: String?) {
+        say(line, "200 OK", Data(order.map { "{\"order\":\"\($0)\"}" }?.utf8 ?? "{}".utf8), true)
+    }
+
+    /// False when no page of Onda is open.
+    func order(_ key: String) -> Bool {
+        guard let line = waiting.popLast() else { return false }
+        give(line, key)
+        return true
+    }
+
+    /// For the page that is about to open.
+    func order(_ key: String, within seconds: Double) {
+        early = (key, Date() + seconds)
     }
 
     /// Nothing until the whole request has arrived.
@@ -158,6 +200,7 @@ final class Server {
         if first[0] == "GET", first[1] == "/hello" {
             return ("200 OK", Data("{\"version\":\"\(version)\"}".utf8), true)
         }
+        if first[0] == "GET", first[1] == "/order" { return ("", Data(), true) }
         if first[0] == "POST", first[1] == "/news" {
             guard let news = try? JSONSerialization.jsonObject(with: body) as? [String: Any] else {
                 return ("400 Bad Request", Data(), true)
@@ -223,7 +266,9 @@ final class Files: NSObject, WKURLSchemeHandler {
 
 /// Over the page: a drag moves the clock, a click opens Onda, the other button opens the menu.
 final class Glass: NSView {
-    var clicked: () -> Void = {}
+    var clicked: (NSPoint) -> Void = { _ in }
+    /// Where the pointer is, if over the clock.
+    var pointed: (NSPoint?) -> Void = { _ in }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     private var from: (mouse: NSPoint, window: NSPoint)?
     private var dragged = false
@@ -241,18 +286,35 @@ final class Glass: NSView {
         if dragged { window.setFrameOrigin(NSPoint(x: from.window.x + by.x, y: from.window.y + by.y)) }
     }
     override func mouseUp(with event: NSEvent) {
-        if !dragged { clicked() }
+        if !dragged { clicked(place(event)) }
     }
+
+    /// As the page counts: from the top.
+    private func place(_ event: NSEvent) -> NSPoint {
+        let point = convert(event.locationInWindow, from: nil)
+        return NSPoint(x: point.x, y: bounds.height - point.y)
+    }
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        let what: NSTrackingArea.Options = [.mouseEnteredAndExited, .mouseMoved, .activeAlways]
+        addTrackingArea(NSTrackingArea(rect: bounds, options: what, owner: self))
+    }
+    override func mouseEntered(with event: NSEvent) { pointed(place(event)) }
+    override func mouseMoved(with event: NSEvent) { pointed(place(event)) }
+    override func mouseExited(with event: NSEvent) { pointed(nil) }
 }
 
 enum Size: String, CaseIterable {
     case small, large
     var name: String { self == .small ? "Piccolo, solo il disco" : "Grande, con il brano" }
     /// As wide as the widgets of macOS: one square, and two of them with the space between.
-    var size: NSSize { self == .small ? NSSize(width: 164, height: 164) : NSSize(width: 344, height: 404) }
+    var size: NSSize { self == .small ? NSSize(width: 164, height: 164) : NSSize(width: 344, height: 456) }
 }
 
-final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, WKNavigationDelegate {
+final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, WKNavigationDelegate,
+    WKScriptMessageHandler
+{
     private let store = Store()
     private lazy var server = Server(store)
     private var window: NSWindow!
@@ -276,13 +338,25 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, WKNavigationDe
 
         let how = WKWebViewConfiguration()
         how.setURLSchemeHandler(Files(store), forURLScheme: "onda")
+        how.userContentController.add(self, name: "key")
         page = WKWebView(frame: NSRect(origin: .zero, size: size.size), configuration: how)
         page.setValue(false, forKey: "drawsBackground")
         page.autoresizingMask = [.width, .height]
         page.navigationDelegate = self
         let glass = Glass(frame: page.frame)
         glass.autoresizingMask = [.width, .height]
-        glass.clicked = { [weak self] in self?.openOnda() }
+        glass.clicked = { [weak self] at in
+            self?.page.callAsyncJavaScript(
+                "return window.press(x, y)", arguments: ["x": at.x, "y": at.y], in: nil, in: .page
+            ) { answer in
+                // Anywhere but on a key.
+                if (try? answer.get()) as? Bool != true { self?.openOnda() }
+            }
+        }
+        glass.pointed = { [weak self] at in
+            self?.page.callAsyncJavaScript(
+                "window.point(x, y)", arguments: ["x": at?.x ?? -1, "y": at?.y ?? -1], in: nil, in: .page)
+        }
         glass.menu = NSMenu()
         glass.menu?.delegate = self
         let both = NSView(frame: page.frame)
@@ -304,6 +378,13 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, WKNavigationDe
             memory.set(true, forKey: "met")
             try? SMAppService.mainApp.register()
         }
+    }
+
+    /// A key of the clock.
+    func userContentController(_ all: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let key = message.body as? String, !server.order(key) else { return }
+        if key == "play" { server.order(key, within: 60) }
+        openOnda()
     }
 
     private func load() { page.load(URLRequest(url: URL(string: "onda://clock/clock.html")!)) }

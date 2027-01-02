@@ -13,22 +13,32 @@
     /* Not of the body: it would fill the corners of the window too. */
     body::before { content: ""; position: fixed; inset: 0; z-index: -1; border-radius: 24px;
       background: radial-gradient(95% 75% at 50% 42%, color-mix(in srgb, var(--c) 80%, var(--dark)), color-mix(in srgb, var(--c) 30%, var(--dark))); }
-    .clock { position: relative; flex: none; width: min(100%, 100vh - 96px); aspect-ratio: 1; container-type: inline-size; }
+    .clock { position: relative; flex: none; width: min(100%, 100vh - 148px); aspect-ratio: 1; container-type: inline-size; }
     .wax { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from -14deg, #fff0 0, #ffffff38 24deg, #fff0 54deg 172deg, #ffffff2b 204deg, #fff0 234deg), repeating-radial-gradient(closest-side, #1d1a21 0 0.42%, var(--wax) 0.5% 0.9%); box-shadow: inset 0 0 0 1px #ffffff1f, 0 4px 14px #0007; }
     .label { position: absolute; inset: 21%; border-radius: 50%; background: var(--c) center / cover; box-shadow: 0 0 0 0.5cqw #0b0a0d; }
-    svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; }
+    #face { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; }
     text { fill: var(--cream); font: 600 23px B; text-anchor: middle; dominant-baseline: central; }
-    .names { width: 100%; margin-top: auto; }
+    .names { width: 100%; margin-block: auto; }
     .names > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #about, #artist { color: #ffffffe6; font-size: 13px; }
     #title { font: 700 20px/1.25 B; }
-    /* Small, it is only the record. */
+    .keys { display: flex; flex: none; gap: 12px; }
+    .keys button { width: 44px; height: 44px; padding: 10px; border: 0; border-radius: 50%; background: none; color: #fff; }
+    .keys svg { display: block; fill: currentColor; }
+    .keys [data-hot] { background: #ffffff26; }
+    .keys [data-key="play"], .keys [data-key="pause"] { background: var(--cream); color: var(--dark); }
+    .keys [data-hot][data-key="play"], .keys [data-hot][data-key="pause"] { background: #fff; }
+    .keys [hidden] { display: none; }
+    /* Small, it is only the record, and the keys come when the pointer is over it. */
     @media (max-height: 260px) {
       body { padding: 3px; }
       body::before { display: none; }
       .clock { width: 100%; }
       .wax { box-shadow: inset 0 0 0 1px #ffffff1f; }
       .names { display: none; }
+      .keys { position: absolute; inset: 3px; align-items: center; justify-content: center; gap: 0; border-radius: 50%; background: #0009; opacity: 0; transition: opacity 0.15s; }
+      .keys button { width: 36px; height: 36px; padding: 7px; }
+      .over .keys { opacity: 1; }
     }
   </style>
   <body>
@@ -46,6 +56,12 @@
       </svg>
     </div>
     <div class="names"><p id="about"></p><p id="title"></p><p id="artist"></p></div>
+    <div class="keys" id="keys">
+      <button data-key="previous" aria-label="Precedente"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM18 6v12l-8.5-6z" /></svg></button>
+      <button data-key="play" aria-label="Riproduci"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg></button>
+      <button data-key="stop" aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z" /></svg></button>
+      <button data-key="next" aria-label="Successivo"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" /></svg></button>
+    </div>
     <script>
       const $ = (id) => document.getElementById(id);
       let marks = "";
@@ -75,7 +91,7 @@
       const label = (minute) => `${Math.floor(minute / 60)}:${String(minute % 60).padStart(2, "0")}`;
 
       function what(now) {
-        if (heard) return ["In ascolto", heard.title, heard.artist, heard.cover];
+        if (heard) return [heard.paused ? "In pausa" : "In ascolto", heard.title, heard.artist, heard.cover];
         const sung = at(now);
         const song = sung ?? next(now);
         if (!song) return ["", "Orologio musicale", "Apri Onda per riempirlo", ""];
@@ -133,6 +149,40 @@
         void dress(cover);
       }
 
+      const PICTURES = { play: "M8 5v14l11-7z", pause: "M6 19h4V5H6v14zM14 5v14h4V5h-4z" };
+      function keys() {
+        const main = $("keys").children[1];
+        const key = heard && !heard.paused ? "pause" : "play";
+        main.dataset.key = key;
+        main.ariaLabel = key === "pause" ? "Pausa" : "Riproduci";
+        main.querySelector("path").setAttribute("d", PICTURES[key]);
+        $("keys").children[2].hidden = !heard;
+      }
+      $("keys").onclick = ({ target }) => {
+        const key = target.closest("button")?.dataset.key;
+        if (!key) return;
+        window.webkit?.messageHandlers.key.postMessage(key);
+        // Shown at once: Onda says the same a moment later.
+        if (!heard) return;
+        if (key === "stop") heard = null;
+        else heard = { ...heard, paused: key === "pause" };
+        keys();
+        draw();
+      };
+
+      // The app holds the mouse, and says here where it is.
+      const keyAt = (x, y) => document.elementFromPoint(x, y)?.closest("button");
+      window.press = (x, y) => {
+        const key = keyAt(x, y);
+        key?.click();
+        return Boolean(key);
+      };
+      window.point = (x, y) => {
+        document.body.classList.toggle("over", x >= 0);
+        const key = x < 0 ? null : keyAt(x, y);
+        for (const one of $("keys").children) one.toggleAttribute("data-hot", one === key);
+      };
+
       // Called by the app with what Onda said.
       window.show = (state) => {
         songs = state.songs ?? [];
@@ -142,6 +192,7 @@
           .join("");
         // A cover may have arrived for the same song.
         shown = "";
+        keys();
         draw();
       };
       function tick() {

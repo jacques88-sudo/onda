@@ -6,8 +6,10 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
 import android.graphics.drawable.Icon;
 import android.media.session.MediaController;
@@ -32,6 +34,13 @@ public final class PlaybackService extends Service {
 
     static PlaybackService running;
     private PowerManager.WakeLock awake;
+    private final BroadcastReceiver screen =
+            new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    LockClock.screenOn(context);
+                }
+            };
 
     static PendingIntent open(Context context) {
         Intent intent =
@@ -73,6 +82,7 @@ public final class PlaybackService extends Service {
                 getSystemService(PowerManager.class)
                         .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "onda:music");
         awake.setReferenceCounted(false);
+        registerReceiver(screen, new IntentFilter(Intent.ACTION_SCREEN_ON));
         running = this;
     }
 
@@ -101,11 +111,17 @@ public final class PlaybackService extends Service {
                     playback.session.getController().getTransportControls();
             switch (press) {
                 case "toggle" -> {
+                    ClockWidget.pressed();
                     if (playback.playing) keys.pause();
                     else keys.play();
                 }
                 case "play" -> keys.play();
                 case "pause" -> keys.pause();
+                case "stop" -> {
+                    keys.pause();
+                    keys.seekTo(0);
+                    ClockWidget.stop(this);
+                }
                 case "next" -> keys.skipToNext();
                 default -> keys.skipToPrevious();
             }
@@ -180,6 +196,7 @@ public final class PlaybackService extends Service {
     @Override
     public void onDestroy() {
         running = null;
+        unregisterReceiver(screen);
         if (awake.isHeld()) awake.release();
         super.onDestroy();
     }

@@ -40,9 +40,12 @@ export interface DeskSong {
   artist: string;
   cover: string;
 }
+export interface DeskHeard extends DeskSong {
+  paused: boolean;
+}
 export interface DeskNews {
   songs?: readonly (DeskSong & { minute: number; words: string })[];
-  heard: DeskSong | null;
+  heard: DeskHeard | null;
 }
 
 /** Tells the clock, and gives it the covers that it has not got yet. */
@@ -55,6 +58,26 @@ export async function tellDeskClock(
   for (const cover of lacks) {
     const body = await picture(cover).catch(() => null);
     if (body) await ask(`/cover/${cover}`, { method: "POST", body });
+  }
+}
+
+/** The keys of the clock. */
+export type DeskOrder = "play" | "pause" | "stop" | "next" | "previous";
+
+/** Obeys the keys of the clock: the answer comes when one is pressed, or empty after a while. */
+export async function obeyDeskClock(
+  obey: (order: DeskOrder) => void,
+  signal: AbortSignal,
+  retry = 15_000,
+): Promise<void> {
+  while (!signal.aborted) {
+    try {
+      const { order } = (await (await ask("/order", { signal })).json()) as { order?: DeskOrder };
+      if (order && !signal.aborted) obey(order);
+    } catch {
+      // The clock is closed, or too old to have keys.
+      if (!signal.aborted) await new Promise((done) => setTimeout(done, retry));
+    }
   }
 }
 

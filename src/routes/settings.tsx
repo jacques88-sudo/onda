@@ -4,6 +4,9 @@ import {
   appVersion,
   askForCar,
   hasClockWidget,
+  hasLockClock,
+  lockClock,
+  setLockClock,
   hasWidget,
   isNative,
   meetsCar,
@@ -496,6 +499,36 @@ function ClockWidgetCard() {
   );
 }
 
+function LockClockCard() {
+  const [on, setOn] = useState(lockClock);
+  useEffect(() => {
+    // The permission is given in a window of Android, which does not tell when it closes.
+    const timer = setInterval(() => setOn(lockClock()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  if (!hasLockClock) return null;
+  return (
+    <Card
+      title="Orologio sul telefono bloccato"
+      text="Mentre suona la musica, quando accendi lo schermo trovi l'orologio con la data e i comandi. Scorri in su per sbloccare, torna indietro per vedere la schermata del telefono. La prima volta Android chiede un permesso."
+    >
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+        <Label htmlFor="lock-clock" className="text-base font-semibold">
+          Mostra l'orologio
+        </Label>
+        <Switch
+          id="lock-clock"
+          checked={on}
+          onCheckedChange={(value) => {
+            setLockClock(value);
+            setOn(lockClock());
+          }}
+        />
+      </div>
+    </Card>
+  );
+}
+
 function DiaryCard() {
   async function copy() {
     const lines = readDiary();
@@ -618,6 +651,7 @@ function SettingsPage() {
       <CarCard />
       <WidgetCard />
       <ClockWidgetCard />
+      <LockClockCard />
       <DiaryCard />
       <HomeCard />
       <Version />

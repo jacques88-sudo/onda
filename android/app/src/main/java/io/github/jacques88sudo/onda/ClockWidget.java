@@ -19,6 +19,7 @@ import android.graphics.Shader;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 import android.util.SizeF;
 import android.view.View;
@@ -62,6 +63,14 @@ public final class ClockWidget extends AppWidgetProvider {
     /** Between two songs the music stops for a moment: not enough to go back to the clock. */
     private static final int PAUSE = 1500;
     private static Runnable waiting;
+    /** A song left in the middle stays on the clock this long. */
+    private static final long PAUSED = 10 * 60_000;
+    /** When the music was left, 0 while it plays. */
+    private static long left;
+    /** Nothing to go on with: never started since Onda was opened, or stopped. */
+    private static boolean over = true;
+    /** A key of the home screen was touched: whoever touched it is looking. */
+    private static boolean pressed;
 
     private record Song(int minute, String title, String artist, String words, String cover) {}
 
@@ -216,21 +225,60 @@ public final class ClockWidget extends AppWidgetProvider {
     static void follow(Context context) {
         if (waiting != null) MAIN.removeCallbacks(waiting);
         waiting = null;
-        if (heard() != null) {
+        Playback playback = Playback.current;
+        if (playback != null && playback.playing) {
+            left = 0;
+            over = false;
+            pressed = false;
             refresh(context);
             return;
         }
-        waiting = () -> refresh(context);
-        MAIN.postDelayed(waiting, PAUSE);
+        if (left == 0) left = SystemClock.elapsedRealtime();
+        waiting =
+                () -> {
+                    refresh(context);
+                    waiting = () -> refresh(context);
+                    MAIN.postDelayed(waiting, PAUSED);
+                };
+        MAIN.postDelayed(waiting, pressed ? 0 : PAUSE);
+        pressed = false;
     }
 
-    /** The music being heard, if any. */
+    static void pressed() {
+        pressed = true;
+    }
+
+    /** Back to the hour at once. */
+    static void stop(Context context) {
+        over = true;
+        refresh(context);
+    }
+
+    /** The music being heard, or left a little ago, if any. */
     private static Playback heard() {
         Playback playback = Playback.current;
-        return playback != null && playback.playing && !playback.title.isEmpty() ? playback : null;
+        if (playback == null || playback.title.isEmpty() || over) return null;
+        boolean recent = left == 0 || SystemClock.elapsedRealtime() - left < PAUSED;
+        return playback.playing || recent ? playback : null;
+    }
+
+    static boolean hears() {
+        return heard() != null;
+    }
+
+    /** What is over the locked screen, if there is music. */
+    static RemoteViews lock(Context context) {
+        Playback heard = heard();
+        if (heard == null) return null;
+        Bitmap label = label(heard.artwork, songs(context));
+        RemoteViews views = fill(context, R.layout.lock_clock, heard, null, label);
+        int color = heard.artwork == null ? PLAIN : color(heard.artwork);
+        views.setImageViewBitmap(R.id.ground, ground(color));
+        return views;
     }
 
     static void refresh(Context context) {
+        LockClock.refresh();
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         ComponentName own = new ComponentName(context, ClockWidget.class);
         if (manager == null || manager.getAppWidgetIds(own).length == 0) return;
@@ -253,26 +301,37 @@ public final class ClockWidget extends AppWidgetProvider {
         if (heard != null) cover = heard.artwork;
         else if (turn != null) cover = cover(context, turn.song.cover);
         Bitmap label = label(cover, songs);
-        RemoteViews whole = whole(context, heard, turn);
-        whole.setImageViewBitmap(R.id.cover, label);
+        RemoteViews whole = fill(context, R.layout.widget_clock, heard, turn, label);
         whole.setOnClickPendingIntent(android.R.id.background, PlaybackService.open(context));
         // Before Android 12 a picture would hide the round corners, and there is only one size.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return whole;
-        whole.setImageViewBitmap(R.id.ground, ground(cover == null ? PLAIN : color(cover)));
+        Bitmap ground = ground(cover == null ? PLAIN : color(cover));
+        whole.setImageViewBitmap(R.id.ground, ground);
+        RemoteViews low = fill(context, R.layout.widget_clock, heard, turn, label);
+        low.setOnClickPendingIntent(android.R.id.background, PlaybackService.open(context));
+        low.setImageViewBitmap(R.id.ground, ground);
+        low.setViewVisibility(R.id.keys, View.GONE);
         RemoteViews small = new RemoteViews(context.getPackageName(), R.layout.widget_clock_small);
         small.setImageViewBitmap(R.id.cover, label);
         small.setOnClickPendingIntent(android.R.id.background, PlaybackService.open(context));
-        // Two rows of icons high, or less, it is only the record.
-        return new RemoteViews(Map.of(new SizeF(40, 40), small, new SizeF(140, 250), whole));
+        // Two rows of icons high, or less, it is only the record; the keys need some more.
+        return new RemoteViews(
+                Map.of(
+                        new SizeF(40, 40), small,
+                        new SizeF(140, 250), low,
+                        new SizeF(210, 300), whole));
     }
 
-    private static RemoteViews whole(Context context, Playback heard, Turn turn) {
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_clock);
+    private static RemoteViews fill(
+            Context context, int layout, Playback heard, Turn turn, Bitmap label) {
+        RemoteViews views = new RemoteViews(context.getPackageName(), layout);
         String about = "";
         String title = context.getString(R.string.clock_title);
         String artist = context.getString(R.string.clock_empty);
         if (heard != null) {
-            about = context.getString(R.string.clock_heard);
+            about =
+                    context.getString(
+                            heard.playing ? R.string.clock_heard : R.string.clock_paused);
             title = heard.title;
             artist = heard.artist;
         } else if (turn != null) {
@@ -288,6 +347,15 @@ public final class ClockWidget extends AppWidgetProvider {
         views.setViewVisibility(R.id.about, about.isEmpty() ? View.GONE : View.VISIBLE);
         views.setTextViewText(R.id.title, title);
         views.setTextViewText(R.id.artist, artist);
+        views.setImageViewBitmap(R.id.cover, label);
+        boolean playing = heard != null && heard.playing;
+        views.setImageViewResource(R.id.play, playing ? R.drawable.ic_pause : R.drawable.ic_play);
+        views.setContentDescription(R.id.play, playing ? "Pausa" : "Riproduci");
+        views.setViewVisibility(R.id.stop, heard == null ? View.GONE : View.VISIBLE);
+        views.setOnClickPendingIntent(R.id.previous, Widget.key(context, "previous", 11));
+        views.setOnClickPendingIntent(R.id.play, Widget.key(context, "toggle", 12));
+        views.setOnClickPendingIntent(R.id.next, Widget.key(context, "next", 13));
+        views.setOnClickPendingIntent(R.id.stop, Widget.key(context, "stop", 14));
         return views;
     }
 
