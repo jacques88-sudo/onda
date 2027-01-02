@@ -34,9 +34,15 @@ await context.route(`${SITE}/**`, async (route) => {
     body: Buffer.from(await answer.arrayBuffer()),
   });
 });
+const out = (name) => new URL(`out/${name}`, import.meta.url).pathname;
+const picture = (name) =>
+  process.platform === "darwin" && execFileSync("screencapture", ["-x", out(name)]);
 const page = await context.newPage();
 page.on("console", (line) => line.type() === "error" && console.log("page:", line.text()));
-page.on("request", (r) => r.url().includes(":47615") && console.log(r.method(), r.url()));
+page.on("request", (r) => {
+  if (r.url().includes(":47615"))
+    console.log(r.method(), r.url(), r.url().endsWith("/news") ? r.postData()?.slice(0, 120) : "");
+});
 await page.goto(`${SITE}/onda/`);
 await page.getByText("Bentornato").waitFor({ timeout: 10_000 });
 await page.evaluate(fill, library(Date.now()));
@@ -74,9 +80,18 @@ console.log(
   await page.locator("[data-sonner-toast]").innerText(),
 );
 await page.waitForTimeout(3000);
-if (process.platform === "darwin")
-  execFileSync("screencapture", ["-x", new URL("out/7-onda.png", import.meta.url).pathname]);
-await page.screenshot({ path: new URL("out/onda.png", import.meta.url).pathname });
+await page.screenshot({ path: out("8-page.png") });
+picture("7-onda.png");
+
+// Then some music: the clock follows it, and goes back when it stops.
+await page.getByRole("link", { name: "Chiudi l'orologio" }).click();
+await page.getByRole("link", { name: "Tutti i brani" }).click();
+await page.locator("main li button").filter({ hasText: /\S/ }).first().click();
+await page.waitForTimeout(2500);
+picture("9-playing.png");
+await page.getByRole("button", { name: "Pausa" }).first().click();
+await page.waitForTimeout(3500);
+picture("10-paused.png");
 await browser.close();
 await server.close();
 process.exit(0);

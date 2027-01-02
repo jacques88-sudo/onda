@@ -9,7 +9,9 @@
     :root { --cream: #f4efe7; --hand: #ff8a3c; --wax: #121015; --dark: #17131b; transition: --c 0.8s; }
     * { box-sizing: border-box; margin: 0; }
     html, body { height: 100%; background: transparent; overflow: hidden; cursor: default; user-select: none; -webkit-user-select: none; }
-    body { display: flex; flex-direction: column; align-items: center; padding: 14px 14px 16px; border-radius: 24px; color: #fff; text-align: center; font: 15px/1.3 -apple-system, sans-serif;
+    body { display: flex; flex-direction: column; align-items: center; padding: 14px 14px 16px; color: #fff; text-align: center; font: 15px/1.3 -apple-system, sans-serif; }
+    /* Not of the body: it would fill the corners of the window too. */
+    body::before { content: ""; position: fixed; inset: 0; z-index: -1; border-radius: 24px;
       background: radial-gradient(95% 75% at 50% 42%, color-mix(in srgb, var(--c) 80%, var(--dark)), color-mix(in srgb, var(--c) 30%, var(--dark))); }
     .clock { position: relative; flex: none; width: min(100%, 100vh - 96px); aspect-ratio: 1; container-type: inline-size; }
     .wax { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from -14deg, #fff0 0, #ffffff38 24deg, #fff0 54deg 172deg, #ffffff2b 204deg, #fff0 234deg), repeating-radial-gradient(closest-side, #1d1a21 0 0.42%, var(--wax) 0.5% 0.9%); box-shadow: inset 0 0 0 1px #ffffff1f, 0 4px 14px #0007; }
@@ -22,7 +24,8 @@
     #title { font: 700 20px/1.25 B; }
     /* Small, it is only the record. */
     @media (max-height: 260px) {
-      body { padding: 3px; background: none; }
+      body { padding: 3px; }
+      body::before { display: none; }
       .clock { width: 100%; }
       .wax { box-shadow: inset 0 0 0 1px #ffffff1f; }
       .names { display: none; }
