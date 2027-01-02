@@ -1,4 +1,4 @@
-package: name='io.github.jacques88sudo.onda' versionCode='103' versionName='1.2.103' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+package: name='io.github.jacques88sudo.onda' versionCode='104' versionName='1.2.104' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 minSdkVersion:'30'
 targetSdkVersion:'36'
 uses-permission: name='android.permission.INTERNET'
@@ -8,6 +8,8 @@ uses-permission: name='android.permission.FOREGROUND_SERVICE'
 uses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'
 uses-permission: name='android.permission.WAKE_LOCK'
 uses-permission: name='android.permission.BLUETOOTH_CONNECT'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.USE_FULL_SCREEN_INTENT'
 uses-permission: name='android.permission.USE_EXACT_ALARM'
 uses-permission: name='android.permission.SCHEDULE_EXACT_ALARM' maxSdkVersion='32'
 application-label:'Onda'
@@ -21,6 +23,7 @@ feature-group: label=''
   uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
 provides-component:'app-widget'
 main
+other-activities
 other-receivers
 other-services
 supports-screens: 'small' 'normal' 'large' 'xlarge'
